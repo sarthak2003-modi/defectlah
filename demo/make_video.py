@@ -181,6 +181,153 @@ def generate(args, cfg):
         print(f"Timed out waiting for: {', '.join(jobs)}. Re-run later; finished clips are kept.")
 
 
+# ---------- highlights: a real Gemini 4 call on a frame, drawn in the app's look ----------
+
+HL = os.path.join(OUT, "highlight")
+TRADES = ["tiling", "painting", "carpentry", "plumbing", "electrical", "windows and doors", "plastering", "flooring", "other"]
+# Same prompt as /api/triage in main.py (New flat profile), for one frame.
+TRIAGE = """You are inspecting a new HDB flat in Singapore for defects.
+You get 1 camera frame(s) in time order (the last one is newest), what the user said, and the defects already logged.
+Pick the frame that best shows the defect the user means (0-based index), then describe it.
+Return ONLY JSON with these keys:
+{{"frame": int, "is_defect": bool (true if a real defect is visible), "defect_type": str, "element": str (the part or object affected), "room": str (the room),
+ "trade": one of {trades} (the trade), "severity": "minor" | "moderate" | "major",
+ "description": str (max 12 words, plain English), "box_2d": [ymin, xmin, ymax, xmax] (0-1000, around the defect in the chosen frame),
+ "duplicate_of": int or null (id of an already-logged defect this is the same as), "say": str (one short sentence to say aloud)}}
+Rules: pencil marks, shadows, reflections, dust and stickers are NOT defects (is_defect false). If unsure of the room, use the hint.
+User said: "{note}"
+Room hint: "{room}"
+Already logged: []
+"""
+
+
+def gemini4(project, model, jpg_path, note, room):
+    import base64
+    with open(jpg_path, "rb") as f:
+        b64 = base64.b64encode(f.read()).decode()
+    body = {"contents": [{"role": "user", "parts": [
+        {"inlineData": {"mimeType": "image/jpeg", "data": b64}},
+        {"text": TRIAGE.format(trades=json.dumps(TRADES), note=note.replace('"', "'"), room=room)}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}}
+    urls = [f"https://aiplatform.googleapis.com/v1/projects/{project}/locations/global/publishers/google/models/{model}:generateContent",
+            f"https://us-central1-aiplatform.googleapis.com/v1/projects/{project}/locations/us-central1/publishers/google/models/{model}:generateContent"]
+    last = None
+    for u in urls:
+        try:
+            t0 = time.time()
+            r = http("POST", u, body)
+            text = "".join(p.get("text", "") for c in r.get("candidates", [])[:1] for p in c.get("content", {}).get("parts", []))
+            out = json.loads(text)
+            out["_ms"] = int((time.time() - t0) * 1000)
+            out["_endpoint"] = u.split("/locations/")[1].split("/")[0]
+            return out
+        except Exception as e:
+            last = e
+    raise RuntimeError(f"Gemini 4 call failed: {last}")
+
+
+def load_font(size):
+    from PIL import ImageFont
+    cands = [os.path.join(HERE, "fonts", "Archivo.ttf"), "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+             "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"]
+    for c in cands:
+        if os.path.exists(c):
+            f = ImageFont.truetype(c, size)
+            try:
+                f.set_variation_by_name("Bold")
+            except Exception:
+                pass
+            return f
+    return ImageFont.load_default()
+
+
+def draw_overlay(src_jpg, dst_png, res, n):
+    from PIL import Image, ImageDraw, ImageEnhance
+    im = Image.open(src_jpg).convert("RGB")
+    W, H = im.size
+    im = ImageEnhance.Brightness(im).enhance(0.8)
+    d = ImageDraw.Draw(im)
+    y0, x0, y1, x1 = [float(v) for v in res["box_2d"]]
+    bx = [x0 / 1000 * W, y0 / 1000 * H, x1 / 1000 * W, y1 / 1000 * H]
+    pad = W * 0.01
+    bx = [bx[0] - pad, bx[1] - pad, bx[2] + pad, bx[3] + pad]
+    lw = max(4, W // 240)
+    d.rounded_rectangle(bx, radius=W // 120, outline=(14, 42, 71), width=lw + 6)
+    d.rounded_rectangle(bx, radius=W // 120, outline=(61, 139, 217), width=lw)
+    # Tape strip with the label, like the defect cards in the app.
+    label = f"#{n}  {res.get('description', '').rstrip('.')}"
+    meta = ", ".join(x for x in [res.get("element"), res.get("trade"), res.get("severity")] if x)
+    f1, f2 = load_font(max(20, W // 34)), load_font(max(14, W // 60))
+    tw = max(d.textlength(label, font=f1), d.textlength(meta, font=f2)) + W * 0.04
+    th = f1.size + f2.size + W * 0.03
+    strip = Image.new("RGBA", (int(tw), int(th)), (61, 139, 217, 255))
+    sd = ImageDraw.Draw(strip)
+    sd.text((W * 0.02, W * 0.008), label, font=f1, fill=(14, 42, 71))
+    sd.text((W * 0.02, W * 0.012 + f1.size), meta, font=f2, fill=(14, 42, 71))
+    strip = strip.rotate(2.5, expand=True, resample=Image.BICUBIC)
+    sx = int(min(max(bx[0], W * 0.03), W - strip.width - W * 0.03))
+    sy = int(bx[1] - strip.height - H * 0.02) if bx[1] - strip.height - H * 0.02 > H * 0.03 else int(min(bx[3] + H * 0.02, H - strip.height - H * 0.03))
+    im.paste(strip, (sx, sy), strip)
+    chip = "Gemini 4 named and boxed this frame"
+    f3 = load_font(max(12, W // 80))
+    d.rounded_rectangle([W * 0.03, H * 0.9, W * 0.03 + d.textlength(chip, font=f3) + W * 0.02, H * 0.9 + f3.size + H * 0.025],
+                        radius=8, fill=(42, 44, 46))
+    d.text((W * 0.04, H * 0.9 + H * 0.012), chip, font=f3, fill=(237, 235, 230))
+    im.save(dst_png)
+
+
+def highlights(args, cfg):
+    ff = ffmpeg_bin()
+    os.makedirs(HL, exist_ok=True)
+    model = cfg.get("triage_model", "gemini-4-hydrogen")
+    n = 0
+    for s in cfg["shots"]:
+        if not s.get("highlight"):
+            continue
+        clip = os.path.join(CLIPS, s["id"] + ".mp4")
+        if not os.path.exists(clip):
+            print(f"  {s['id']}: no clip yet")
+            continue
+        dur = info(ff, clip)["duration"]
+        done = False
+        for frac in s.get("hl_at", [0.8, 0.6, 0.92, 0.45]):
+            t = round(dur * frac, 2)
+            jpg = os.path.join(HL, f"{s['id']}_{int(frac * 100)}.jpg")
+            subprocess.run([ff, "-y", "-loglevel", "error", "-ss", str(t), "-i", clip, "-frames:v", "1", "-q:v", "2", jpg], check=True)
+            try:
+                res = gemini4(args.project, model, jpg, s.get("hl_note", "this"), s.get("hl_room", ""))
+            except Exception as e:
+                print(f"  {s['id']} @ {t}s: {e}")
+                break
+            box = res.get("box_2d")
+            ok = res.get("is_defect") is True and isinstance(box, list) and len(box) == 4
+            print(f"  {s['id']} @ {t}s: Gemini 4 ({res['_ms']} ms, {res['_endpoint']}): is_defect={res.get('is_defect')} "
+                  f"\"{res.get('description')}\" [{res.get('trade')}, {res.get('severity')}] box={box}")
+            if not ok:
+                continue
+            n += 1
+            png = os.path.join(HL, s["id"] + "_hl.png")
+            draw_overlay(jpg, png, res, n)
+            res.update({"shot": s["id"], "t": t, "frame": os.path.basename(jpg)})
+            with open(os.path.join(HL, s["id"] + ".json"), "w") as f:
+                json.dump(res, f, indent=2)
+            enc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "2"]
+            has_audio = info(ff, clip)["audio"]
+            a_in = [] if has_audio else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
+            amap = ["-map", "0:v:0", "-map", "0:a:0" if has_audio else "1:a:0"]
+            subprocess.run([ff, "-y", "-loglevel", "error", "-i", clip] + a_in + ["-t", str(t)] + amap + enc +
+                           [os.path.join(HL, s["id"] + "_a.mp4")], check=True)
+            subprocess.run([ff, "-y", "-loglevel", "error", "-ss", str(t), "-i", clip] + a_in + amap + enc + ["-shortest"] * (not has_audio) +
+                           [os.path.join(HL, s["id"] + "_c.mp4")], check=True)
+            subprocess.run([ff, "-y", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", png, "-f", "lavfi", "-i",
+                            "anullsrc=r=48000:cl=stereo", "-t", str(args.hold), "-vf", "fade=t=in:st=0:d=0.15,format=yuv420p"] + enc +
+                           [os.path.join(HL, s["id"] + "_b.mp4")], check=True)
+            done = True
+            break
+        if not done:
+            print(f"  {s['id']}: no highlight (Gemini 4 did not confirm a defect in the frames tried)")
+
+
 # ---------- checks: specs, black/frozen frames, contact sheets you can look at ----------
 
 def info(ff, path):
@@ -308,6 +455,12 @@ def merge():
     exts = (".mp4", ".mov", ".webm", ".m4v", ".mkv")
     sources = [p for d in (CLIPS, SCREEN) for p in glob.glob(os.path.join(d, "*")) if p.lower().endswith(exts) and ".rejected-" not in p]
     sources.sort(key=lambda p: os.path.basename(p).lower())
+    expanded = []
+    for p in sources:
+        sid = os.path.basename(p).rsplit(".", 1)[0]
+        pieces = [os.path.join(HL, f"{sid}_{k}.mp4") for k in "abc"]
+        expanded += pieces if p.startswith(CLIPS) and all(os.path.exists(x) for x in pieces) else [p]
+    sources = expanded
     if not sources:
         sys.exit("Nothing to merge: no clips in demo/out/clips or recordings in demo/screen.")
     parts, total = [], 0.0
@@ -354,6 +507,8 @@ def main():
     ap.add_argument("--bucket", help="gs:// bucket for the clips (default: gs://PROJECT-defectlah-demo, created if missing)")
     ap.add_argument("--only", help="comma-separated shot ids to generate")
     ap.add_argument("--merge-only", action="store_true")
+    ap.add_argument("--highlights", action="store_true", help="call Gemini 4 on frames of the highlight shots and build freeze-frame inserts")
+    ap.add_argument("--hold", type=float, default=1.5, help="seconds to hold each highlight")
     ap.add_argument("--check-only", action="store_true", help="only write specs and contact sheets for existing clips")
     ap.add_argument("--redo", action="store_true", help="with --only: move the existing clip aside and generate it again")
     ap.add_argument("--no-merge", action="store_true")
@@ -361,6 +516,11 @@ def main():
     args = ap.parse_args()
     with open(os.path.join(HERE, "shots.json")) as f:
         cfg = json.load(f)
+    if args.highlights:
+        if not args.project:
+            sys.exit("--project is required for --highlights (Gemini 4 runs on Vertex AI in that project)")
+        highlights(args, cfg)
+        return
     if args.check_only:
         check(cfg)
         return

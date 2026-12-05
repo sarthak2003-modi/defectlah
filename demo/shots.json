@@ -2,42 +2,52 @@
   "model": "gemini-omni-1.2-flash",
   "resolution": "720p",
   "aspect_ratio": "16:9",
-  "style": "Cinematic, natural light, realistic, shallow depth of field. No text, no captions, no logos, no brand names, no recognisable real people; faces turned away or out of frame.",
+  "triage_model": "gemini-4-hydrogen",
+  "style": "The same two people in every shot: a fictional young Singaporean couple in their late twenties. She has shoulder-length black hair in a low ponytail, a mustard-yellow t-shirt and light-blue jeans. He has short black hair, thin round glasses, a plain white t-shirt and olive chinos. Their brand-new, empty Singapore HDB BTO flat: white walls, light-grey porcelain floor tiles, a pale wood main door, white aluminium sliding windows, warm late-afternoon sunlight, no furniture. Realistic live-action footage, natural light, slightly cinematic, gentle handheld camera. Faces may be seen but are not any real person. No on-screen text, no captions, no logos, no brand names.",
   "shots": [
     {
-      "id": "010_keys",
-      "duration": 6,
-      "prompt": "Close-up of a hand receiving a ring of brand-new apartment keys with a plain paper tag, inside a bright, empty new flat with white walls and light grey floor tiles, tropical morning light through a window, slow push-in. Hopeful mood. Audio: quiet room tone, a soft upbeat piano note."
+      "id": "010_door",
+      "duration": 7,
+      "prompt": "In the bright open-air common corridor outside the flat, she turns a new key in the pale wood main door while he holds the key tag, they share a quick smile and push the door open; the camera follows them in from behind. Audio: key turning, door creak, a happy laugh."
     },
     {
-      "id": "015_crack",
-      "duration": 6,
-      "prompt": "Over-the-shoulder handheld shot of a person holding up a smartphone towards a white bathroom wall tile with a thin hairline crack, the phone screen showing the camera view of the crack, natural light. The person says quietly: \"this one\". Audio: small room echo."
+      "id": "020_living",
+      "duration": 7,
+      "prompt": "They walk slowly into the empty living room, looking around at the bare white walls and the sunlit sliding windows; he lifts a smartphone to chest height and pans it across the room as if filming. Audio: footsteps echoing in an empty room."
     },
     {
-      "id": "050_washroom",
-      "duration": 6,
-      "prompt": "A cleaner in a plain grey uniform, seen from behind, walks into a bright modern public washroom holding a phone, slowly pans it across a row of sinks and a paper towel dispenser, smooth tracking shot. Audio: footsteps and a gentle echo."
+      "id": "030_crack",
+      "duration": 7,
+      "highlight": true,
+      "hl_note": "this tile, there's a crack",
+      "hl_room": "kitchen",
+      "prompt": "In the empty kitchen, she raises her smartphone towards the white glossy wall tiles beside the sink and points at one tile with a thin dark hairline crack running diagonally across it; for the last three seconds the camera holds steady and close on that cracked tile, the crack clearly visible. She says quietly: \"this one\"."
     },
     {
-      "id": "055_product",
+      "id": "040_cabinets",
       "duration": 6,
-      "prompt": "Hands lift a handmade ceramic mug from a small workshop table and turn it slowly in front of a phone on a small tripod, revealing a tiny chip on the rim, warm light, shallow depth of field. Audio: quiet workshop ambience, the soft clink of ceramic."
+      "prompt": "He opens and closes the new white kitchen cabinet doors one after another, checking the hinges with his hand; she watches over his shoulder holding the phone. Audio: soft cabinet clicks."
     },
     {
-      "id": "070_tap",
-      "duration": 6,
-      "prompt": "Close-up of a kitchen mixer tap dripping water steadily into a stainless steel sink, droplets catching the light, then a hand raises a smartphone towards it, soft-focus home kitchen behind. Audio: rhythmic dripping."
+      "id": "050_bathroom",
+      "duration": 7,
+      "highlight": true,
+      "hl_note": "chip on the floor tile here",
+      "hl_room": "common bathroom",
+      "prompt": "In the small bathroom, she crouches and points her smartphone at the light-grey floor tile near the shower area; close-up of a small chipped corner on the edge of one floor tile, the chip clearly visible; the camera holds on the chipped tile for the last three seconds. Audio: a small echo."
     },
     {
-      "id": "085_plumber",
-      "duration": 6,
-      "prompt": "A tradesperson in a plain navy work shirt, seen from the side with the face mostly turned away, sitting in a small work van, picks up a phone that has just buzzed, reads it and nods, natural daylight, no readable text on the screen. Audio: phone buzz, light street ambience."
+      "id": "060_window",
+      "duration": 7,
+      "highlight": true,
+      "hl_note": "the sealant at the window corner is cracked",
+      "hl_room": "living room",
+      "prompt": "At the living room window, he leans in to the white aluminium sliding window frame; close-up of the bottom corner where the white silicone sealant is cracked and peeling, leaving a visible gap; he points at it with one finger and the camera holds on the damaged sealant. Audio: faint traffic outside."
     },
     {
-      "id": "095_city",
-      "duration": 6,
-      "prompt": "Slow aerial dolly over rows of new high-rise public housing apartment blocks at golden hour in a green tropical city, calm and optimistic. Audio: gentle music swelling softly."
+      "id": "090_relax",
+      "duration": 7,
+      "prompt": "Golden hour: the couple sits side by side on the clean grey floor of the empty living room, backs against the white wall, sunlight across them; she shows him something on the phone and they both relax and smile; slow push-in. Audio: calm, warm music swelling softly."
     }
   ]
 }

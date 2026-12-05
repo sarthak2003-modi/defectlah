@@ -9,8 +9,9 @@ the app working is a real screen recording. See `storyboard.md` for the shot lis
 
 ```bash
 git clone https://github.com/sarthak2003-modi/defectlah && cd defectlah   # or: cd defectlah && git pull
-bash demo/run.sh YOUR_PROJECT_ID                                   # generates the 7 clips (about 42 s of video), checks them
+bash demo/run.sh YOUR_PROJECT_ID                                   # generates the 7 story clips (48 s of video), checks them
 bash demo/see.sh                                                   # then Web preview, port 8080, to look at contact sheets
+bash demo/hl.sh YOUR_PROJECT_ID                                    # Gemini 4 highlights on the defect shots + a draft cut
 python3 demo/make_video.py --project YOUR_PROJECT_ID --only 015_crack --redo   # regenerate one clip after fixing its prompt
 ```
 
@@ -25,5 +26,5 @@ python3 demo/make_video.py --merge-only          # → demo/out/defectlah-demo.m
 cloudshell download demo/out/defectlah-demo.mp4  # downloads it to your computer
 ```
 
-Cost: Gemini Omni 1.2 Flash is listed from about US$0.07 per second at 720p, so the 7 clips cost roughly US$3.
+Cost: Gemini Omni 1.2 Flash is listed from about US$0.07 per second at 720p, so the 7 clips cost roughly US$3.50, plus three Gemini 4 Hydrogen calls for the highlights.
 The script makes `gs://PROJECT-defectlah-demo` if you do not pass `--bucket`.

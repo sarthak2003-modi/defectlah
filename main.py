@@ -284,13 +284,15 @@ async def check(req: Request):
     if r.status_code != 200:
         log.warning("decisions error %s %s", r.status_code, r.text[:300])
         return JSONResponse({"error": r.text[:500], "ms": elapsed}, status_code=502)
-    answers = r.json().get("answers", {})
+    rj = r.json()
+    answers = rj.get("answers", {})
     which = answers.get("which_defect", {})
     return {
         "defect": answers.get("is_defect", {}).get("noul"),
         "usable": answers.get("usable_photo", {}).get("noul"),
         "which": which.get("choice"),
         "whichProb": (which.get("probabilities") or {}).get(which.get("choice", ""), None),
+        "usage": rj.get("usageMetadata") or rj.get("usage"),
         "ms": elapsed,
     }
 
@@ -344,6 +346,7 @@ async def triage(req: Request):
         log.exception("triage failed")
         return JSONResponse({"error": str(e)[:500], "ms": ms_since(t0)}, status_code=502)
     data["ms"] = ms_since(t0)
+    data["usage"] = {"in": getattr(getattr(resp, "usage_metadata", None), "prompt_token_count", None), "out": getattr(getattr(resp, "usage_metadata", None), "candidates_token_count", None), "thinking": getattr(getattr(resp, "usage_metadata", None), "thoughts_token_count", None)}
     try:
         data["frame"] = max(0, min(int(data.get("frame", len(frames) - 1)), len(frames) - 1))
     except (TypeError, ValueError):
@@ -557,6 +560,7 @@ async def diagnose(req: Request):
             out["route"] = ans.get("choice")
             out["diy_steps"] = []
     out["ms"] = ms_since(t0)
+    out["usage"] = {"in": getattr(getattr(gen, "usage_metadata", None), "prompt_token_count", None), "out": getattr(getattr(gen, "usage_metadata", None), "candidates_token_count", None), "thinking": getattr(getattr(gen, "usage_metadata", None), "thoughts_token_count", None)}
     return out
 
 

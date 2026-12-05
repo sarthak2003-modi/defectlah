@@ -243,15 +243,15 @@ async function logDefect(args, source) {
       trace(`#${id} Decision 1: defect ${pct(gate.defect)}, usable ${pct(gate.usable)}${gate.which ? ', match ' + gate.which + ' ' + pct(gate.whichProb) : ''} (${gate.ms} ms)`);
     } catch (e) { trace(`#${id} gate skipped: ${e.message}`); }
 
-    if (gate?.usable != null && gate.usable < 0.35) {
-      reject(d, `Photo too blurry (usable ${pct(gate.usable)})`);
-      ev.outcome = 'retake';
-      return { result: 'photo_unclear', instruction: 'Tell the user the photo is too blurry or too far; ask them to hold steady, move closer and say "this" again.' };
-    }
-    if (gate?.defect != null && gate.defect < 0.2 && !args.force) {
+    if (gate?.defect != null && gate.defect < 0.15 && !args.force) {
       reject(d, `Not a ${K().issue} (p ${pct(gate.defect)})`);
       ev.outcome = 'not_defect';
       return { result: 'not_a_defect', probability: gate.defect, instruction: `Tell the user briefly that this does not look like a ${K().issue} (for example ${K().not_issue || 'a shadow'}), and that they can say "log it anyway".` };
+    }
+    if (gate?.usable != null && gate.usable < 0.2) {
+      reject(d, `Photo too blurry (usable ${pct(gate.usable)})`);
+      ev.outcome = 'retake';
+      return { result: 'photo_unclear', instruction: 'Tell the user the photo is too blurry or too dark; ask them to hold steady, move closer and say "this" again.' };
     }
     if (gate?.which && gate.which !== 'new' && (gate.whichProb ?? 0) > 0.7) {
       const dup = Number(gate.which.slice(1));
@@ -302,7 +302,7 @@ async function scanLoop() {
   if (S.mode === 'fix' || !$('scanToggle').checked || S.scanBusy || S.logging || !S.ring.length) return;
   if (Date.now() - S.lastLogAt < 8000 || Date.now() - S.lastMissAt < 20000) return;
   S.scanBusy = true;
-  const f = S.ring[S.ring.length - 1];
+  const f = S.ring[S.ring.length - 1]; const scanStart = Date.now();
   try {
     // Pending suggestions count as known, so the scan does not suggest the same thing again and again.
     const seen = [...known(), ...S.suggestions.map((x) => ({ id: 1000 + x.sid, description: x.description || '', room: x.room || '' }))];
@@ -313,7 +313,7 @@ async function scanLoop() {
       S.stats.framesToHydrogen++;
       const tr = await api('/api/triage', { frames: [f.b64], note: '(no comment from the user; background scan)', room: S.room, known: seen, kind: S.kind });
       S.stats.hydrogenMs.push(tr.ms);
-      if (tr.is_defect && !tr.duplicate_of) {
+      if (tr.is_defect && !tr.duplicate_of && S.lastLogAt < scanStart && !S.logging) {
         const sid = S.suggestions.length + 1;
         const s = { sid, status: 'suggested', source: 'scan', photo: f.b64, box_2d: tr.box_2d, description: tr.description, room: tr.room || S.room, trade: tr.trade, severity: tr.severity, defect_type: tr.defect_type, element: tr.element, gate: g.defect, gateMs: g.ms, hMs: tr.ms, vt: f.vt };
         S.suggestions.push(s); S.lastMissAt = Date.now();

@@ -193,7 +193,7 @@ async def check(req: Request):
         },
         "usable_photo": {
             "type": "noul",
-            "instructions": f"Is this photo sharp, well lit and close enough to serve as evidence of a {K['issue']} in a report?",
+            "instructions": "Is this photo sharp and well lit enough to see the surface clearly? Judge only focus, blur and lighting, not whether anything is wrong.",
         },
     }
     if known:

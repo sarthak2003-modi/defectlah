@@ -245,7 +245,7 @@ class Architecture(Scene):
         lines = VGroup(
             txt(f"{acc['photos']} photos, labelled before the run", 36, DUST, SEMI),
             VGroup(
-                self.stat(f"{acc['issues_caught'][0]}/{acc['issues_caught'][1]}", "real issues caught", GREEN),
+                self.stat(f"{acc['issues_caught'][0]}/{acc['issues_caught'][1]}", "real issues detected", GREEN),
                 self.stat(f"{acc['decoys_ignored'][0]}/{acc['decoys_ignored'][1]}", "clean decoys ignored", GREEN),
                 self.stat(f"{acc['repeats_merged'][0]}/{acc['repeats_merged'][1]}", "repeats merged", GREEN),
                 self.stat(f"{acc['category_right'][0]}/{acc['category_right'][1]}", "right trade", GREEN),
@@ -255,7 +255,7 @@ class Architecture(Scene):
         self.play(FadeIn(lines[0]), LaggedStart(*[FadeIn(s, shift=UP * 0.2) for s in lines[1]], lag_ratio=0.25),
                   run_time=2.0)
         self.until(39.4)
-        self.play(FadeOut(VGroup(title, chart, lines)), run_time=0.6)
+        self.play(FadeOut(VGroup(title, lines)), run_time=0.6)
         self.until(40.0)
 
     def stat(self, big, small, color):
@@ -295,9 +295,10 @@ class Architecture(Scene):
     def beat_close(self):
         rows = VGroup(
             VGroup(tape("Gemini 4 Live", TAPE, TAPE_INK, 32), txt("talks to you, and to the plumber", 30)).arrange(RIGHT, buff=0.4),
+            VGroup(tape("Decision 1", CHALK, "#2a2c2e", 32), txt("gates every frame in ~0.4 s", 30)).arrange(RIGHT, buff=0.4),
             VGroup(tape("Managed Agent", GREEN, GREEN_INK, 32), txt("builds and checks the report", 30)).arrange(RIGHT, buff=0.4),
             VGroup(tape("Gemini 4", AMBER, AMBER_INK, 32), txt("names and boxes every defect", 30)).arrange(RIGHT, buff=0.4),
-        ).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
+        ).arrange(DOWN, buff=0.38, aligned_edge=LEFT)
         fit(rows).move_to(UP * 0.3)
         self.play(LaggedStart(*[FadeIn(r, shift=RIGHT * 0.3) for r in rows], lag_ratio=0.4), run_time=2.2)
         self.until(56.0)

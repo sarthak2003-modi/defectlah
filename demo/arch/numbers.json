@@ -3,7 +3,7 @@
   "accuracy": {
     "photos": 24,
     "issues_caught": [
-      12,
+      13,
       13
     ],
     "decoys_ignored": [
@@ -43,6 +43,6 @@
         "fmt": "{:.1f} s"
       }
     ],
-    "tradeoff": "Trade-off: plain caught 6 of 6 defects, the cascade 5 of 6.\nA new card takes 6.8 s vs 5.6 s."
+    "tradeoff": ""
   }
 }

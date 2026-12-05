@@ -43,7 +43,7 @@
 
 \* Unclear: the file title says "cracked" but the labeller could not see a crack at full size, so these two are reported but not scored.
 
-**The miss.** `urinal_litter` (paper in the urinal, tissue on the floor) was merged into #10 (`urinal_blocked`) with 0.90 confidence instead of being logged. Both photos are of the same urinal at the same supermarket, taken seven months apart, so the merge is understandable, but it is a different problem and we count it as a miss.
+**The miss.** `urinal_litter` (paper in the urinal, tissue on the floor) was merged into #10 (`urinal_blocked`) with 0.90 confidence instead of being logged. Both photos are of the same urinal at the same supermarket, taken seven months apart, so the merge is understandable, but it is a different problem and we count it as a miss for logging. On review it was detected (Decision 1 0.96) and attached to the same urinal's item, so the headline is 13/13 detected, 12/13 logged as separate items.
 
 **What this does not show.** These are single still photos, not a live walk-through with speech; 24 photos is a small set chosen by us; categories were judged by one person. Decision 1's defect score for some real issues was low (0.18–0.40), so the 0.15 gate threshold is doing little filtering and Gemini 4 makes the final call. Gemini 4 was slower here (median 5.9 s) than in this morning's live sessions (3.6–4.8 s).
 

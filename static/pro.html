@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a2c2e">
+<title>A job for you, via the DefectLah agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="pro">
+<main class="pro-wrap">
+  <header class="pro-head">
+    <div class="brand">DefectLah</div>
+    <span class="pro-badge">AI booking agent</span>
+  </header>
+
+  <p id="auth" class="pro-auth">Loading the job…</p>
+
+  <article class="job">
+    <div class="job-photo"><img id="photo" alt="Photo of the problem" hidden><div id="tradeStrip" class="strip">Job</div></div>
+    <div class="job-body">
+      <h1 id="problem"></h1>
+      <p id="summary"></p>
+      <dl>
+        <dt>Area</dt><dd id="area">–</dd>
+        <dt>Owner is free</dt><dd id="avail">–</dd>
+        <dt>Urgency</dt><dd id="urgency">–</dd>
+      </dl>
+    </div>
+  </article>
+
+  <section class="talk">
+    <button id="talkBtn" class="talk-btn" disabled><span class="dot"></span><span id="talkLabel">Talk to the agent</span></button>
+    <p class="fine">You will talk to an AI assistant, not the owner. It uses your microphone for this call only and agrees a time with you. The owner confirms it.</p>
+    <div id="cap" class="pro-cap" aria-live="polite"></div>
+    <form id="typeForm" class="type-row">
+      <input id="typeIn" placeholder="Prefer to type? e.g. Can come Sat 10am, $60 to inspect" autocomplete="off">
+      <button class="btn small ghost">Send</button>
+    </form>
+  </section>
+
+  <section id="state" class="pro-state" hidden></section>
+</main>
+<script type="module" src="/static/pro.js"></script>
+</body>
+</html>

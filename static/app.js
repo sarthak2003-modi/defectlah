@@ -10,6 +10,7 @@ const S = {
   lastLogAt: 0, lastMissAt: 0, scanBusy: false, sampleMode: false, reconnects: 0,
   stats: { framesChecked: 0, framesToHydrogen: 0, gateMs: [], hydrogenMs: [], rowFilledMs: [] },
   events: [], job: null,
+  mode: 'inspect', diag: null, booking: null, step: -1, diagBusy: false,
 };
 const canvas = document.createElement('canvas');
 let micCtx, outCtx, worklet, outTime = 0, playing = [];
@@ -86,6 +87,7 @@ function stopPlayback() { playing.forEach((s) => { try { s.stop(); } catch (e) {
 
 // ---------- Gemini Live session ----------
 function systemPrompt() {
+  if (S.mode === 'fix') return fixPrompt();
   const summary = known().map((d) => `#${d.id} ${d.description} (${d.room})`).join('; ') || 'none yet';
   return `You are DefectLah, a friendly inspection assistant helping a new HDB BTO flat owner in Singapore log defects while they walk around holding an iPad camera.
 - Keep every reply to one short sentence. The user's hands are busy.
@@ -124,7 +126,7 @@ async function connect() {
     config: {
       responseModalities: [Modality.AUDIO],
       systemInstruction: { parts: [{ text: systemPrompt() }] },
-      tools: TOOLS,
+      tools: S.mode === 'fix' ? FIX_TOOLS : TOOLS,
       contextWindowCompression: { slidingWindow: {} },
       inputAudioTranscription: {},
       outputAudioTranscription: {},
@@ -168,7 +170,8 @@ async function handleTool(fc) {
   trace(`Live called ${fc.name}(${JSON.stringify(args)})`);
   if (fc.name === 'set_room') { setRoom(args.room); respond(fc, { result: 'ok', room: S.room }, 'SILENT'); return; }
   if (fc.name === 'finish_inspection') { respond(fc, { result: 'Building the report now in the background.' }); startReport(); return; }
-  if (fc.name === 'log_defect') { const res = await logDefect(args, 'voice'); respond(fc, res); }
+  if (fc.name === 'log_defect') { const res = await logDefect(args, 'voice'); respond(fc, res); return; }
+  if (FIX_HANDLERS[fc.name]) respond(fc, await FIX_HANDLERS[fc.name](args), fc.name === 'show_step' ? 'SILENT' : 'WHEN_IDLE');
 }
 function setRoom(room) { if (!room) return; S.room = room; $('roomTag').textContent = room.charAt(0).toUpperCase() + room.slice(1); }
 
@@ -249,7 +252,7 @@ function mergeInto(d, dupId, ev, by) {
 async function scanLoop() {
   if (!S.running) return;
   setTimeout(scanLoop, 2000);
-  if (!$('scanToggle').checked || S.scanBusy || S.logging || !S.ring.length) return;
+  if (S.mode === 'fix' || !$('scanToggle').checked || S.scanBusy || S.logging || !S.ring.length) return;
   if (Date.now() - S.lastLogAt < 8000 || Date.now() - S.lastMissAt < 20000) return;
   S.scanBusy = true;
   const f = S.ring[S.ring.length - 1];
@@ -441,10 +444,219 @@ function exportLog() {
   download('defectlah-eval-log.json', JSON.stringify(out, null, 2), 'application/json');
 }
 
+// ---------- Fix mode: diagnose a broken thing, walk through the fix, or book a tradesperson ----------
+function todaySG() { return new Date().toLocaleDateString('en-SG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Singapore' }); }
+function fixPrompt() {
+  const d = S.diag, b = S.booking;
+  const state = [
+    d ? `Current diagnosis: ${d.item}: ${d.problem}. Route ${d.route}, trade ${d.trade}. DIY steps: ${(d.diy_steps || []).map((x, i) => `${i}. ${x}`).join(' ') || 'none'}.` : 'Nothing diagnosed yet.',
+    b ? `Booking ${b.status}${b.proposal ? `, proposed ${b.proposal.when_text}, fee ${b.proposal.fee}` : ''}.` : 'No booking yet.',
+  ].join(' ');
+  return `You are DefectLah, a calm, practical home-repair assistant for a home owner in Singapore. The user points their phone camera at something broken at home and talks to you.
+- Keep replies to one or two short sentences. Their hands may be busy.
+- As soon as the user shows or describes a problem, call diagnose with their words as note. Before the result arrives say at most "Let me look."
+- When a diagnose result arrives:
+  - route "emergency": say the safety line first and tell them to stop. Offer to book help.
+  - route "diy": say what is wrong and ask if they want to try fixing it themselves. If yes, walk through diy_steps one at a time: call show_step with the step index, say the step, then wait for "done" or "next". Watch the camera and say so if something looks wrong.
+  - route "professional": say what is wrong, that this needs a ${d?.trade || 'tradesperson'}, and offer to book one.
+- If a DIY fix does not work, or the user wants a pro, offer to book one.
+- To book, ask in one question for their first name, their area (like Punggol or Tampines, never the full address) and when they are free. Then call book_pro. Then tell them to send the link to the tradesperson: the DefectLah agent will talk to them and come back with a slot.
+- When an app note says the tradesperson proposed a slot, tell the user the slot and the quoted fee and ask if they want it. If yes call confirm_booking with confirm true, if no with confirm false.
+- You are an AI. Never pretend to be a person. Never promise a price.
+- Messages that start with "(App note" come from the app, not the user. Follow them.
+- Understand Singlish and code-switching. Reply in the user's language; default to English.
+Today is ${todaySG()}. ${state}`;
+}
+const FIX_TOOLS = [{
+  functionDeclarations: [
+    { name: 'diagnose', behavior: 'NON_BLOCKING', description: 'Look at what the camera shows now and work out what is broken, why, and whether the owner can fix it safely.',
+      parameters: { type: 'OBJECT', properties: { note: { type: 'STRING', description: 'What the user said about the problem, in English' } } } },
+    { name: 'show_step', behavior: 'NON_BLOCKING', description: 'Highlight a DIY step on screen before you say it.',
+      parameters: { type: 'OBJECT', properties: { index: { type: 'INTEGER', description: '0-based step index' } }, required: ['index'] } },
+    { name: 'book_pro', behavior: 'NON_BLOCKING', description: 'Create a booking link for a tradesperson. The DefectLah agent will talk to them on the owner\'s behalf.',
+      parameters: { type: 'OBJECT', properties: {
+        owner_name: { type: 'STRING', description: 'The owner\'s first name' },
+        area: { type: 'STRING', description: 'Neighbourhood only, e.g. Punggol' },
+        availability: { type: 'STRING', description: 'When the owner is free, in their words' },
+        trade: { type: 'STRING', description: 'plumber, electrician, handyman, aircon technician, appliance repair or locksmith' } }, required: ['owner_name', 'availability'] } },
+    { name: 'confirm_booking', behavior: 'NON_BLOCKING', description: 'The owner accepts or rejects the slot the tradesperson proposed.',
+      parameters: { type: 'OBJECT', properties: { confirm: { type: 'BOOLEAN' } }, required: ['confirm'] } },
+  ],
+}];
+const FIX_HANDLERS = {
+  diagnose: (a) => diagnoseNow(a),
+  show_step: (a) => { S.step = Number(a.index); renderFix(); return { result: 'ok' }; },
+  book_pro: (a) => bookPro(a),
+  confirm_booking: (a) => decideBooking(Boolean(a.confirm)),
+};
+
+async function diagnoseNow(args) {
+  if (S.diagBusy) return { result: 'busy', instruction: 'Say you are still looking.' };
+  S.diagBusy = true; renderFix();
+  const fresh = captureFrame();
+  const frames = [...S.ring.slice(-2).map((f) => f.b64), fresh].filter(Boolean);
+  const t0 = now();
+  try {
+    const d = await api('/api/diagnose', { frames, note: args.note || '' });
+    S.diag = { ...d, photo: fresh || frames[frames.length - 1], totalMs: Math.round(now() - t0), note: args.note || '' };
+    S.step = -1; S.stats.hydrogenMs.push(d.ms);
+    trace(`Diagnose: ${d.item}: ${d.problem} → ${d.route} (${d.ms} ms; Decision 1 route ${d.decision?.route ?? 'n/a'})`);
+    flash();
+    return { result: 'diagnosed', item: d.item, problem: d.problem, likely_cause: d.likely_cause, route: d.route, trade: d.trade, safety: d.safety, diy_steps: d.diy_steps, tools: d.tools, urgency: d.urgency, say: d.say };
+  } catch (e) {
+    trace('Diagnose failed: ' + e.message);
+    return { result: 'error', instruction: 'Say you could not get a clear look and ask them to hold the camera closer and steadier.' };
+  } finally { S.diagBusy = false; renderFix(); }
+}
+
+async function bookPro(a) {
+  const d = S.diag || {};
+  try {
+    const r = await api('/api/bookings', {
+      owner: a.owner_name || 'the owner', area: a.area || '', availability: a.availability || '',
+      trade: a.trade || d.trade || 'plumber', problem: d.problem ? `${d.item}: ${d.problem}` : (a.note || 'Something broken at home'),
+      summary: d.summary_for_pro || '', urgency: d.urgency || '', photo: d.photo || S.ring[S.ring.length - 1]?.b64 || '',
+    });
+    S.booking = { id: r.id, link: r.link, owner: a.owner_name || 'the owner', area: a.area || '', availability: a.availability || '', trade: a.trade || d.trade || 'plumber', status: 'waiting_for_pro', transcript: [], proposal: null, proNoted: false, phone: '' };
+    trace(`Booking link created for a ${S.booking.trade}: ${r.link}`);
+    renderFix(); pollBooking();
+    return { result: 'created', instruction: `Tell the user in one sentence that the link is ready on screen: send it to the ${S.booking.trade} by WhatsApp or SMS, and you will tell them when the ${S.booking.trade} proposes a slot.` };
+  } catch (e) {
+    trace('Booking failed: ' + e.message);
+    return { result: 'error', instruction: 'Say the booking link could not be created and to try the Book button on screen.' };
+  }
+}
+
+async function pollBooking() {
+  const b = S.booking; if (!b) return;
+  try {
+    const r = await api('/api/bookings/' + b.id);
+    const was = b.status;
+    Object.assign(b, { status: r.status, transcript: r.transcript || [], proposal: r.proposal });
+    if (was !== r.status) trace(`Booking: ${was} → ${r.status}`);
+    if (r.proposal && !b.proNoted) {
+      b.proNoted = true; flash();
+      appNote(`The ${b.trade} just proposed: ${r.proposal.when_text}${r.proposal.fee ? ', quoted fee ' + r.proposal.fee : ''}${r.proposal.pro_name ? ', name ' + r.proposal.pro_name : ''}${r.proposal.notes ? '. Notes: ' + r.proposal.notes : ''}. Tell the user now and ask if they want to confirm.`);
+    }
+    renderFix();
+    if (['confirmed', 'declined'].includes(r.status)) return;
+  } catch (e) { /* keep polling */ }
+  setTimeout(pollBooking, 2500);
+}
+
+async function decideBooking(confirm) {
+  const b = S.booking;
+  if (!b?.proposal) return { result: 'error', instruction: 'Say the tradesperson has not proposed a slot yet.' };
+  try {
+    const r = await api(`/api/bookings/${b.id}/decision`, { confirm });
+    b.status = r.status; renderFix();
+    trace(`Owner ${confirm ? 'confirmed' : 'declined'} the booking`);
+    return confirm
+      ? { result: 'confirmed', instruction: `Say it is booked for ${b.proposal.when_text}, the ${b.trade} can see it on their page, and they can add it to their calendar and send the address from the buttons on screen.` }
+      : { result: 'declined', instruction: 'Say no problem, the slot was declined, and offer to try another tradesperson.' };
+  } catch (e) { return { result: 'error', instruction: 'Say the confirmation did not go through and to tap Confirm on screen.' }; }
+}
+
+function icsFor(b) {
+  const p = b.proposal; const t = Date.parse(p?.start_iso || '');
+  if (!p || Number.isNaN(t)) return null;
+  const f = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DefectLah//EN', 'BEGIN:VEVENT', `UID:${b.id}@defectlah`, `DTSTAMP:${f(Date.now())}`,
+    `DTSTART:${f(t)}`, `DTEND:${f(t + 3600e3)}`, `SUMMARY:${b.trade} visit${p.pro_name ? ' (' + p.pro_name + ')' : ''}`,
+    `DESCRIPTION:${(S.diag?.problem || '').replace(/[\n,;]/g, ' ')}${p.pro_phone ? ' Contact ' + p.pro_phone : ''}${p.fee ? ' Quoted ' + p.fee : ''}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+}
+function shareText(b) {
+  return `Hi, I'm the DefectLah agent, an AI assistant authorised by ${b.owner} to book a ${b.trade}. The job: ${S.diag?.problem || 'a repair at home'}${b.area ? ' in ' + b.area : ''}. Tap to talk to me for a minute and pick a slot: ${b.link}`;
+}
+function waNumber(n) { const d = String(n || '').replace(/\D/g, ''); return d.length === 8 ? '65' + d : d; }
+
+let diagKey = '', bookKey = '';
+const ROUTE_LABEL = { diy: 'You can fix this', professional: 'Needs a pro', emergency: 'Stop. Safety first' };
+function renderFix() {
+  if (S.mode !== 'fix') return;
+  const d = S.diag, b = S.booking;
+  $('fixEmpty').hidden = Boolean(d || S.diagBusy);
+  const dk = JSON.stringify([d?.ms, d?.route, S.step, S.diagBusy, Boolean(b)]);
+  if (dk === diagKey) { /* unchanged */ } else if ((diagKey = dk) && S.diagBusy && !d) $('diag').innerHTML = '<article class="defect checking"><div class="photo"></div><div class="body"><div class="what">Looking</div></div></article>';
+  else if (d) {
+    const probs = d.decision?.probabilities ? Object.entries(d.decision.probabilities).map(([k, v]) => `${k} ${pct(v)}`).join(', ') : '';
+    const steps = (d.diy_steps || []).map((x, i) => `<li class="${i === S.step ? 'now' : i < S.step ? 'done' : ''}" data-step="${i}">${esc(x)}</li>`).join('');
+    const canBook = !b;
+    $('diag').innerHTML = `<article class="diag route-${esc(d.route)} ${S.diagBusy ? 'busy' : ''}">
+      <div class="diag-photo"><img alt="" src="data:image/jpeg;base64,${d.photo}"><div class="strip">${esc(ROUTE_LABEL[d.route] || d.route)}</div></div>
+      <div class="diag-body">
+        <div class="what">${esc(d.item)}: ${esc(d.problem)}</div>
+        <div class="where">Likely cause: ${esc(d.likely_cause)}</div>
+        ${d.safety ? `<p class="safety">${esc(d.safety)}</p>` : ''}
+        ${d.route === 'emergency' ? '<a class="btn small danger" href="tel:995">Call 995</a>' : ''}
+        ${steps ? `<ol class="steps">${steps}</ol>` : ''}
+        ${d.tools?.length ? `<div class="chips">${d.tools.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
+        <div class="path"><span><b>Gemini 4</b> ${(d.ms / 1000).toFixed(1)} s</span>${d.decision ? `<span><b>Decision 1</b> ${esc(d.decision.route)}${probs ? ' (' + esc(probs) + ')' : ''}</span>` : ''}</div>
+        ${canBook ? `<button id="bookOpen" class="btn small ${d.route === 'diy' ? 'ghost' : 'tape'}">${d.route === 'diy' ? 'Book a pro instead' : 'Book a ' + esc(d.trade)}</button>` : ''}
+      </div></article>
+      ${canBook ? `<form id="bookForm" class="book-form" hidden>
+        <label>Your first name<input name="owner_name" required autocomplete="given-name"></label>
+        <label>Area<input name="area" placeholder="e.g. Punggol"></label>
+        <label>When are you free?<input name="availability" required placeholder="e.g. weekday evenings, Sat morning"></label>
+        <button class="btn small tape">Create booking link</button></form>` : ''}`;
+    document.querySelectorAll('.steps li').forEach((li) => li.onclick = () => { S.step = Number(li.dataset.step); renderFix(); });
+    if ($('bookOpen')) $('bookOpen').onclick = () => { $('bookForm').hidden = false; $('bookForm').querySelector('input').focus(); };
+    if ($('bookForm')) $('bookForm').onsubmit = async (e) => {
+      e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+      const res = await bookPro(f); appNote(`The user booked from the screen. Result: ${JSON.stringify(res)}`);
+    };
+  }
+  if (!b) { $('booking').innerHTML = ''; bookKey = ''; return; }
+  const bk = JSON.stringify([b.status, b.transcript?.length, b.proposal, b.phone]);
+  if (bk === bookKey) return; bookKey = bk;
+  const p = b.proposal;
+  const head = {
+    waiting_for_pro: `Send this link to the ${esc(b.trade)}`,
+    talking: `The DefectLah agent is talking to the ${esc(b.trade)}`,
+    proposed: `The ${esc(b.trade)} proposed a slot`,
+    confirmed: 'Booked',
+    declined: 'Declined',
+  }[b.status] || esc(b.status);
+  const lines = (b.transcript || []).slice(-6).map((t) => `<div class="line ${esc(t.who)}"><b>${t.who === 'agent' ? 'Agent' : 'Pro'}</b> ${esc(t.text)}</div>`).join('');
+  const ics = b.status === 'confirmed' ? icsFor(b) : null;
+  $('booking').innerHTML = `<section class="booking st-${esc(b.status)}">
+    <h2 class="group">${head}${b.status === 'talking' ? '<span class="pulse">live</span>' : ''}</h2>
+    ${b.status === 'waiting_for_pro' ? `<p class="fine">The message introduces the agent as an AI acting for ${esc(b.owner)}. Only your area is shared, never your address.</p>
+      <label class="phone">Their number (optional)<input id="proPhone" inputmode="tel" placeholder="9123 4567" value="${esc(b.phone)}"></label>
+      <div class="share">
+        <a class="btn small tape" target="_blank" rel="noopener" href="https://wa.me/${waNumber(b.phone)}?text=${encodeURIComponent(shareText(b))}">WhatsApp</a>
+        <a class="btn small ghost" href="sms:${esc(b.phone)}${/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(shareText(b))}">SMS</a>
+        <button id="copyLink" class="btn small ghost">Copy link</button>
+        <a class="btn small ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(b.trade + ' near ' + (b.area || 'me') + ' Singapore')}">Find a ${esc(b.trade)}</a>
+      </div><div id="qr" class="qr"></div>` : ''}
+    ${lines ? `<div class="convo">${lines}</div>` : ''}
+    ${p ? `<dl class="proposal"><dt>When</dt><dd>${esc(p.when_text)}</dd>${p.fee ? `<dt>Quote</dt><dd>${esc(p.fee)}</dd>` : ''}${p.pro_name ? `<dt>Who</dt><dd>${esc(p.pro_name)}${p.pro_phone ? ', ' + esc(p.pro_phone) : ''}</dd>` : ''}${p.notes ? `<dt>Notes</dt><dd>${esc(p.notes)}</dd>` : ''}</dl>` : ''}
+    ${b.status === 'proposed' ? '<div class="share"><button id="bkYes" class="btn small tape">Confirm this slot</button><button id="bkNo" class="btn small ghost">Decline</button></div>' : ''}
+    ${b.status === 'confirmed' ? `<div class="share">${ics ? '<button id="icsBtn" class="btn small tape">Add to calendar</button>' : ''}${p?.pro_phone ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${waNumber(p.pro_phone)}?text=${encodeURIComponent(`Hi ${p.pro_name || ''}, ${b.owner} here. Confirmed for ${p.when_text}. My address is: `)}">Send my address</a>` : ''}</div>` : ''}
+  </section>`;
+  if ($('proPhone')) $('proPhone').onchange = (e) => { b.phone = e.target.value; renderFix(); };
+  if ($('copyLink')) $('copyLink').onclick = async () => { try { await navigator.clipboard.writeText(shareText(b)); $('copyLink').textContent = 'Copied'; } catch (e) { prompt('Copy this message', shareText(b)); } };
+  if ($('bkYes')) $('bkYes').onclick = async () => { const r = await decideBooking(true); appNote(`The user tapped Confirm. ${JSON.stringify(r)}`); };
+  if ($('bkNo')) $('bkNo').onclick = async () => { const r = await decideBooking(false); appNote(`The user tapped Decline. ${JSON.stringify(r)}`); };
+  if ($('icsBtn')) $('icsBtn').onclick = () => download('defectlah-booking.ics', ics, 'text/calendar');
+  if ($('qr')) drawQr(b.link);
+}
+let qrLib = null;
+async function drawQr(link) {
+  try {
+    qrLib = qrLib || (await import('https://esm.sh/qrcode@1.5.4')).default;
+    const url = await qrLib.toDataURL(link, { margin: 1, width: 200, color: { dark: '#1c1d1f', light: '#edebe6' } });
+    if ($('qr')) $('qr').innerHTML = `<img alt="QR code for the booking link" src="${url}"><span>Or let them scan this</span>`;
+  } catch (e) { /* QR is optional */ }
+}
+
 // ---------- wire up ----------
 $('startBtn').onclick = () => start('camera');
+$('fixBtn').onclick = () => { S.mode = 'fix'; document.querySelector('.app').classList.add('fix'); $('logBtn').setAttribute('aria-label', 'Diagnose this'); $('roomTag').textContent = 'Fix it'; renderFix(); start('camera'); };
 $('stopBtn').onclick = stop;
-$('logBtn').onclick = async () => { const res = await logDefect({ room: S.room, note: '' }, 'button'); appNote(`The user tapped "Log this". Result: ${JSON.stringify(res)}. Say it in one short sentence.`); };
+$('logBtn').onclick = async () => {
+  if (S.mode === 'fix') { const res = await diagnoseNow({ note: S.lastHeard || '' }); appNote(`The user tapped the shutter to diagnose. Result: ${JSON.stringify(res)}. Tell them in one or two short sentences.`); return; }
+  const res = await logDefect({ room: S.room, note: '' }, 'button'); appNote(`The user tapped "Log this". Result: ${JSON.stringify(res)}. Say it in one short sentence.`); };
 $('reportBtn').onclick = startReport;
 $('printBtn').onclick = printable;
 $('csvBtn').onclick = csv;
@@ -456,3 +668,4 @@ $('videoFile').onchange = (e) => {
 };
 api('/api/config').then((c) => { if (c.needsPasscode) $('passcode').hidden = false; }).catch(() => {});
 render();
+if (new URLSearchParams(location.search).has('debug')) window.DL = { S, render, renderFix };

@@ -28,6 +28,10 @@
         <button id="startBtn" class="btn tape">Start inspection</button>
         <label class="btn ghost">Try a sample video<input id="videoFile" type="file" accept="video/*" hidden></label>
       </div>
+      <button id="fixBtn" class="fix-entry" type="button">
+        <b>Something broken at home?</b>
+        <span>Show DefectLah a leaking tap, a stuck door or a dead switch. It tells you what is wrong, walks you through the fix, or books a plumber for you.</span>
+      </button>
       <input id="passcode" type="password" placeholder="Event passcode" autocomplete="off" hidden>
       <ul class="how">
         <li><b>Gemini Live</b> listens and watches</li>
@@ -40,7 +44,7 @@
     <div id="caption" class="caption" aria-live="polite"></div>
 
     <div class="hud-bottom">
-      <label class="scan"><input id="scanToggle" type="checkbox" checked><span>Catch what I miss</span></label>
+      <label class="scan inspect-only"><input id="scanToggle" type="checkbox" checked><span>Catch what I miss</span></label><span class="fix-only"></span>
       <button id="logBtn" class="shutter" disabled aria-label="Log this defect"><span></span></button>
       <button id="stopBtn" class="btn small ghost" disabled>End</button>
     </div>
@@ -49,16 +53,22 @@
   <aside class="sheet" aria-label="Defect list">
     <header class="sheet-head">
       <div class="brand">DefectLah</div>
-      <div class="tally"><b id="count">0</b> defects</div>
+      <div class="tally inspect-only"><b id="count">0</b> defects</div><div class="tally fix-only">Fix it</div>
     </header>
 
-    <div class="cascade" aria-label="How much work each model did">
+    <section id="fixPanel" class="fix-panel fix-only" aria-label="Fix it">
+      <div id="fixEmpty" class="empty">Point the camera at what is broken and tell DefectLah what happened, or tap the shutter.</div>
+      <div id="diag"></div>
+      <div id="booking"></div>
+    </section>
+
+    <div class="cascade inspect-only" aria-label="How much work each model did">
       <div><b id="statChecked">0</b><span>frames checked by Decision 1</span></div>
       <div><b id="statHydrogen">0</b><span>sent to Gemini 4</span></div>
       <div><b id="statGate">–</b><span>median check, ms</span></div>
     </div>
 
-    <div class="scroll">
+    <div class="scroll inspect-only">
       <div id="list" class="list"></div>
       <div id="emptyHint" class="empty">Nothing logged yet. Point the camera at a crack, chip or stain and say “this”.</div>
 
@@ -77,7 +87,7 @@
       </details>
     </div>
 
-    <footer class="sheet-foot">
+    <footer class="sheet-foot inspect-only">
       <button id="reportBtn" class="btn tape" disabled>Build my report</button>
       <div class="foot-row">
         <button id="printBtn" class="btn small ghost" disabled>Print list</button>

@@ -341,6 +341,169 @@ async def job_file(job: str, name: str):
     return Response(j["files"][name], media_type=media, headers={"Content-Disposition": f'inline; filename="{name}"'})
 
 
+# ---------- 5. Fix mode: diagnose a broken thing, then book a tradesperson ----------
+
+DIAGNOSE_PROMPT = """You help a home owner in Singapore with something broken at home (taps, pipes, toilets, sinks, doors,
+hinges, cabinets, lights, switches, appliances). You get camera frame(s) and what the owner said.
+Return ONLY JSON:
+{{"item": str, "problem": str (max 14 words), "likely_cause": str (max 20 words),
+ "route": "diy" | "professional" | "emergency",
+ "trade": one of ["plumber","electrician","handyman","aircon technician","appliance repair","locksmith","other"],
+ "diy_steps": [str, ...] (3-6 short imperative steps, only if route is diy, else []),
+ "tools": [str, ...], "safety": str (one sentence, always include the most important safety point),
+ "urgency": "today" | "this week" | "whenever", "say": str (one or two short sentences to say aloud),
+ "summary_for_pro": str (2 sentences a tradesperson needs: what, where, symptoms)}}
+Rules: anything involving mains electricity inside walls or the DB box, gas, structural cracks, or water near electricity is never diy.
+Gas smell, sparks, smoke or flooding near power is "emergency": tell them to stop, switch off at the mains if safe, and call 995 if anyone is in danger.
+Owner said: "{note}"
+"""
+
+
+@app.post("/api/diagnose")
+async def diagnose(req: Request):
+    check_passcode(req)
+    body = await req.json()
+    frames = [f for f in body.get("frames", []) if f][-3:]
+    if not frames:
+        raise HTTPException(400, "frames required")
+    note = (body.get("note") or "")[:300].replace('"', "'")
+    t0 = time.perf_counter()
+
+    # Decision 1 routes first: a fast, calibrated read on whether this is safe to DIY.
+    route_task = http.post(f"{API_BASE}/decisions", headers=api_headers(), json={
+        "model": DECISION_MODEL,
+        "input": [{"type": "image", "data": frames[-1], "mime_type": "image/jpeg", "resolution": "low"},
+                  {"type": "text", "text": f"Owner says: {note}"}],
+        "questions": {"route": {"type": "choice", "instructions": "How should a typical home owner deal with the problem shown?",
+                                "criteria": {"diy": "A simple, safe fix the owner can do with basic tools (e.g. replace a washer, tighten a hinge, unclog a trap).",
+                                             "professional": "Needs a licensed or skilled tradesperson (concealed pipes, wiring, appliances internals, anything risky).",
+                                             "emergency": "Immediate danger: gas smell, sparks, smoke, or water near electricity."}}},
+    })
+    parts = [types.Part.from_bytes(data=base64.b64decode(f), mime_type="image/jpeg") for f in frames]
+    parts.append(types.Part.from_text(text=DIAGNOSE_PROMPT.format(note=note)))
+    gen_task = client.aio.models.generate_content(
+        model=TRIAGE_MODEL, contents=parts,
+        config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.2))
+    route_r, gen = await asyncio.gather(route_task, gen_task, return_exceptions=True)
+    out = {}
+    if isinstance(gen, Exception):
+        return JSONResponse({"error": str(gen)[:500]}, status_code=502)
+    try:
+        out = json.loads(gen.text)
+    except Exception:
+        return JSONResponse({"error": "could not parse diagnosis"}, status_code=502)
+    if not isinstance(route_r, Exception) and route_r.status_code == 200:
+        ans = route_r.json().get("answers", {}).get("route", {})
+        out["decision"] = {"route": ans.get("choice"), "probabilities": ans.get("probabilities"), "confidence": ans.get("confidence")}
+        # Safety wins: if either model says emergency or professional, never show DIY steps.
+        order = {"diy": 0, "professional": 1, "emergency": 2}
+        if order.get(ans.get("choice"), 0) > order.get(out.get("route"), 0) and (ans.get("confidence") or 0) > 0.6:
+            out["route"] = ans.get("choice")
+            out["diy_steps"] = []
+    out["ms"] = ms_since(t0)
+    return out
+
+
+BOOKINGS: dict[str, dict] = {}
+
+
+@app.post("/api/bookings")
+async def create_booking(req: Request):
+    check_passcode(req)
+    body = await req.json()
+    bid = secrets.token_urlsafe(9)
+    BOOKINGS[bid] = {
+        "id": bid, "status": "waiting_for_pro", "created": time.time(),
+        "owner": (body.get("owner") or "the owner")[:40],
+        "area": (body.get("area") or "")[:60],
+        "problem": (body.get("problem") or "")[:200],
+        "summary": (body.get("summary") or "")[:500],
+        "trade": (body.get("trade") or "tradesperson")[:40],
+        "availability": (body.get("availability") or "")[:200],
+        "urgency": (body.get("urgency") or "")[:20],
+        "photo": body.get("photo") or "",
+        "proposal": None, "transcript": [],
+    }
+    base = str(req.base_url).rstrip("/")
+    if base.startswith("http://") and "localhost" not in base and "127.0.0.1" not in base:
+        base = "https://" + base[len("http://"):]
+    return {"id": bid, "link": f"{base}/pro/{bid}"}
+
+
+def public_booking(b: dict) -> dict:
+    return {k: v for k, v in b.items() if k not in {"photo"}}
+
+
+@app.get("/api/bookings/{bid}")
+async def get_booking(bid: str):
+    b = BOOKINGS.get(bid)
+    if not b:
+        raise HTTPException(404, "unknown booking")
+    return public_booking(b)
+
+
+@app.get("/api/bookings/{bid}/photo")
+async def booking_photo(bid: str):
+    b = BOOKINGS.get(bid)
+    if not b or not b["photo"]:
+        raise HTTPException(404)
+    return Response(base64.b64decode(b["photo"]), media_type="image/jpeg")
+
+
+@app.post("/api/bookings/{bid}/token")
+async def booking_token(bid: str):
+    """The tradesperson's page gets its own single-use Live token; no passcode, but only for a real booking."""
+    if bid not in BOOKINGS:
+        raise HTTPException(404)
+    now = datetime.datetime.now(tz=datetime.timezone.utc)
+    tok = await asyncio.to_thread(lambda: client.auth_tokens.create(config={
+        "uses": 1, "expire_time": now + datetime.timedelta(minutes=15),
+        "new_session_expire_time": now + datetime.timedelta(minutes=1),
+        "live_connect_constraints": {"model": LIVE_MODEL}, "http_options": {"api_version": "v1beta"}}))
+    BOOKINGS[bid]["status"] = "talking"
+    return {"token": tok.name, "model": LIVE_MODEL}
+
+
+@app.post("/api/bookings/{bid}/proposal")
+async def booking_proposal(bid: str, req: Request):
+    b = BOOKINGS.get(bid)
+    if not b:
+        raise HTTPException(404)
+    body = await req.json()
+    b["proposal"] = {k: (str(body.get(k) or ""))[:200] for k in ["start_iso", "when_text", "fee", "pro_name", "pro_phone", "notes"]}
+    b["status"] = "proposed"
+    return {"ok": True}
+
+
+@app.post("/api/bookings/{bid}/transcript")
+async def booking_transcript(bid: str, req: Request):
+    b = BOOKINGS.get(bid)
+    if not b:
+        raise HTTPException(404)
+    body = await req.json()
+    b["transcript"].append({"who": str(body.get("who", ""))[:10], "text": str(body.get("text", ""))[:400]})
+    b["transcript"] = b["transcript"][-60:]
+    return {"ok": True}
+
+
+@app.post("/api/bookings/{bid}/decision")
+async def booking_decision(bid: str, req: Request):
+    check_passcode(req)
+    b = BOOKINGS.get(bid)
+    if not b:
+        raise HTTPException(404)
+    body = await req.json()
+    b["status"] = "confirmed" if body.get("confirm") else "declined"
+    return public_booking(b)
+
+
+@app.get("/pro/{bid}")
+async def pro_page(bid: str):
+    if bid not in BOOKINGS:
+        raise HTTPException(404, "This booking link has expired.")
+    return FileResponse(ROOT / "static" / "pro.html")
+
+
 # ---------- static ----------
 
 app.mount("/agent", StaticFiles(directory=ROOT / "agent"), name="agent")

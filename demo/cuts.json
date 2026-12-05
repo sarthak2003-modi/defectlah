@@ -24,9 +24,6 @@
    "placeholder": "Say \"this\": Decision 1 in ~0.4 s, the card fills in 4-5 s"
   },
   {
-   "clip": "040_cabinets"
-  },
-  {
    "clip": "050_bathroom"
   },
   {
@@ -51,6 +48,9 @@
    "screen": "070_tabs",
    "seconds": 8,
    "placeholder": "Washroom, Product QC and Rental tabs"
+  },
+  {
+   "clip": "075_tap"
   },
   {
    "screen": "080_fix",
@@ -159,6 +159,9 @@
    "screen": "070_tabs",
    "seconds": 8,
    "placeholder": "Washroom, Product QC and Rental tabs"
+  },
+  {
+   "clip": "075_tap"
   },
   {
    "screen": "080_fix",

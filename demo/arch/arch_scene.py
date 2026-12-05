@@ -6,12 +6,17 @@ eval/bench_results.md. If the benchmark is missing, the chart shows a clearly ma
 """
 import json
 import random
+
+import numpy as np
 from pathlib import Path
 
 from manim import (
     BOLD, DOWN, LEFT, ORIGIN, RIGHT, UP, AnimationGroup, Arrow, Circle, Create, Dot, FadeIn,
     FadeOut, GrowArrow, GrowFromEdge, ImageMobject, LaggedStart, Line, Polygon, Rectangle,
     RoundedRectangle, Scene, Succession, Text, VGroup, Write, config, rate_functions,
+    MoveAlongPath,
+    UpdateFromAlphaFunc,
+    VMobject,
 )
 
 # v4 palette: deep blue-black night with saturated Gemini-style accents (user: "make it less sad").
@@ -170,6 +175,9 @@ class Architecture(Scene):
         a2 = arrow(gate_box.get_right(), g4.get_left(), color=FLAG)
         a3 = arrow(g4.get_right(), card_box.get_left(), color=FLAG)
         only = txt("only frames that pass", 28, FLAG, SEMI).next_to(g4, UP, buff=0.3)
+        # Keep every node at least ~0.4 units inside the frame.
+        VGroup(live, phone, gate, g4, card, a_live, a_voice, a_this, a_this_t, a1, a2, a3, only).scale(
+            0.94, about_point=ORIGIN).shift(RIGHT * 0.06)
 
         self.play(FadeIn(live, shift=DOWN * 0.2), FadeIn(phone, shift=RIGHT * 0.2), GrowArrow(a_live),
                   FadeIn(a_voice), run_time=1.0)
@@ -179,25 +187,36 @@ class Architecture(Scene):
 
         random.seed(7)
         start = phone.get_right() + RIGHT * 0.15
-        gate_in = gate_box.get_left() + RIGHT * 0.1
+        left_x = gate_box.get_left()[0] + 0.14
+        right_x = gate_box.get_right()[0] - 0.14
+        tray_y = gate_box.get_bottom()[1] + 0.3
+        mid_y = gate_box.get_center()[1]
         passing = {4, 11, 17}
         anims = []
         for i in range(20):
-            d = Dot(start + UP * random.uniform(-0.3, 0.3), radius=0.09, color=CHALK)
-            y = random.uniform(-0.5, 0.5)
+            d = Dot(start + UP * random.uniform(-0.25, 0.25), radius=0.08, color=CHALK)
+            # Enter below the question text, rest in a tray under it; passing dots leave at the
+            # bottom-right corner and go straight to Gemini 4, never crossing any text.
+            entry = np.array([gate_box.get_left()[0] - 0.35, tray_y, 0])
+            drop = np.array([left_x, tray_y, 0])
+            p0 = d.get_center()
             if i in passing:
-                anims.append(Succession(
-                    FadeIn(d, run_time=0.05),
-                    d.animate(run_time=0.6).move_to(gate_in + UP * y * 0.3),
-                    d.animate(run_time=0.12).set_color(FLAG),
-                    d.animate(run_time=0.7).move_to(g4.get_left() + RIGHT * 0.2),
-                    FadeOut(d, run_time=0.1)))
+                pts = [p0, entry, drop, np.array([right_x, tray_y, 0]),
+                       np.array([gate_box.get_right()[0] + 0.3, tray_y, 0]), g4.get_left() + LEFT * 0.08]
+                turn = 0.45
             else:
-                anims.append(Succession(
-                    FadeIn(d, run_time=0.05),
-                    d.animate(run_time=0.6).move_to(gate_in + UP * y),
-                    d.animate(run_time=0.4).set_color(SEAM).shift(DOWN * 1.2 + RIGHT * random.uniform(0.3, 2.4)),
-                    FadeOut(d, run_time=0.2)))
+                rest = np.array([random.uniform(left_x + 0.35, right_x - 0.6), tray_y + random.uniform(-0.08, 0.08), 0])
+                pts = [p0, entry, drop, rest]
+                turn = 0.6
+            path = VMobject().set_points_as_corners(pts)
+            col_from, col_to = (CHALK, FLAG) if i in passing else (CHALK, SEAM)
+            anims.append(Succession(
+                FadeIn(d, run_time=0.05),
+                AnimationGroup(
+                    MoveAlongPath(d, path, rate_func=rate_functions.linear),
+                    UpdateFromAlphaFunc(d, lambda m, al, c0=col_from, c1=col_to, t=turn: m.set_color(c1 if al > t else c0)),
+                    run_time=1.5 if i in passing else 1.0),
+                FadeOut(d, run_time=0.1 if i in passing else 0.5)))
         self.play(GrowArrow(a2), FadeIn(only), FadeIn(g4, shift=LEFT * 0.2), run_time=0.8)
         stop = txt("most frames stop here", 30, AMBER, SEMI).next_to(gate_box, DOWN, buff=0.3)
         self.play(LaggedStart(*anims, lag_ratio=0.11), FadeIn(stop, run_time=0.8), run_time=3.8)

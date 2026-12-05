@@ -81,6 +81,8 @@ The app passcode lives in Secret Manager as `demo-passcode`; every endpoint that
 
 **Measured accuracy (live app, 24 labelled photos):** 12/13 real issues logged, 6/6 clean decoys rejected, 3/3 repeats merged, 12/12 categories correct; Decision 1 median 444 ms, Gemini 4 median 5.9 s. Details and the one miss: [eval/results.md](eval/results.md).
 
+**Cascade vs plain Gemini 4 (live app, labelled 60-frame walk-through):** the cascade made 53% fewer Gemini 4 calls (28 vs 60) and cost half as much ($2.49 vs $4.93 per 10-minute walk), and caught 5 of 6 defects where plain Gemini 4 caught 6 (one repeat view merged into the wrong item). Both made one false log. [eval/bench_results.md](eval/bench_results.md).
+
 1. Write `eval/ground_truth.csv` (see `eval/ground_truth_template.csv`) **before** running anything, and commit it. Rows: real defects, repeat sightings, decoys (pencil marks, shadows), and planted defects you walk past without mentioning.
 2. Record a walkthrough video of the staged defects. Load it with **Try a sample video** and let it play through. Repeat 3 times.
 3. Press **Export eval log** after each run, then:

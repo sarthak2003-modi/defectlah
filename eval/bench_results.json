@@ -1,0 +1,3750 @@
+{
+ "base": "https://defectlah-iut24lonza-as.a.run.app",
+ "models": "gemini-4-live",
+ "cascade": {
+  "frames": [
+   {
+    "frame": 0,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.21419291538119667,
+     "usable": 0.4643043768073411,
+     "which": null,
+     "whichProb": null,
+     "ms": 483,
+     "usage": {
+      "total_tokens": 546,
+      "total_input_tokens": 546,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 276
+       },
+       {
+        "modality": "image",
+        "tokens": 270
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 2709,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No clear defects are visible in this view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 6737,
+     "usage": {
+      "in": 1528,
+      "out": 97,
+      "thinking": 791
+     },
+     "_wall_ms": 7666,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 10375
+   },
+   {
+    "frame": 1,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.17092293120399468,
+     "usable": 0.5648323313959541,
+     "which": null,
+     "whichProb": null,
+     "ms": 344,
+     "usage": {
+      "total_tokens": 546,
+      "total_input_tokens": 546,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 276
+       },
+       {
+        "modality": "image",
+        "tokens": 270
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1308,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defect found in the room.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 6261,
+     "usage": {
+      "in": 1528,
+      "out": 121,
+      "thinking": 658
+     },
+     "_wall_ms": 7249,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 8557
+   },
+   {
+    "frame": 2,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1445951023368758,
+     "usable": 0.5876724550051063,
+     "which": null,
+     "whichProb": null,
+     "ms": 421,
+     "usage": {
+      "total_tokens": 546,
+      "total_input_tokens": 546,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 276
+       },
+       {
+        "modality": "image",
+        "tokens": 270
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1329,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1329
+   },
+   {
+    "frame": 3,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.15356868429020978,
+     "usable": 0.5366049718781684,
+     "which": null,
+     "whichProb": null,
+     "ms": 401,
+     "usage": {
+      "total_tokens": 546,
+      "total_input_tokens": 546,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 276
+       },
+       {
+        "modality": "image",
+        "tokens": 270
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1411,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects in the room.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 5852,
+     "usage": {
+      "in": 1528,
+      "out": 91,
+      "thinking": 541
+     },
+     "_wall_ms": 6800,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 8211
+   },
+   {
+    "frame": 4,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1927205819215739,
+     "usable": 0.6099629895849088,
+     "which": null,
+     "whichProb": null,
+     "ms": 519,
+     "usage": {
+      "total_tokens": 546,
+      "total_input_tokens": 546,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 276
+       },
+       {
+        "modality": "image",
+        "tokens": 270
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1726,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible in this frame.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 5489,
+     "usage": {
+      "in": 1528,
+      "out": 120,
+      "thinking": 552
+     },
+     "_wall_ms": 6492,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 8218
+   },
+   {
+    "frame": 5,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.12135464113731385,
+     "usable": 0.7354861264781254,
+     "which": null,
+     "whichProb": null,
+     "ms": 308,
+     "usage": {
+      "total_tokens": 528,
+      "total_input_tokens": 528,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 276
+       },
+       {
+        "modality": "image",
+        "tokens": 252
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 909,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 909
+   },
+   {
+    "frame": 6,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.12040743599553896,
+     "usable": 0.7552925627345239,
+     "which": null,
+     "whichProb": null,
+     "ms": 375,
+     "usage": {
+      "total_tokens": 528,
+      "total_input_tokens": 528,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 276
+       },
+       {
+        "modality": "image",
+        "tokens": 252
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1087,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1087
+   },
+   {
+    "frame": 7,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.12058756012753025,
+     "usable": 0.760578289582348,
+     "which": null,
+     "whichProb": null,
+     "ms": 333,
+     "usage": {
+      "total_tokens": 528,
+      "total_input_tokens": 528,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 276
+       },
+       {
+        "modality": "image",
+        "tokens": 252
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 913,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 913
+   },
+   {
+    "frame": 8,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1343504735539911,
+     "usable": 0.7537472411301235,
+     "which": null,
+     "whichProb": null,
+     "ms": 372,
+     "usage": {
+      "total_tokens": 528,
+      "total_input_tokens": 528,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 276
+       },
+       {
+        "modality": "image",
+        "tokens": 252
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 970,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 970
+   },
+   {
+    "frame": 9,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1213859895891159,
+     "usable": 0.7449288079963157,
+     "which": null,
+     "whichProb": null,
+     "ms": 470,
+     "usage": {
+      "total_tokens": 528,
+      "total_input_tokens": 528,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 276
+       },
+       {
+        "modality": "image",
+        "tokens": 252
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1157,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1157
+   },
+   {
+    "frame": 10,
+    "label": "defect",
+    "defect_id": "A",
+    "check": {
+     "defect": 0.9159732650337759,
+     "usable": 0.7985080580839482,
+     "which": null,
+     "whichProb": null,
+     "ms": 465,
+     "usage": {
+      "total_tokens": 536,
+      "total_input_tokens": 536,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 276
+       },
+       {
+        "modality": "image",
+        "tokens": 260
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1091,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Large area of peeling paint and cracking on the wall.",
+     "trade": "painting",
+     "severity": "major",
+     "ms": 5079,
+     "usage": {
+      "in": 1498,
+      "out": 135,
+      "thinking": 540
+     },
+     "_wall_ms": 5698,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 1,
+    "frame_wall_ms": 6789
+   },
+   {
+    "frame": 11,
+    "label": "defect",
+    "defect_id": "A",
+    "check": {
+     "defect": 0.9048774627376411,
+     "usable": 0.7683569137391127,
+     "which": "d1",
+     "whichProb": 0.8987672222659144,
+     "ms": 356,
+     "usage": {
+      "total_tokens": 629,
+      "total_input_tokens": 629,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 363
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1232,
+     "_status": 200
+    },
+    "outcome": "gate_merge",
+    "merged_into": 1,
+    "frame_wall_ms": 1232
+   },
+   {
+    "frame": 12,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.11825137675353173,
+     "usable": 0.6525825168324627,
+     "which": "new",
+     "whichProb": 0.9376854671565189,
+     "ms": 426,
+     "usage": {
+      "total_tokens": 633,
+      "total_input_tokens": 633,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 363
+       },
+       {
+        "modality": "image",
+        "tokens": 270
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 996,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 996
+   },
+   {
+    "frame": 13,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1305894200033604,
+     "usable": 0.7530246479842003,
+     "which": "new",
+     "whichProb": 0.9406856423198645,
+     "ms": 723,
+     "usage": {
+      "total_tokens": 633,
+      "total_input_tokens": 633,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 363
+       },
+       {
+        "modality": "image",
+        "tokens": 270
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1316,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1316
+   },
+   {
+    "frame": 14,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1200087476233628,
+     "usable": 0.710769215428048,
+     "which": "new",
+     "whichProb": 0.9231503253782791,
+     "ms": 385,
+     "usage": {
+      "total_tokens": 633,
+      "total_input_tokens": 633,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 363
+       },
+       {
+        "modality": "image",
+        "tokens": 270
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 911,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 911
+   },
+   {
+    "frame": 15,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.2504626383864792,
+     "usable": 0.833406749680844,
+     "which": "new",
+     "whichProb": 0.9071459068710334,
+     "ms": 372,
+     "usage": {
+      "total_tokens": 627,
+      "total_input_tokens": 627,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 363
+       },
+       {
+        "modality": "image",
+        "tokens": 264
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1021,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Hairline cracking along the vertical wall panel joint.",
+     "trade": "plastering",
+     "severity": "minor",
+     "ms": 10904,
+     "usage": {
+      "in": 1523,
+      "out": 132,
+      "thinking": 1644
+     },
+     "_wall_ms": 11467,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 2,
+    "frame_wall_ms": 12488
+   },
+   {
+    "frame": 16,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.261134703379523,
+     "usable": 0.8137892904274334,
+     "which": "d2",
+     "whichProb": 0.5934642543922086,
+     "ms": 348,
+     "usage": {
+      "total_tokens": 649,
+      "total_input_tokens": 649,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 385
+       },
+       {
+        "modality": "image",
+        "tokens": 264
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 946,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 2,
+     "description": "Hairline crack along the vertical wall panel joint.",
+     "trade": "plastering",
+     "severity": "minor",
+     "ms": 4944,
+     "usage": {
+      "in": 1547,
+      "out": 138,
+      "thinking": 477
+     },
+     "_wall_ms": 5505,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 2,
+    "frame_wall_ms": 6451
+   },
+   {
+    "frame": 17,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.3376434339497002,
+     "usable": 0.8271318871389168,
+     "which": "d2",
+     "whichProb": 0.63238480773988,
+     "ms": 433,
+     "usage": {
+      "total_tokens": 649,
+      "total_input_tokens": 649,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 385
+       },
+       {
+        "modality": "image",
+        "tokens": 264
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1005,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 2,
+     "description": "Hairline cracking along the vertical wall panel joint.",
+     "trade": "plastering",
+     "severity": "minor",
+     "ms": 4680,
+     "usage": {
+      "in": 1547,
+      "out": 138,
+      "thinking": 396
+     },
+     "_wall_ms": 5240,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 2,
+    "frame_wall_ms": 6245
+   },
+   {
+    "frame": 18,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1518878910356447,
+     "usable": 0.8304103279393604,
+     "which": "d2",
+     "whichProb": 0.5133220497844916,
+     "ms": 497,
+     "usage": {
+      "total_tokens": 649,
+      "total_input_tokens": 649,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 385
+       },
+       {
+        "modality": "image",
+        "tokens": 264
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1070,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 2,
+     "description": "Hairline crack along the vertical wall panel joint.",
+     "trade": "plastering",
+     "severity": "minor",
+     "ms": 4859,
+     "usage": {
+      "in": 1547,
+      "out": 135,
+      "thinking": 549
+     },
+     "_wall_ms": 5429,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 2,
+    "frame_wall_ms": 6499
+   },
+   {
+    "frame": 19,
+    "label": "defect",
+    "defect_id": "B",
+    "check": {
+     "defect": 0.4921825685067001,
+     "usable": 0.8538828643336495,
+     "which": "new",
+     "whichProb": 0.8230572570069,
+     "ms": 493,
+     "usage": {
+      "total_tokens": 645,
+      "total_input_tokens": 645,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 385
+       },
+       {
+        "modality": "image",
+        "tokens": 260
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1482,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Severe widespread cracking across mud wall surface exposing underlying sticks.",
+     "trade": "plastering",
+     "severity": "major",
+     "ms": 13900,
+     "usage": {
+      "in": 1574,
+      "out": 133,
+      "thinking": 2163
+     },
+     "_wall_ms": 14730,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 3,
+    "frame_wall_ms": 16212
+   },
+   {
+    "frame": 20,
+    "label": "defect",
+    "defect_id": "B",
+    "check": {
+     "defect": 0.3577902420983397,
+     "usable": 0.8566480926016274,
+     "which": "d3",
+     "whichProb": 0.8874944463496512,
+     "ms": 454,
+     "usage": {
+      "total_tokens": 674,
+      "total_input_tokens": 674,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 408
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1541,
+     "_status": 200
+    },
+    "outcome": "gate_merge",
+    "merged_into": 3,
+    "frame_wall_ms": 1541
+   },
+   {
+    "frame": 21,
+    "label": "defect",
+    "defect_id": "B",
+    "check": {
+     "defect": 0.17939927080341733,
+     "usable": 0.8768302504033828,
+     "which": "d3",
+     "whichProb": 0.8350784698035221,
+     "ms": 351,
+     "usage": {
+      "total_tokens": 674,
+      "total_input_tokens": 674,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 408
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1177,
+     "_status": 200
+    },
+    "outcome": "gate_merge",
+    "merged_into": 3,
+    "frame_wall_ms": 1177
+   },
+   {
+    "frame": 22,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.18432981722366434,
+     "usable": 0.8264784664300117,
+     "which": "new",
+     "whichProb": 0.9450673480004904,
+     "ms": 418,
+     "usage": {
+      "total_tokens": 674,
+      "total_input_tokens": 674,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 408
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1033,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects found in the kitchen area.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4953,
+     "usage": {
+      "in": 1556,
+      "out": 122,
+      "thinking": 457
+     },
+     "_wall_ms": 5551,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 6584
+   },
+   {
+    "frame": 23,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.15609868464651844,
+     "usable": 0.8349881693093132,
+     "which": "new",
+     "whichProb": 0.9495428249999378,
+     "ms": 402,
+     "usage": {
+      "total_tokens": 674,
+      "total_input_tokens": 674,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 408
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1223,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects found in the kitchen.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4612,
+     "usage": {
+      "in": 1556,
+      "out": 121,
+      "thinking": 350
+     },
+     "_wall_ms": 5246,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 6469
+   },
+   {
+    "frame": 24,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.18224773923815885,
+     "usable": 0.8553189791813548,
+     "which": "new",
+     "whichProb": 0.944043232861894,
+     "ms": 509,
+     "usage": {
+      "total_tokens": 674,
+      "total_input_tokens": 674,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 408
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1151,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defects are visible in the kitchen.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 5812,
+     "usage": {
+      "in": 1556,
+      "out": 120,
+      "thinking": 559
+     },
+     "_wall_ms": 6411,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 7562
+   },
+   {
+    "frame": 25,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.16139918827869318,
+     "usable": 0.8399529503128467,
+     "which": "new",
+     "whichProb": 0.943681745139416,
+     "ms": 432,
+     "usage": {
+      "total_tokens": 674,
+      "total_input_tokens": 674,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 408
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1080,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defect in the kitchen.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4284,
+     "usage": {
+      "in": 1556,
+      "out": 115,
+      "thinking": 262
+     },
+     "_wall_ms": 4877,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5957
+   },
+   {
+    "frame": 26,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1782862301378942,
+     "usable": 0.8256326484520546,
+     "which": "new",
+     "whichProb": 0.9553492792571631,
+     "ms": 670,
+     "usage": {
+      "total_tokens": 674,
+      "total_input_tokens": 674,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 408
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1274,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defect found in the kitchen.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4099,
+     "usage": {
+      "in": 1556,
+      "out": 102,
+      "thinking": 293
+     },
+     "_wall_ms": 4699,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5973
+   },
+   {
+    "frame": 27,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.2043715433012909,
+     "usable": 0.8163636436253651,
+     "which": "new",
+     "whichProb": 0.8683076397098806,
+     "ms": 410,
+     "usage": {
+      "total_tokens": 674,
+      "total_input_tokens": 674,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 408
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1004,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects in this kitchen view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4062,
+     "usage": {
+      "in": 1556,
+      "out": 124,
+      "thinking": 185
+     },
+     "_wall_ms": 4649,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5653
+   },
+   {
+    "frame": 28,
+    "label": "defect",
+    "defect_id": "C",
+    "check": {
+     "defect": 0.34842616495195317,
+     "usable": 0.8792868473785803,
+     "which": "new",
+     "whichProb": 0.963037660055942,
+     "ms": 478,
+     "usage": {
+      "total_tokens": 674,
+      "total_input_tokens": 674,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 408
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1268,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Light switch is missing its faceplate, leaving the electrical box exposed.",
+     "trade": "electrical",
+     "severity": "moderate",
+     "ms": 4033,
+     "usage": {
+      "in": 1556,
+      "out": 138,
+      "thinking": 334
+     },
+     "_wall_ms": 4791,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 4,
+    "frame_wall_ms": 6059
+   },
+   {
+    "frame": 29,
+    "label": "defect",
+    "defect_id": "C",
+    "check": {
+     "defect": 0.21864241046806007,
+     "usable": 0.8494561203850161,
+     "which": "d4",
+     "whichProb": 0.9827188865160029,
+     "ms": 455,
+     "usage": {
+      "total_tokens": 700,
+      "total_input_tokens": 700,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 434
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1209,
+     "_status": 200
+    },
+    "outcome": "gate_merge",
+    "merged_into": 4,
+    "frame_wall_ms": 1209
+   },
+   {
+    "frame": 30,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.10952572617176685,
+     "usable": 0.8541798987945174,
+     "which": "new",
+     "whichProb": 0.9568040377685693,
+     "ms": 415,
+     "usage": {
+      "total_tokens": 689,
+      "total_input_tokens": 689,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 434
+       },
+       {
+        "modality": "image",
+        "tokens": 255
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1172,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1172
+   },
+   {
+    "frame": 31,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.13783798709822104,
+     "usable": 0.8460568536900034,
+     "which": "new",
+     "whichProb": 0.7941500004294791,
+     "ms": 417,
+     "usage": {
+      "total_tokens": 689,
+      "total_input_tokens": 689,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 434
+       },
+       {
+        "modality": "image",
+        "tokens": 255
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1216,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1216
+   },
+   {
+    "frame": 32,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1081810842307647,
+     "usable": 0.8747230543672965,
+     "which": "new",
+     "whichProb": 0.6657454735674987,
+     "ms": 412,
+     "usage": {
+      "total_tokens": 689,
+      "total_input_tokens": 689,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 434
+       },
+       {
+        "modality": "image",
+        "tokens": 255
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1126,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1126
+   },
+   {
+    "frame": 33,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.12417192714354403,
+     "usable": 0.8647228751518033,
+     "which": "new",
+     "whichProb": 0.5459640023375327,
+     "ms": 425,
+     "usage": {
+      "total_tokens": 689,
+      "total_input_tokens": 689,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 434
+       },
+       {
+        "modality": "image",
+        "tokens": 255
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1008,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1008
+   },
+   {
+    "frame": 34,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1323071112751827,
+     "usable": 0.8511234133307168,
+     "which": "new",
+     "whichProb": 0.5245626415325649,
+     "ms": 390,
+     "usage": {
+      "total_tokens": 689,
+      "total_input_tokens": 689,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 434
+       },
+       {
+        "modality": "image",
+        "tokens": 255
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1011,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1011
+   },
+   {
+    "frame": 35,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.13285224053950256,
+     "usable": 0.7637007399926177,
+     "which": "new",
+     "whichProb": 0.4706348167856552,
+     "ms": 343,
+     "usage": {
+      "total_tokens": 689,
+      "total_input_tokens": 689,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 434
+       },
+       {
+        "modality": "image",
+        "tokens": 255
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 980,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 980
+   },
+   {
+    "frame": 36,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.18545684748995353,
+     "usable": 0.8356399208475845,
+     "which": "new",
+     "whichProb": 0.5286691318556261,
+     "ms": 348,
+     "usage": {
+      "total_tokens": 700,
+      "total_input_tokens": 700,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 434
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1188,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible on the tiles or grout lines.",
+     "trade": "tiling",
+     "severity": "minor",
+     "ms": 4265,
+     "usage": {
+      "in": 1583,
+      "out": 97,
+      "thinking": 387
+     },
+     "_wall_ms": 5079,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 6267
+   },
+   {
+    "frame": 37,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1462101684960459,
+     "usable": 0.8207580728064551,
+     "which": "new",
+     "whichProb": 0.5282812729991284,
+     "ms": 454,
+     "usage": {
+      "total_tokens": 700,
+      "total_input_tokens": 700,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 434
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1474,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1474
+   },
+   {
+    "frame": 38,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.21083361244170243,
+     "usable": 0.8071493667627591,
+     "which": "d2",
+     "whichProb": 0.5191828219859359,
+     "ms": 455,
+     "usage": {
+      "total_tokens": 700,
+      "total_input_tokens": 700,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 434
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1156,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible on the tiles or grout lines.",
+     "trade": "tiling",
+     "severity": "minor",
+     "ms": 4051,
+     "usage": {
+      "in": 1583,
+      "out": 102,
+      "thinking": 309
+     },
+     "_wall_ms": 4796,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5952
+   },
+   {
+    "frame": 39,
+    "label": "defect",
+    "defect_id": "D",
+    "check": {
+     "defect": 0.9230734378123538,
+     "usable": 0.8357527574765327,
+     "which": "new",
+     "whichProb": 0.9665493130894057,
+     "ms": 466,
+     "usage": {
+      "total_tokens": 706,
+      "total_input_tokens": 706,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 434
+       },
+       {
+        "modality": "image",
+        "tokens": 272
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1090,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Multiple dark bathroom floor tiles have visible cracks across their surfaces.",
+     "trade": "tiling",
+     "severity": "moderate",
+     "ms": 5083,
+     "usage": {
+      "in": 1607,
+      "out": 138,
+      "thinking": 608
+     },
+     "_wall_ms": 5688,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 5,
+    "frame_wall_ms": 6778
+   },
+   {
+    "frame": 40,
+    "label": "defect",
+    "defect_id": "D",
+    "check": {
+     "defect": 0.9058224930374271,
+     "usable": 0.8129251528750039,
+     "which": "d5",
+     "whichProb": 0.9847715394970666,
+     "ms": 459,
+     "usage": {
+      "total_tokens": 714,
+      "total_input_tokens": 714,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 458
+       },
+       {
+        "modality": "image",
+        "tokens": 256
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1292,
+     "_status": 200
+    },
+    "outcome": "gate_merge",
+    "merged_into": 5,
+    "frame_wall_ms": 1292
+   },
+   {
+    "frame": 41,
+    "label": "defect",
+    "defect_id": "D",
+    "check": {
+     "defect": 0.9059983606996169,
+     "usable": 0.8842796031103444,
+     "which": "d5",
+     "whichProb": 0.9941371086901317,
+     "ms": 391,
+     "usage": {
+      "total_tokens": 713,
+      "total_input_tokens": 713,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 458
+       },
+       {
+        "modality": "image",
+        "tokens": 255
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 981,
+     "_status": 200
+    },
+    "outcome": "gate_merge",
+    "merged_into": 5,
+    "frame_wall_ms": 981
+   },
+   {
+    "frame": 42,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.14127436637381433,
+     "usable": 0.8450167631372768,
+     "which": "new",
+     "whichProb": 0.9698824143547937,
+     "ms": 395,
+     "usage": {
+      "total_tokens": 728,
+      "total_input_tokens": 728,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 458
+       },
+       {
+        "modality": "image",
+        "tokens": 270
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1092,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1092
+   },
+   {
+    "frame": 43,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.10509870938983333,
+     "usable": 0.8404398489307076,
+     "which": "new",
+     "whichProb": 0.9763834854038664,
+     "ms": 382,
+     "usage": {
+      "total_tokens": 728,
+      "total_input_tokens": 728,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 458
+       },
+       {
+        "modality": "image",
+        "tokens": 270
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1188,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1188
+   },
+   {
+    "frame": 44,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.10776578513761174,
+     "usable": 0.8976629802429869,
+     "which": "new",
+     "whichProb": 0.9760216393782033,
+     "ms": 407,
+     "usage": {
+      "total_tokens": 728,
+      "total_input_tokens": 728,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 458
+       },
+       {
+        "modality": "image",
+        "tokens": 270
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1094,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1094
+   },
+   {
+    "frame": 45,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.11568325846172654,
+     "usable": 0.8232168418157835,
+     "which": "new",
+     "whichProb": 0.9684186128006064,
+     "ms": 431,
+     "usage": {
+      "total_tokens": 728,
+      "total_input_tokens": 728,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 458
+       },
+       {
+        "modality": "image",
+        "tokens": 270
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1102,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1102
+   },
+   {
+    "frame": 46,
+    "label": "defect",
+    "defect_id": "E",
+    "check": {
+     "defect": 0.8727703120357134,
+     "usable": 0.690810514911625,
+     "which": "d1",
+     "whichProb": 0.7894067572765706,
+     "ms": 350,
+     "usage": {
+      "total_tokens": 713,
+      "total_input_tokens": 713,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 458
+       },
+       {
+        "modality": "image",
+        "tokens": 255
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 721,
+     "_status": 200
+    },
+    "outcome": "gate_merge",
+    "merged_into": 1,
+    "frame_wall_ms": 721
+   },
+   {
+    "frame": 47,
+    "label": "defect",
+    "defect_id": "E",
+    "check": {
+     "defect": 0.7654832697571436,
+     "usable": 0.6638464011511392,
+     "which": "d1",
+     "whichProb": 0.8758754582798102,
+     "ms": 339,
+     "usage": {
+      "total_tokens": 713,
+      "total_input_tokens": 713,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 458
+       },
+       {
+        "modality": "image",
+        "tokens": 255
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 949,
+     "_status": 200
+    },
+    "outcome": "gate_merge",
+    "merged_into": 1,
+    "frame_wall_ms": 949
+   },
+   {
+    "frame": 48,
+    "label": "defect",
+    "defect_id": "F",
+    "check": {
+     "defect": 0.5665726556379805,
+     "usable": 0.6019689350842853,
+     "which": "new",
+     "whichProb": 0.8491094365973163,
+     "ms": 340,
+     "usage": {
+      "total_tokens": 724,
+      "total_input_tokens": 724,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 458
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1064,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Collapsed ceiling section with severe cracking and weathered concrete.",
+     "trade": "other",
+     "severity": "major",
+     "ms": 4927,
+     "usage": {
+      "in": 1609,
+      "out": 132,
+      "thinking": 433
+     },
+     "_wall_ms": 5703,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 6,
+    "frame_wall_ms": 6767
+   },
+   {
+    "frame": 49,
+    "label": "defect",
+    "defect_id": "F",
+    "check": {
+     "defect": 0.4386938124378,
+     "usable": 0.4221960660809157,
+     "which": "d6",
+     "whichProb": 0.9504518601812341,
+     "ms": 424,
+     "usage": {
+      "total_tokens": 747,
+      "total_input_tokens": 747,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 481
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1336,
+     "_status": 200
+    },
+    "outcome": "gate_merge",
+    "merged_into": 6,
+    "frame_wall_ms": 1336
+   },
+   {
+    "frame": 50,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1645511975575413,
+     "usable": 0.5464761119445524,
+     "which": "new",
+     "whichProb": 0.7224516670020256,
+     "ms": 711,
+     "usage": {
+      "total_tokens": 747,
+      "total_input_tokens": 747,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 481
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1724,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defect found in this frame.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 8577,
+     "usage": {
+      "in": 1633,
+      "out": 121,
+      "thinking": 1384
+     },
+     "_wall_ms": 9554,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 11278
+   },
+   {
+    "frame": 51,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.1806388092856536,
+     "usable": 0.6037562311645813,
+     "which": "new",
+     "whichProb": 0.849175646413374,
+     "ms": 479,
+     "usage": {
+      "total_tokens": 747,
+      "total_input_tokens": 747,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 481
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1679,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects found in this room.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 7452,
+     "usage": {
+      "in": 1633,
+      "out": 121,
+      "thinking": 781
+     },
+     "_wall_ms": 8467,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 10146
+   },
+   {
+    "frame": 52,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.12895666989279114,
+     "usable": 0.6522259990865269,
+     "which": "new",
+     "whichProb": 0.7698289065255142,
+     "ms": 490,
+     "usage": {
+      "total_tokens": 747,
+      "total_input_tokens": 747,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 481
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1531,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1531
+   },
+   {
+    "frame": 53,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.17636580715210448,
+     "usable": 0.559933021078958,
+     "which": "new",
+     "whichProb": 0.6373859002569162,
+     "ms": 385,
+     "usage": {
+      "total_tokens": 747,
+      "total_input_tokens": 747,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 481
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1355,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects found in the room.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 7329,
+     "usage": {
+      "in": 1633,
+      "out": 121,
+      "thinking": 985
+     },
+     "_wall_ms": 8329,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 9684
+   },
+   {
+    "frame": 54,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.12504522100792592,
+     "usable": 0.7307594814261563,
+     "which": "new",
+     "whichProb": 0.9307176692861752,
+     "ms": 328,
+     "usage": {
+      "total_tokens": 753,
+      "total_input_tokens": 753,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 481
+       },
+       {
+        "modality": "image",
+        "tokens": 272
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 902,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 902
+   },
+   {
+    "frame": 55,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.12189354918088473,
+     "usable": 0.6931960628741354,
+     "which": "new",
+     "whichProb": 0.9192775282072128,
+     "ms": 357,
+     "usage": {
+      "total_tokens": 753,
+      "total_input_tokens": 753,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 481
+       },
+       {
+        "modality": "image",
+        "tokens": 272
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1002,
+     "_status": 200
+    },
+    "outcome": "gate_reject",
+    "frame_wall_ms": 1002
+   },
+   {
+    "frame": 56,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.15229267512753294,
+     "usable": 0.8092979378992912,
+     "which": "new",
+     "whichProb": 0.9564481043122066,
+     "ms": 479,
+     "usage": {
+      "total_tokens": 736,
+      "total_input_tokens": 736,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 481
+       },
+       {
+        "modality": "image",
+        "tokens": 255
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 1161,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects in the kitchen area.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 5547,
+     "usage": {
+      "in": 1654,
+      "out": 121,
+      "thinking": 593
+     },
+     "_wall_ms": 6141,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 7302
+   },
+   {
+    "frame": 57,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.16372168856062452,
+     "usable": 0.7623291201540251,
+     "which": "new",
+     "whichProb": 0.8778835198485408,
+     "ms": 432,
+     "usage": {
+      "total_tokens": 736,
+      "total_input_tokens": 736,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 481
+       },
+       {
+        "modality": "image",
+        "tokens": 255
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 984,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defects visible in the kitchen area.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 6414,
+     "usage": {
+      "in": 1654,
+      "out": 126,
+      "thinking": 876
+     },
+     "_wall_ms": 7002,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 7986
+   },
+   {
+    "frame": 58,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.24577799932377112,
+     "usable": 0.824002332585486,
+     "which": "new",
+     "whichProb": 0.48942768830617367,
+     "ms": 333,
+     "usage": {
+      "total_tokens": 747,
+      "total_input_tokens": 747,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 481
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 879,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible on the painted wall panels.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 17534,
+     "usage": {
+      "in": 1661,
+      "out": 119,
+      "thinking": 2960
+     },
+     "_wall_ms": 18223,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 19102
+   },
+   {
+    "frame": 59,
+    "label": "clean",
+    "defect_id": "",
+    "check": {
+     "defect": 0.21203718885647413,
+     "usable": 0.8570378308369982,
+     "which": "d2",
+     "whichProb": 0.6394530494742259,
+     "ms": 478,
+     "usage": {
+      "total_tokens": 747,
+      "total_input_tokens": 747,
+      "input_tokens_by_modality": [
+       {
+        "modality": "text",
+        "tokens": 481
+       },
+       {
+        "modality": "image",
+        "tokens": 266
+       }
+      ],
+      "total_output_tokens": 0
+     },
+     "_wall_ms": 883,
+     "_status": 200
+    },
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 2,
+     "description": "Hairline crack along the vertical wall panel joint.",
+     "trade": "plastering",
+     "severity": "minor",
+     "ms": 4857,
+     "usage": {
+      "in": 1661,
+      "out": 138,
+      "thinking": 399
+     },
+     "_wall_ms": 5324,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 2,
+    "frame_wall_ms": 6207
+   }
+  ],
+  "items": [
+   {
+    "id": 1,
+    "frame": 10,
+    "defect_id": "A",
+    "label": "defect",
+    "description": "Large area of peeling paint and cracking on the wall."
+   },
+   {
+    "id": 2,
+    "frame": 15,
+    "defect_id": "",
+    "label": "clean",
+    "description": "Hairline cracking along the vertical wall panel joint."
+   },
+   {
+    "id": 3,
+    "frame": 19,
+    "defect_id": "B",
+    "label": "defect",
+    "description": "Severe widespread cracking across mud wall surface exposing underlying sticks."
+   },
+   {
+    "id": 4,
+    "frame": 28,
+    "defect_id": "C",
+    "label": "defect",
+    "description": "Light switch is missing its faceplate, leaving the electrical box exposed."
+   },
+   {
+    "id": 5,
+    "frame": 39,
+    "defect_id": "D",
+    "label": "defect",
+    "description": "Multiple dark bathroom floor tiles have visible cracks across their surfaces."
+   },
+   {
+    "id": 6,
+    "frame": 48,
+    "defect_id": "F",
+    "label": "defect",
+    "description": "Collapsed ceiling section with severe cracking and weathered concrete."
+   }
+  ],
+  "started": "2026-12-05 13:43:27 +0800",
+  "wall_s": 268,
+  "waited_429_s": 0.0
+ },
+ "plain": {
+  "frames": [
+   {
+    "frame": 0,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No clear defect visible in this room view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 5042,
+     "usage": {
+      "in": 1528,
+      "out": 122,
+      "thinking": 635
+     },
+     "_wall_ms": 6021,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 6021
+   },
+   {
+    "frame": 1,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No clear defect is visible in this room.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 7243,
+     "usage": {
+      "in": 1528,
+      "out": 122,
+      "thinking": 1092
+     },
+     "_wall_ms": 8485,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 8485
+   },
+   {
+    "frame": 2,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect is visible in this living room view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4814,
+     "usage": {
+      "in": 1528,
+      "out": 121,
+      "thinking": 398
+     },
+     "_wall_ms": 5926,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5926
+   },
+   {
+    "frame": 3,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defect in the room.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 5086,
+     "usage": {
+      "in": 1528,
+      "out": 119,
+      "thinking": 647
+     },
+     "_wall_ms": 6076,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 6076
+   },
+   {
+    "frame": 4,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defect found in this frame.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 6211,
+     "usage": {
+      "in": 1528,
+      "out": 119,
+      "thinking": 867
+     },
+     "_wall_ms": 7408,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 7408
+   },
+   {
+    "frame": 5,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects, only sunlight and shadows on floor and wall.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4383,
+     "usage": {
+      "in": 1491,
+      "out": 125,
+      "thinking": 503
+     },
+     "_wall_ms": 5105,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5105
+   },
+   {
+    "frame": 6,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defect; only natural sunlight shadows and reflections.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 3706,
+     "usage": {
+      "in": 1491,
+      "out": 119,
+      "thinking": 179
+     },
+     "_wall_ms": 4324,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 4324
+   },
+   {
+    "frame": 7,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects found in the room.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4881,
+     "usage": {
+      "in": 1491,
+      "out": 120,
+      "thinking": 432
+     },
+     "_wall_ms": 5478,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5478
+   },
+   {
+    "frame": 8,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible, only sunlight and shadows in the room.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 3914,
+     "usage": {
+      "in": 1491,
+      "out": 124,
+      "thinking": 454
+     },
+     "_wall_ms": 4503,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 4503
+   },
+   {
+    "frame": 9,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defect; only sunlight and shadows on wall.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 5756,
+     "usage": {
+      "in": 1491,
+      "out": 125,
+      "thinking": 558
+     },
+     "_wall_ms": 6339,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 6339
+   },
+   {
+    "frame": 10,
+    "label": "defect",
+    "defect_id": "A",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Major peeling paint and deep cracks across the wall surface.",
+     "trade": "painting",
+     "severity": "major",
+     "ms": 4687,
+     "usage": {
+      "in": 1498,
+      "out": 111,
+      "thinking": 436
+     },
+     "_wall_ms": 5481,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 1,
+    "frame_wall_ms": 5481
+   },
+   {
+    "frame": 11,
+    "label": "defect",
+    "defect_id": "A",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 1,
+     "description": "Major peeling paint and deep cracks across the wall surface.",
+     "trade": "painting",
+     "severity": "major",
+     "ms": 3457,
+     "usage": {
+      "in": 1507,
+      "out": 134,
+      "thinking": 259
+     },
+     "_wall_ms": 4225,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 1,
+    "frame_wall_ms": 4225
+   },
+   {
+    "frame": 12,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defect; wall, skirting, and floor appear intact.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 3891,
+     "usage": {
+      "in": 1523,
+      "out": 98,
+      "thinking": 247
+     },
+     "_wall_ms": 4505,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 4505
+   },
+   {
+    "frame": 13,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defect; only sunlight reflections on wall and floor.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4235,
+     "usage": {
+      "in": 1523,
+      "out": 97,
+      "thinking": 336
+     },
+     "_wall_ms": 4814,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 4814
+   },
+   {
+    "frame": 14,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible, only sunlight shadows on the clean wall.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4443,
+     "usage": {
+      "in": 1523,
+      "out": 96,
+      "thinking": 504
+     },
+     "_wall_ms": 4968,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 4968
+   },
+   {
+    "frame": 15,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible on the painted wall panels.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 11373,
+     "usage": {
+      "in": 1523,
+      "out": 119,
+      "thinking": 1683
+     },
+     "_wall_ms": 11996,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 11996
+   },
+   {
+    "frame": 16,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Cracked filler along the vertical wall panel joint.",
+     "trade": "plastering",
+     "severity": "minor",
+     "ms": 4912,
+     "usage": {
+      "in": 1523,
+      "out": 131,
+      "thinking": 760
+     },
+     "_wall_ms": 5496,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 2,
+    "frame_wall_ms": 5496
+   },
+   {
+    "frame": 17,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 2,
+     "description": "Cracked filler along the vertical wall panel joint.",
+     "trade": "plastering",
+     "severity": "minor",
+     "ms": 3919,
+     "usage": {
+      "in": 1547,
+      "out": 139,
+      "thinking": 538
+     },
+     "_wall_ms": 4520,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 2,
+    "frame_wall_ms": 4520
+   },
+   {
+    "frame": 18,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 2,
+     "description": "Cracked filler along the vertical wall panel joint.",
+     "trade": "plastering",
+     "severity": "minor",
+     "ms": 4658,
+     "usage": {
+      "in": 1547,
+      "out": 135,
+      "thinking": 621
+     },
+     "_wall_ms": 5214,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 2,
+    "frame_wall_ms": 5214
+   },
+   {
+    "frame": 19,
+    "label": "defect",
+    "defect_id": "B",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Severe widespread cracking across the earthen plaster wall surface.",
+     "trade": "plastering",
+     "severity": "major",
+     "ms": 7578,
+     "usage": {
+      "in": 1574,
+      "out": 132,
+      "thinking": 1137
+     },
+     "_wall_ms": 8443,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 3,
+    "frame_wall_ms": 8443
+   },
+   {
+    "frame": 20,
+    "label": "defect",
+    "defect_id": "B",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 3,
+     "description": "Severe widespread cracking across the earthen plaster wall surface.",
+     "trade": "plastering",
+     "severity": "major",
+     "ms": 3415,
+     "usage": {
+      "in": 1555,
+      "out": 109,
+      "thinking": 288
+     },
+     "_wall_ms": 4300,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 3,
+    "frame_wall_ms": 4300
+   },
+   {
+    "frame": 21,
+    "label": "defect",
+    "defect_id": "B",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 3,
+     "description": "Severe widespread cracking across the earthen plaster wall surface.",
+     "trade": "plastering",
+     "severity": "major",
+     "ms": 3578,
+     "usage": {
+      "in": 1583,
+      "out": 132,
+      "thinking": 278
+     },
+     "_wall_ms": 4244,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 3,
+    "frame_wall_ms": 4244
+   },
+   {
+    "frame": 22,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible in the kitchen.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 3299,
+     "usage": {
+      "in": 1555,
+      "out": 118,
+      "thinking": 382
+     },
+     "_wall_ms": 3858,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 3858
+   },
+   {
+    "frame": 23,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects found in this kitchen view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 3683,
+     "usage": {
+      "in": 1555,
+      "out": 126,
+      "thinking": 215
+     },
+     "_wall_ms": 4282,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 4282
+   },
+   {
+    "frame": 24,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects found in the kitchen area.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4815,
+     "usage": {
+      "in": 1555,
+      "out": 128,
+      "thinking": 275
+     },
+     "_wall_ms": 5385,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5385
+   },
+   {
+    "frame": 25,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defect in this kitchen view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 3373,
+     "usage": {
+      "in": 1555,
+      "out": 126,
+      "thinking": 214
+     },
+     "_wall_ms": 3930,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 3930
+   },
+   {
+    "frame": 26,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defects visible in this clean kitchen view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 3663,
+     "usage": {
+      "in": 1555,
+      "out": 127,
+      "thinking": 298
+     },
+     "_wall_ms": 4227,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 4227
+   },
+   {
+    "frame": 27,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defects are visible in this kitchen view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4270,
+     "usage": {
+      "in": 1555,
+      "out": 122,
+      "thinking": 583
+     },
+     "_wall_ms": 4829,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 4829
+   },
+   {
+    "frame": 28,
+    "label": "defect",
+    "defect_id": "C",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Missing switch faceplate leaving electrical box and wiring exposed.",
+     "trade": "electrical",
+     "severity": "moderate",
+     "ms": 3505,
+     "usage": {
+      "in": 1555,
+      "out": 135,
+      "thinking": 389
+     },
+     "_wall_ms": 4102,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 4,
+    "frame_wall_ms": 4102
+   },
+   {
+    "frame": 29,
+    "label": "defect",
+    "defect_id": "C",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 4,
+     "description": "Missing switch faceplate leaving electrical box and wiring exposed.",
+     "trade": "electrical",
+     "severity": "moderate",
+     "ms": 5183,
+     "usage": {
+      "in": 1579,
+      "out": 107,
+      "thinking": 426
+     },
+     "_wall_ms": 6010,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 4,
+    "frame_wall_ms": 6010
+   },
+   {
+    "frame": 30,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects found in this kitchen view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4405,
+     "usage": {
+      "in": 1600,
+      "out": 120,
+      "thinking": 340
+     },
+     "_wall_ms": 5012,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5012
+   },
+   {
+    "frame": 31,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defects visible in this kitchen view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 5082,
+     "usage": {
+      "in": 1600,
+      "out": 120,
+      "thinking": 621
+     },
+     "_wall_ms": 5865,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5865
+   },
+   {
+    "frame": 32,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects found in this kitchen view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4323,
+     "usage": {
+      "in": 1600,
+      "out": 122,
+      "thinking": 232
+     },
+     "_wall_ms": 6025,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 6025
+   },
+   {
+    "frame": 33,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect is visible in this kitchen.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 5808,
+     "usage": {
+      "in": 1600,
+      "out": 120,
+      "thinking": 604
+     },
+     "_wall_ms": 6589,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 6589
+   },
+   {
+    "frame": 34,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects in this kitchen view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4789,
+     "usage": {
+      "in": 1600,
+      "out": 120,
+      "thinking": 452
+     },
+     "_wall_ms": 5383,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5383
+   },
+   {
+    "frame": 35,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defects visible in this kitchen and dining area.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4806,
+     "usage": {
+      "in": 1600,
+      "out": 122,
+      "thinking": 324
+     },
+     "_wall_ms": 5403,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5403
+   },
+   {
+    "frame": 36,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects on the tiled surface or grout.",
+     "trade": "tiling",
+     "severity": "minor",
+     "ms": 4506,
+     "usage": {
+      "in": 1579,
+      "out": 122,
+      "thinking": 476
+     },
+     "_wall_ms": 6264,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 6264
+   },
+   {
+    "frame": 37,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible on the wall tiles or grout lines.",
+     "trade": "tiling",
+     "severity": "minor",
+     "ms": 4619,
+     "usage": {
+      "in": 1579,
+      "out": 130,
+      "thinking": 424
+     },
+     "_wall_ms": 5470,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5470
+   },
+   {
+    "frame": 38,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defects visible on the tiles or grout lines.",
+     "trade": "tiling",
+     "severity": "minor",
+     "ms": 3940,
+     "usage": {
+      "in": 1579,
+      "out": 125,
+      "thinking": 437
+     },
+     "_wall_ms": 4610,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 4610
+   },
+   {
+    "frame": 39,
+    "label": "defect",
+    "defect_id": "D",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Multiple dark floor tiles have visible cracks across their surfaces.",
+     "trade": "tiling",
+     "severity": "moderate",
+     "ms": 5432,
+     "usage": {
+      "in": 1603,
+      "out": 135,
+      "thinking": 684
+     },
+     "_wall_ms": 6008,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 5,
+    "frame_wall_ms": 6008
+   },
+   {
+    "frame": 40,
+    "label": "defect",
+    "defect_id": "D",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 5,
+     "description": "Multiple dark floor tiles have visible cracks across their surfaces.",
+     "trade": "tiling",
+     "severity": "major",
+     "ms": 5518,
+     "usage": {
+      "in": 1629,
+      "out": 135,
+      "thinking": 574
+     },
+     "_wall_ms": 6114,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 5,
+    "frame_wall_ms": 6114
+   },
+   {
+    "frame": 41,
+    "label": "defect",
+    "defect_id": "D",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 5,
+     "description": "Multiple dark floor tiles have visible cracks across their surfaces.",
+     "trade": "tiling",
+     "severity": "moderate",
+     "ms": 4674,
+     "usage": {
+      "in": 1625,
+      "out": 138,
+      "thinking": 444
+     },
+     "_wall_ms": 5426,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 5,
+    "frame_wall_ms": 5426
+   },
+   {
+    "frame": 42,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible; stainless steel sink and faucets appear intact.",
+     "trade": "plumbing",
+     "severity": "minor",
+     "ms": 5620,
+     "usage": {
+      "in": 1620,
+      "out": 135,
+      "thinking": 657
+     },
+     "_wall_ms": 7617,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 7617
+   },
+   {
+    "frame": 43,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible on the stainless steel sink and faucets.",
+     "trade": "plumbing",
+     "severity": "minor",
+     "ms": 9087,
+     "usage": {
+      "in": 1620,
+      "out": 123,
+      "thinking": 1214
+     },
+     "_wall_ms": 10026,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 10026
+   },
+   {
+    "frame": 44,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects on the stainless steel sinks or faucets.",
+     "trade": "plumbing",
+     "severity": "minor",
+     "ms": 5788,
+     "usage": {
+      "in": 1620,
+      "out": 108,
+      "thinking": 444
+     },
+     "_wall_ms": 6649,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 6649
+   },
+   {
+    "frame": 45,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible on the faucets or stainless steel sink.",
+     "trade": "plumbing",
+     "severity": "minor",
+     "ms": 4495,
+     "usage": {
+      "in": 1620,
+      "out": 123,
+      "thinking": 403
+     },
+     "_wall_ms": 5307,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5307
+   },
+   {
+    "frame": 46,
+    "label": "defect",
+    "defect_id": "E",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Chipped and peeling blue paint across the wall surface.",
+     "trade": "painting",
+     "severity": "moderate",
+     "ms": 5210,
+     "usage": {
+      "in": 1625,
+      "out": 130,
+      "thinking": 563
+     },
+     "_wall_ms": 5593,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 6,
+    "frame_wall_ms": 5593
+   },
+   {
+    "frame": 47,
+    "label": "defect",
+    "defect_id": "E",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 6,
+     "description": "Chipped and peeling blue paint across the wall surface.",
+     "trade": "painting",
+     "severity": "moderate",
+     "ms": 4543,
+     "usage": {
+      "in": 1650,
+      "out": 107,
+      "thinking": 533
+     },
+     "_wall_ms": 6282,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 6,
+    "frame_wall_ms": 6282
+   },
+   {
+    "frame": 48,
+    "label": "defect",
+    "defect_id": "F",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": null,
+     "description": "Collapsed ceiling section with severe cracks and exposed exterior.",
+     "trade": "other",
+     "severity": "major",
+     "ms": 6805,
+     "usage": {
+      "in": 1629,
+      "out": 130,
+      "thinking": 904
+     },
+     "_wall_ms": 7686,
+     "_status": 200
+    },
+    "outcome": "logged",
+    "item": 7,
+    "frame_wall_ms": 7686
+   },
+   {
+    "frame": 49,
+    "label": "defect",
+    "defect_id": "F",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 7,
+     "description": "Collapsed ceiling section with severe cracks and exposed exterior.",
+     "trade": "other",
+     "severity": "major",
+     "ms": 5309,
+     "usage": {
+      "in": 1653,
+      "out": 108,
+      "thinking": 533
+     },
+     "_wall_ms": 7361,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 7,
+    "frame_wall_ms": 7361
+   },
+   {
+    "frame": 50,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects observed in the room.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 11126,
+     "usage": {
+      "in": 1653,
+      "out": 118,
+      "thinking": 1947
+     },
+     "_wall_ms": 12280,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 12280
+   },
+   {
+    "frame": 51,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defects visible in the room.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4642,
+     "usage": {
+      "in": 1653,
+      "out": 126,
+      "thinking": 525
+     },
+     "_wall_ms": 6799,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 6799
+   },
+   {
+    "frame": 52,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects found in the room.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 10679,
+     "usage": {
+      "in": 1653,
+      "out": 121,
+      "thinking": 816
+     },
+     "_wall_ms": 11916,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 11916
+   },
+   {
+    "frame": 53,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defects visible in the room.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 10012,
+     "usage": {
+      "in": 1653,
+      "out": 116,
+      "thinking": 1516
+     },
+     "_wall_ms": 11025,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 11025
+   },
+   {
+    "frame": 54,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defects visible; walls, windows, and flooring appear clean.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4535,
+     "usage": {
+      "in": 1677,
+      "out": 125,
+      "thinking": 412
+     },
+     "_wall_ms": 5165,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5165
+   },
+   {
+    "frame": 55,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defects visible; walls, windows, and flooring appear intact.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 15419,
+     "usage": {
+      "in": 1677,
+      "out": 123,
+      "thinking": 2653
+     },
+     "_wall_ms": 16040,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 16040
+   },
+   {
+    "frame": 56,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No visible defects found in the kitchen.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 4649,
+     "usage": {
+      "in": 1674,
+      "out": 96,
+      "thinking": 544
+     },
+     "_wall_ms": 5284,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 5284
+   },
+   {
+    "frame": 57,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defects are visible in this kitchen view.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 6746,
+     "usage": {
+      "in": 1674,
+      "out": 125,
+      "thinking": 651
+     },
+     "_wall_ms": 7341,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 7341
+   },
+   {
+    "frame": 58,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": false,
+     "duplicate_of": null,
+     "description": "No defect visible; painted wall panels and joints are intact.",
+     "trade": "other",
+     "severity": "minor",
+     "ms": 14382,
+     "usage": {
+      "in": 1681,
+      "out": 122,
+      "thinking": 2474
+     },
+     "_wall_ms": 14944,
+     "_status": 200
+    },
+    "outcome": "triage_reject",
+    "frame_wall_ms": 14944
+   },
+   {
+    "frame": 59,
+    "label": "clean",
+    "defect_id": "",
+    "triage": {
+     "is_defect": true,
+     "duplicate_of": 2,
+     "description": "Cracked filler along the vertical wall panel joint.",
+     "trade": "plastering",
+     "severity": "minor",
+     "ms": 8172,
+     "usage": {
+      "in": 1681,
+      "out": 138,
+      "thinking": 1413
+     },
+     "_wall_ms": 8596,
+     "_status": 200
+    },
+    "outcome": "triage_merge",
+    "merged_into": 2,
+    "frame_wall_ms": 8596
+   }
+  ],
+  "items": [
+   {
+    "id": 1,
+    "frame": 10,
+    "defect_id": "A",
+    "label": "defect",
+    "description": "Major peeling paint and deep cracks across the wall surface."
+   },
+   {
+    "id": 2,
+    "frame": 16,
+    "defect_id": "",
+    "label": "clean",
+    "description": "Cracked filler along the vertical wall panel joint."
+   },
+   {
+    "id": 3,
+    "frame": 19,
+    "defect_id": "B",
+    "label": "defect",
+    "description": "Severe widespread cracking across the earthen plaster wall surface."
+   },
+   {
+    "id": 4,
+    "frame": 28,
+    "defect_id": "C",
+    "label": "defect",
+    "description": "Missing switch faceplate leaving electrical box and wiring exposed."
+   },
+   {
+    "id": 5,
+    "frame": 39,
+    "defect_id": "D",
+    "label": "defect",
+    "description": "Multiple dark floor tiles have visible cracks across their surfaces."
+   },
+   {
+    "id": 6,
+    "frame": 46,
+    "defect_id": "E",
+    "label": "defect",
+    "description": "Chipped and peeling blue paint across the wall surface."
+   },
+   {
+    "id": 7,
+    "frame": 48,
+    "defect_id": "F",
+    "label": "defect",
+    "description": "Collapsed ceiling section with severe cracks and exposed exterior."
+   }
+  ],
+  "started": "2026-12-05 13:47:55 +0800",
+  "wall_s": 666,
+  "waited_429_s": 260.0
+ }
+}

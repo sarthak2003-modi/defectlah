@@ -1,0 +1,43 @@
+{
+  "model": "gemini-omni-1.2-flash",
+  "resolution": "720p",
+  "aspect_ratio": "16:9",
+  "style": "Cinematic, natural light, realistic, shallow depth of field. No text, no captions, no logos, no brand names, no recognisable real people; faces turned away or out of frame.",
+  "shots": [
+    {
+      "id": "010_keys",
+      "duration": 6,
+      "prompt": "Close-up of a hand receiving a ring of brand-new apartment keys with a plain paper tag, inside a bright, empty new flat with white walls and light grey floor tiles, tropical morning light through a window, slow push-in. Hopeful mood. Audio: quiet room tone, a soft upbeat piano note."
+    },
+    {
+      "id": "015_crack",
+      "duration": 6,
+      "prompt": "Over-the-shoulder handheld shot of a person holding up a smartphone towards a white bathroom wall tile with a thin hairline crack, the phone screen showing the camera view of the crack, natural light. The person says quietly: \"this one\". Audio: small room echo."
+    },
+    {
+      "id": "050_washroom",
+      "duration": 6,
+      "prompt": "A cleaner in a plain grey uniform, seen from behind, walks into a bright modern public washroom holding a phone, slowly pans it across a row of sinks and a paper towel dispenser, smooth tracking shot. Audio: footsteps and a gentle echo."
+    },
+    {
+      "id": "055_product",
+      "duration": 6,
+      "prompt": "Hands lift a handmade ceramic mug from a small workshop table and turn it slowly in front of a phone on a small tripod, revealing a tiny chip on the rim, warm light, shallow depth of field. Audio: quiet workshop ambience, the soft clink of ceramic."
+    },
+    {
+      "id": "070_tap",
+      "duration": 6,
+      "prompt": "Close-up of a kitchen mixer tap dripping water steadily into a stainless steel sink, droplets catching the light, then a hand raises a smartphone towards it, soft-focus home kitchen behind. Audio: rhythmic dripping."
+    },
+    {
+      "id": "085_plumber",
+      "duration": 6,
+      "prompt": "A tradesperson in a plain navy work shirt, seen from the side with the face mostly turned away, sitting in a small work van, picks up a phone that has just buzzed, reads it and nods, natural daylight, no readable text on the screen. Audio: phone buzz, light street ambience."
+    },
+    {
+      "id": "095_city",
+      "duration": 6,
+      "prompt": "Slow aerial dolly over rows of new high-rise public housing apartment blocks at golden hour in a green tropical city, calm and optimistic. Audio: gentle music swelling softly."
+    }
+  ]
+}

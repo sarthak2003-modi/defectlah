@@ -3,54 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DefectLah: walk, point, talk, report done</title>
+<meta name="theme-color" content="#2a2c2e">
+<title>DefectLah: walk, point, say "this"</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header>
-  <div class="brand"><b>DefectLah</b><span>Got your BTO keys? Walk, point, talk, report done.</span></div>
-  <div id="status" class="status off">Not connected</div>
-</header>
+<div class="app">
+  <section class="stage" aria-label="Camera">
+    <video id="video" playsinline muted autoplay></video>
+    <div id="flash" class="flash" aria-hidden="true"></div>
 
-<main>
-  <section class="stage">
-    <div class="video-wrap">
-      <video id="video" playsinline muted autoplay></video>
-      <div id="caption" class="caption"></div>
-      <div id="roomTag" class="room-tag">Room: not set</div>
+    <div class="hud-top">
+      <div id="status" class="status off" role="status">Not connected</div>
+      <button id="roomTag" class="room" type="button" title="Say “now kitchen” to change room">Room not set</button>
     </div>
-    <div class="controls">
-      <input id="passcode" type="password" placeholder="Passcode (if set)" hidden>
-      <button id="startBtn" class="primary">Start inspection</button>
-      <button id="logBtn" disabled>Log this</button>
-      <button id="stopBtn" disabled>Stop</button>
-      <label class="file-btn">Try a sample video<input id="videoFile" type="file" accept="video/*" hidden></label>
-      <label class="toggle"><input id="scanToggle" type="checkbox" checked> Catch what I miss</label>
+
+    <div id="intro" class="intro">
+      <h1>Got your keys?<span>Walk the flat, point at a defect, say “this”.</span></h1>
+      <p>DefectLah logs each defect with a photo, room and trade, notices the ones you walk past, and builds your defect list for the Building Service Centre. HDB asks owners to report defects within 30 days of key collection.</p>
+      <div class="intro-actions">
+        <button id="startBtn" class="btn tape">Start inspection</button>
+        <label class="btn ghost">Try a sample video<input id="videoFile" type="file" accept="video/*" hidden></label>
+      </div>
+      <input id="passcode" type="password" placeholder="Event passcode" autocomplete="off" hidden>
+      <ul class="how">
+        <li><b>Gemini Live</b> listens and watches</li>
+        <li><b>Decision 1</b> checks every frame</li>
+        <li><b>Gemini 4</b> names and boxes it</li>
+        <li><b>Managed Agent</b> builds the report</li>
+      </ul>
     </div>
-    <div class="actions">
-      <button id="reportBtn" disabled>Send it: build report</button>
-      <button id="printBtn" disabled>Printable report</button>
-      <button id="csvBtn" disabled>CSV</button>
-      <button id="logExportBtn">Export eval log</button>
-    </div>
-    <div id="agentBox" class="agent-box" hidden>
-      <div class="agent-head">Managed Agent <span id="agentStatus">starting</span></div>
-      <div id="agentText" class="agent-text"></div>
-      <div id="agentLinks"></div>
+
+    <div id="caption" class="caption" aria-live="polite"></div>
+
+    <div class="hud-bottom">
+      <label class="scan"><input id="scanToggle" type="checkbox" checked><span>Catch what I miss</span></label>
+      <button id="logBtn" class="shutter" disabled aria-label="Log this defect"><span></span></button>
+      <button id="stopBtn" class="btn small ghost" disabled>End</button>
     </div>
   </section>
 
-  <section class="side">
-    <h2>Defects <span id="count">0</span></h2>
-    <div id="list" class="list"></div>
-    <h2>Please check <span class="hint">spotted, not mentioned</span></h2>
-    <div id="checkList" class="list small"></div>
-    <h2>Trace <span class="hint">what Gemini handled, and how fast</span></h2>
-    <div id="trace" class="trace"></div>
-  </section>
-</main>
+  <aside class="sheet" aria-label="Defect list">
+    <header class="sheet-head">
+      <div class="brand">DefectLah</div>
+      <div class="tally"><b id="count">0</b> defects</div>
+    </header>
 
-<footer>Not affiliated with HDB. Photos and audio are processed live and not stored on our server.</footer>
+    <div class="cascade" aria-label="How much work each model did">
+      <div><b id="statChecked">0</b><span>frames checked by Decision 1</span></div>
+      <div><b id="statHydrogen">0</b><span>sent to Gemini 4</span></div>
+      <div><b id="statGate">–</b><span>median check, ms</span></div>
+    </div>
+
+    <div class="scroll">
+      <div id="list" class="list"></div>
+      <div id="emptyHint" class="empty">Nothing logged yet. Point the camera at a crack, chip or stain and say “this”.</div>
+
+      <h2 class="group amber">Please check<span>Spotted by the scan, not by you</span></h2>
+      <div id="checkList" class="list"></div>
+
+      <div id="agentBox" class="agent" hidden>
+        <h2 class="group">Report<span id="agentStatus">starting</span></h2>
+        <div id="agentText" class="agent-text"></div>
+        <div id="agentLinks" class="agent-links"></div>
+      </div>
+
+      <details class="trace-wrap">
+        <summary>Show what Gemini handled</summary>
+        <div id="trace" class="trace"></div>
+      </details>
+    </div>
+
+    <footer class="sheet-foot">
+      <button id="reportBtn" class="btn tape" disabled>Build my report</button>
+      <div class="foot-row">
+        <button id="printBtn" class="btn small ghost" disabled>Print list</button>
+        <button id="csvBtn" class="btn small ghost" disabled>Download CSV</button>
+        <button id="logExportBtn" class="btn small ghost">Export eval log</button>
+      </div>
+      <p class="fine">Not affiliated with HDB. Photos and audio are processed live and not stored.</p>
+    </footer>
+  </aside>
+</div>
 <script type="module" src="/static/app.js"></script>
 </body>
 </html>

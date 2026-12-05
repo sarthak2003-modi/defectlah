@@ -170,7 +170,7 @@ async function handleTool(fc) {
   if (fc.name === 'finish_inspection') { respond(fc, { result: 'Building the report now in the background.' }); startReport(); return; }
   if (fc.name === 'log_defect') { const res = await logDefect(args, 'voice'); respond(fc, res); }
 }
-function setRoom(room) { if (!room) return; S.room = room; $('roomTag').textContent = 'Room: ' + room; }
+function setRoom(room) { if (!room) return; S.room = room; $('roomTag').textContent = room.charAt(0).toUpperCase() + room.slice(1); }
 
 // ---------- the cascade for one logged defect ----------
 async function logDefect(args, source) {
@@ -221,8 +221,9 @@ async function logDefect(args, source) {
     Object.assign(d, {
       status: 'logged', photo: frames[tr.frame] || fresh, box_2d: tr.box_2d, defect_type: tr.defect_type, element: tr.element,
       room: tr.room || d.room, trade: tr.trade, severity: tr.severity, description: tr.description,
-      gate: gate?.defect, ms: Math.round(now() - t0),
+      gate: gate?.defect, gateMs: gate?.ms, hMs: tr.ms, ms: Math.round(now() - t0),
     });
+    flash();
     if (!S.room && d.room) setRoom(d.room);
     S.stats.rowFilledMs.push(d.ms); ev.outcome = 'logged';
     trace(`#${id} row filled in ${d.ms} ms total`);
@@ -254,7 +255,7 @@ async function scanLoop() {
   const f = S.ring[S.ring.length - 1];
   try {
     const g = await api('/api/check', { image: f.b64, known: known() });
-    S.stats.framesChecked++; S.stats.gateMs.push(g.ms);
+    S.stats.framesChecked++; S.stats.gateMs.push(g.ms); render();
     const isNew = !g.which || g.which === 'new' || (g.whichProb ?? 0) < 0.5;
     if (g.defect > 0.85 && (g.usable ?? 1) > 0.5 && isNew) {
       S.stats.framesToHydrogen++;
@@ -262,7 +263,7 @@ async function scanLoop() {
       S.stats.hydrogenMs.push(tr.ms);
       if (tr.is_defect && !tr.duplicate_of) {
         const sid = S.suggestions.length + 1;
-        const s = { sid, photo: f.b64, box_2d: tr.box_2d, description: tr.description, room: tr.room || S.room, trade: tr.trade, severity: tr.severity, defect_type: tr.defect_type, element: tr.element, gate: g.defect, vt: f.vt };
+        const s = { sid, status: 'suggested', source: 'scan', photo: f.b64, box_2d: tr.box_2d, description: tr.description, room: tr.room || S.room, trade: tr.trade, severity: tr.severity, defect_type: tr.defect_type, element: tr.element, gate: g.defect, gateMs: g.ms, hMs: tr.ms, vt: f.vt };
         S.suggestions.push(s); S.lastMissAt = Date.now();
         S.events.push({ type: 'suggestion', sid, vt: f.vt, gate: g, triage: tr });
         trace(`Scan: possible miss "${tr.description}" (defect ${pct(g.defect)}, ${g.ms} ms + ${tr.ms} ms)`);
@@ -276,7 +277,8 @@ function promoteSuggestion(sid) {
   const s = S.suggestions.find((x) => x.sid === sid);
   if (!s) return { result: 'error', instruction: 'Say you could not find that suggestion.' };
   const id = S.nextId++;
-  S.defects.push({ id, status: 'logged', photo: s.photo, box_2d: s.box_2d, description: s.description, room: s.room, trade: s.trade, severity: s.severity, defect_type: s.defect_type, element: s.element, sightings: 1, source: 'scan', vt: s.vt });
+  S.defects.push({ id, status: 'logged', photo: s.photo, box_2d: s.box_2d, description: s.description, room: s.room, trade: s.trade, severity: s.severity, defect_type: s.defect_type, element: s.element, gate: s.gate, gateMs: s.gateMs, hMs: s.hMs, sightings: 1, source: 'scan', vt: s.vt });
+  flash();
   S.suggestions = S.suggestions.filter((x) => x !== s);
   S.events.push({ type: 'promote', sid, id });
   render();
@@ -289,27 +291,45 @@ function boxStyle(b) {
   const [y0, x0, y1, x1] = b.map(Number);
   return `left:${x0 / 10}%;top:${y0 / 10}%;width:${(x1 - x0) / 10}%;height:${(y1 - y0) / 10}%`;
 }
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const seen = new Set();
 function cardHtml(d, isSuggestion) {
-  const title = d.status === 'checking' ? `#${d.id} Checking…` : d.status === 'rejected' ? `#${d.id} ${d.why}` : `${isSuggestion ? 'Possible' : '#' + d.id} ${d.description || d.note || 'Defect'}`;
-  const meta = [d.room, d.trade, d.severity].filter(Boolean).join(' · ');
-  const pills = [
-    d.gate != null ? `<span class="pill p">defect ${pct(d.gate)}</span>` : '',
-    d.sightings > 1 ? `<span class="pill">seen ${d.sightings}x</span>` : '',
-    d.ms ? `<span class="pill">${d.ms} ms</span>` : '',
-    d.source === 'scan' ? '<span class="pill">found by scan</span>' : '',
+  const key = (isSuggestion ? 's' : 'd') + (isSuggestion ? d.sid : d.id) + d.status;
+  const isNew = !seen.has(key); seen.add(key);
+  const label = isSuggestion ? `Check ${d.sid}` : `#${d.id}`;
+  const what = d.status === 'checking' ? 'Checking' : d.status === 'rejected' ? d.why : (d.description || d.note || 'Defect');
+  const where = [d.element, d.room].filter(Boolean).join(', ');
+  const chips = [
+    d.trade ? `<span class="chip">${esc(d.trade)}</span>` : '',
+    d.severity ? `<span class="chip sev-${esc(d.severity)}">${esc(d.severity)}</span>` : '',
+    d.sightings > 1 ? `<span class="chip">seen ${d.sightings} times</span>` : '',
+    d.source === 'scan' ? '<span class="chip">found by the scan</span>' : '',
   ].join('');
-  const btn = isSuggestion ? `<button data-sid="${d.sid}" class="addSug">Add to report</button>` : '';
-  return `<div class="card ${d.status || ''}"><div class="thumb">${d.photo ? `<img src="data:image/jpeg;base64,${d.photo}">` : ''}${d.box_2d ? `<div class="box" style="${boxStyle(d.box_2d)}"></div>` : ''}</div>
-    <div><div class="t">${title}</div><div class="m">${meta}</div><div>${pills}</div>${btn}</div></div>`;
+  const path = d.status === 'logged' || isSuggestion ? `<div class="path">
+      <span>${isSuggestion || d.source === 'scan' ? 'Scan' : d.source === 'button' ? 'You tapped' : '<b>Live</b> heard you'}</span>
+      ${d.gate != null ? `<span><b>Decision 1</b> ${pct(d.gate)}${d.gateMs ? `, ${d.gateMs} ms` : ''}</span>` : ''}
+      ${d.hMs ? `<span><b>Gemini 4</b> ${(d.hMs / 1000).toFixed(1)} s</span>` : ''}
+      ${d.ms ? `<span>row in ${(d.ms / 1000).toFixed(1)} s</span>` : ''}</div>` : '';
+  const add = isSuggestion ? `<button data-sid="${d.sid}" class="btn small ghost add addSug">Add to my list</button>` : '';
+  return `<article class="defect ${d.status || ''} ${isSuggestion ? 'suggestion' : ''} ${isNew && (d.status === 'logged' || isSuggestion) ? 'new' : ''}">
+    <div class="photo">${d.photo ? `<img alt="" src="data:image/jpeg;base64,${d.photo}">` : ''}${d.box_2d ? `<div class="box" style="${boxStyle(d.box_2d)}"></div>` : ''}<div class="strip">${label}</div></div>
+    <div class="body"><div class="what">${esc(what)}</div>${where ? `<div class="where">${esc(where)}</div>` : ''}${chips ? `<div class="chips">${chips}</div>` : ''}${path}${add}</div>
+  </article>`;
 }
+function median(a) { return a.length ? [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] : null; }
 function render() {
   const logged = S.defects.filter((d) => d.status === 'logged');
   $('count').textContent = logged.length;
   $('list').innerHTML = [...S.defects].reverse().map((d) => cardHtml(d, false)).join('');
-  $('checkList').innerHTML = S.suggestions.map((s) => cardHtml(s, true)).join('') || '<div class="m">Nothing yet.</div>';
+  $('emptyHint').hidden = S.defects.length > 0;
+  $('checkList').innerHTML = S.suggestions.map((s) => cardHtml(s, true)).join('') || '<div class="empty">Nothing yet. Leave the scan on and keep walking.</div>';
   document.querySelectorAll('.addSug').forEach((b) => b.onclick = () => promoteSuggestion(Number(b.dataset.sid)));
   $('reportBtn').disabled = $('printBtn').disabled = $('csvBtn').disabled = logged.length === 0;
+  $('statChecked').textContent = S.stats.framesChecked;
+  $('statHydrogen').textContent = S.stats.framesToHydrogen;
+  $('statGate').textContent = median(S.stats.gateMs) ?? '–';
 }
+function flash() { const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 
 // ---------- start / stop ----------
 async function start(mode) {
@@ -330,6 +350,7 @@ async function start(mode) {
     }
     await outCtx.resume(); await micCtx.resume();
     await connect();
+    document.querySelector('.app').classList.add('live');
     frameLoop(); scanLoop();
     $('startBtn').disabled = true; $('logBtn').disabled = false; $('stopBtn').disabled = false;
   } catch (e) {
@@ -369,6 +390,7 @@ async function pollReport(t0) {
     if (retake.length && !S.retakeNoted) {
       S.retakeNoted = true;
       trace(`Agent check BLOCKED ${retake.map((x) => '#' + x.id + ' (' + x.reason + ')').join(', ')}`);
+      $('agentText').insertAdjacentHTML('afterend', `<div class="blocked">Blocked by the check: ${retake.map((x) => '#' + x.id + ', ' + esc(x.reason)).join('; ')}</div>`);
       appNote(`The report agent blocked ${retake.map((x) => 'number ' + x.id + ' because ' + x.reason).join(' and ')}. Ask the user to point the camera at it again and say "this".`);
     }
     if (r.files?.includes('report.pdf') && r.status !== 'in_progress') { trace(`Report ready in ${secs}s`); return; }

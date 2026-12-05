@@ -1,0 +1,4 @@
+.git
+.env
+eval/*.json
+__pycache__

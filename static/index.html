@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DefectLah: walk, point, talk, report done</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><b>DefectLah</b><span>Got your BTO keys? Walk, point, talk, report done.</span></div>
+  <div id="status" class="status off">Not connected</div>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="video-wrap">
+      <video id="video" playsinline muted autoplay></video>
+      <div id="caption" class="caption"></div>
+      <div id="roomTag" class="room-tag">Room: not set</div>
+    </div>
+    <div class="controls">
+      <input id="passcode" type="password" placeholder="Passcode (if set)" hidden>
+      <button id="startBtn" class="primary">Start inspection</button>
+      <button id="logBtn" disabled>Log this</button>
+      <button id="stopBtn" disabled>Stop</button>
+      <label class="file-btn">Try a sample video<input id="videoFile" type="file" accept="video/*" hidden></label>
+      <label class="toggle"><input id="scanToggle" type="checkbox" checked> Catch what I miss</label>
+    </div>
+    <div class="actions">
+      <button id="reportBtn" disabled>Send it: build report</button>
+      <button id="printBtn" disabled>Printable report</button>
+      <button id="csvBtn" disabled>CSV</button>
+      <button id="logExportBtn">Export eval log</button>
+    </div>
+    <div id="agentBox" class="agent-box" hidden>
+      <div class="agent-head">Managed Agent <span id="agentStatus">starting</span></div>
+      <div id="agentText" class="agent-text"></div>
+      <div id="agentLinks"></div>
+    </div>
+  </section>
+
+  <section class="side">
+    <h2>Defects <span id="count">0</span></h2>
+    <div id="list" class="list"></div>
+    <h2>Please check <span class="hint">spotted, not mentioned</span></h2>
+    <div id="checkList" class="list small"></div>
+    <h2>Trace <span class="hint">what Gemini handled, and how fast</span></h2>
+    <div id="trace" class="trace"></div>
+  </section>
+</main>
+
+<footer>Not affiliated with HDB. Photos and audio are processed live and not stored on our server.</footer>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

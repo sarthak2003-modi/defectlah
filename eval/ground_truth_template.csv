@@ -1,0 +1,6 @@
+id,kind,room,element,defect_type,t_start_s,t_end_s,mentioned
+1,defect,kitchen,floor tile,chip,3,7,yes
+2,defect,kitchen,wall,hairline crack,10,14,yes
+3,repeat_of_1,kitchen,floor tile,chip,18,21,yes
+4,decoy,kitchen,wall,pencil mark,24,27,yes
+5,defect,living room,door frame,scratch,31,35,no

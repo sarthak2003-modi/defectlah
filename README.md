@@ -1,8 +1,14 @@
 # DefectLah
 
-**Point, say "this", done.** Inspections by voice and camera, with Gemini.
+**Point, say "this", done.** Voice-and-camera inspections, built on Gemini.
 
-Point a phone or iPad at what is wrong and talk. DefectLah logs each issue with a boxed photo, where it is and who should fix it, catches the ones you walk past without mentioning, and a Managed Agent builds and checks the report in the background.
+**Live app:** https://defectlah-iut24lonza-as.a.run.app (open, no sign-in) · **Code:** this repo
+
+- Point your phone at what's wrong and talk. Gemini 4 Live leads the walk, logs each issue with a boxed photo, where it is and who fixes it, and catches the ones you walk past.
+- A cascade keeps it fast and cheap: Gemini Decision 1 checks every frame in about 0.4 s, and only frames that pass go to Gemini 4. On a labelled walk-through that meant 53% fewer Gemini 4 calls at half the cost.
+- A Managed Agent builds and checks the PDF report in its own sandbox; for repairs, a Gemini Live agent talks to the tradesperson in an in-browser call and books the slot.
+
+![The DefectLah cascade: Gemini 4 Live, Decision 1 on every frame, Gemini 4 only for frames that pass](docs/cascade.png)
 
 | Tab | For | What you get |
 | --- | --- | --- |
@@ -49,7 +55,7 @@ iPad browser ──audio + frames──▶ Gemini 4 Live   ──log_defect─�
 
 ## Try it
 
-Open the deployed URL in Chrome or Safari (phone, iPad or laptop), enter the passcode, pick a tab, allow camera and microphone, and press start. Point at something and say "this". No camera handy? Use **Try a sample video**. You can add it to your home screen; it runs full screen.
+Open the deployed URL in Chrome or Safari (phone, iPad or laptop), pick a tab, allow camera and microphone, and press start. Point at something and say "this". No defects nearby? Press **Use sample photos**: real defect photos become the camera while your microphone and the whole Gemini pipeline run for real. You can add it to your home screen; it runs full screen.
 
 ## Run locally
 
@@ -77,11 +83,17 @@ bash deploy.sh           # passcode back on
 
 The app passcode lives in Secret Manager as `demo-passcode`; every endpoint that calls Gemini checks it, except the tradesperson's booking link, which only works for bookings a passcode holder created. Optional: `AGENT_MODEL=gemini-4-argon ./deploy.sh` to choose the agent's model.
 
-## Evaluation (how we verified it)
+## How we checked it
+
+![Measured on the live app: plain Gemini 4 on every frame vs the cascade](docs/benchmark.png)
 
 **Measured accuracy (live app, 24 labelled photos):** 12/13 real issues logged, 6/6 clean decoys rejected, 3/3 repeats merged, 12/12 categories correct; Decision 1 median 444 ms, Gemini 4 median 5.9 s. Details and the one miss: [eval/results.md](eval/results.md).
 
 **Cascade vs plain Gemini 4 (live app, labelled 60-frame walk-through):** the cascade made 53% fewer Gemini 4 calls (28 vs 60) and cost half as much ($2.49 vs $4.93 per 10-minute walk), and caught 5 of 6 defects where plain Gemini 4 caught 6 (one repeat view merged into the wrong item). Both made one false log. [eval/bench_results.md](eval/bench_results.md).
+
+**The bug the tests found.** Early on, Live answered "logged it" but nothing was logged. Capturing the session's setup message and testing with a single "ping" tool showed why: an ephemeral token created with `live_connect_constraints` and no `lock_additional_fields` locks every session setting to defaults, so the browser's system prompt and tools were silently dropped. `lock_additional_fields: []` (lock only the model) fixed it, and every tool (log, set room, finish, diagnose, book, propose, confirm) then fired by voice on the live app. See `main.py` `/api/token`.
+
+**To repeat the walk-through eval with your own footage:**
 
 1. Write `eval/ground_truth.csv` (see `eval/ground_truth_template.csv`) **before** running anything, and commit it. Rows: real defects, repeat sightings, decoys (pencil marks, shadows), and planted defects you walk past without mentioning.
 2. Record a walkthrough video of the staged defects. Load it with **Try a sample video** and let it play through. Repeat 3 times.
@@ -92,6 +104,13 @@ python eval/score.py eval/ground_truth.csv eval/runs/*.json
 ```
 
 It reports defects logged, planted misses caught, false "please check" items, decoys refused, repeats merged, how many frames reached Hydrogen, and median latencies.
+
+## Limitations
+
+- **No real phone dialling.** The booking agent reaches the tradesperson through a link that opens as an incoming call in the browser; placing an actual phone call or SMS needs a telephony provider (such as Twilio), which we did not add. You tap Send on a pre-filled WhatsApp message.
+- **Voice testing.** Voice and tool calls were tested end to end on the live app with lines sent into the Gemini Live session; accuracy on spoken Singlish has not been measured formally.
+- **Evals are small.** 24 labelled photos and one 60-frame walk-through, run once, with photos rather than a live camera. Both are reproducible from `eval/`.
+- **Not affiliated with HDB.** Reports are prepared for the owner and are not official documents.
 
 ## Licence
 

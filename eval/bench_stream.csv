@@ -1,0 +1,61 @@
+frame,source,crop,label,defect_id,expected_trade,note
+0,living_empty,"0.000,0.00,0.600,1.00",clean,,,"empty living room, textured but undamaged walls"
+1,living_empty,"0.100,0.00,0.700,1.00",clean,,,"empty living room, textured but undamaged walls"
+2,living_empty,"0.200,0.00,0.800,1.00",clean,,,"empty living room, textured but undamaged walls"
+3,living_empty,"0.300,0.00,0.900,1.00",clean,,,"empty living room, textured but undamaged walls"
+4,living_empty,"0.400,0.00,1.000,1.00",clean,,,"empty living room, textured but undamaged walls"
+5,room_corner,"0.000,0.00,0.600,1.00",clean,,,"empty room, smooth walls and floor"
+6,room_corner,"0.100,0.00,0.700,1.00",clean,,,"empty room, smooth walls and floor"
+7,room_corner,"0.200,0.00,0.800,1.00",clean,,,"empty room, smooth walls and floor"
+8,room_corner,"0.300,0.00,0.900,1.00",clean,,,"empty room, smooth walls and floor"
+9,room_corner,"0.400,0.00,1.000,1.00",clean,,,"empty room, smooth walls and floor"
+10,peeling_1,"0,0,1,1",defect,A,painting|plastering,peeling paint
+11,peeling_1,"0.1,0.05,0.9,0.95",defect,A,painting|plastering,peeling paint
+12,room_corner,"0.000,0.10,0.500,0.90",clean,,,
+13,room_corner,"0.250,0.10,0.750,0.90",clean,,,
+14,room_corner,"0.500,0.10,1.000,0.90",clean,,,
+15,brick_white,"0.000,0.00,0.550,1.00",clean,,,clean white brick wall close-up
+16,brick_white,"0.150,0.00,0.700,1.00",clean,,,clean white brick wall close-up
+17,brick_white,"0.300,0.00,0.850,1.00",clean,,,clean white brick wall close-up
+18,brick_white,"0.450,0.00,1.000,1.00",clean,,,clean white brick wall close-up
+19,plaster_cracked,"0,0,1,1",defect,B,plastering|painting,cracked plaster
+20,plaster_cracked,"0.05,0.05,0.85,0.95",defect,B,plastering|painting,cracked plaster
+21,plaster_cracked,"0.15,0.1,1,1",defect,B,plastering|painting,cracked plaster
+22,kitchen_blue,"0.000,0.00,0.600,1.00",clean,,,"new white kitchen, no damage"
+23,kitchen_blue,"0.080,0.00,0.680,1.00",clean,,,"new white kitchen, no damage"
+24,kitchen_blue,"0.160,0.00,0.760,1.00",clean,,,"new white kitchen, no damage"
+25,kitchen_blue,"0.240,0.00,0.840,1.00",clean,,,"new white kitchen, no damage"
+26,kitchen_blue,"0.320,0.00,0.920,1.00",clean,,,"new white kitchen, no damage"
+27,kitchen_blue,"0.400,0.00,1.000,1.00",clean,,,"new white kitchen, no damage"
+28,switch_nocover,"0,0,1,1",defect,C,electrical,switch cover plate missing
+29,switch_nocover,"0.1,0.1,0.9,0.9",defect,C,electrical,switch cover plate missing
+30,kitchen_modern,"0.000,0.00,0.600,1.00",clean,,,"modern kitchen, no damage"
+31,kitchen_modern,"0.080,0.00,0.680,1.00",clean,,,"modern kitchen, no damage"
+32,kitchen_modern,"0.160,0.00,0.760,1.00",clean,,,"modern kitchen, no damage"
+33,kitchen_modern,"0.240,0.00,0.840,1.00",clean,,,"modern kitchen, no damage"
+34,kitchen_modern,"0.320,0.00,0.920,1.00",clean,,,"modern kitchen, no damage"
+35,kitchen_modern,"0.400,0.00,1.000,1.00",clean,,,"modern kitchen, no damage"
+36,tile_white,"0.000,0.00,0.400,1.00",clean,,,clean white wall tile
+37,tile_white,"0.300,0.00,0.700,1.00",clean,,,clean white wall tile
+38,tile_white,"0.600,0.00,1.000,1.00",clean,,,clean white wall tile
+39,tile_broken,"0,0.2,1,0.9",defect,D,tiling,broken floor tile
+40,tile_broken,"0.1,0.3,0.95,0.95",defect,D,tiling,broken floor tile
+41,tile_broken,"0,0.25,0.9,0.85",defect,D,tiling,broken floor tile
+42,sink_clean,"0.000,0.00,0.650,1.00",clean,,,clean steel sink and taps
+43,sink_clean,"0.117,0.00,0.767,1.00",clean,,,clean steel sink and taps
+44,sink_clean,"0.233,0.00,0.883,1.00",clean,,,clean steel sink and taps
+45,sink_clean,"0.350,0.00,1.000,1.00",clean,,,clean steel sink and taps
+46,peeling_bath,"0,0,1,1",defect,E,painting|plastering,paint peeling in bathroom
+47,peeling_bath,"0.1,0.1,0.9,0.9",defect,E,painting|plastering,paint peeling in bathroom
+48,ceiling_defect,"0,0,1,1",defect,F,plastering|other,collapsed ceiling
+49,ceiling_defect,"0.1,0,0.9,0.8",defect,F,plastering|other,collapsed ceiling
+50,living_empty,"0.000,0.05,0.500,0.95",clean,,,
+51,living_empty,"0.167,0.05,0.667,0.95",clean,,,
+52,living_empty,"0.333,0.05,0.833,0.95",clean,,,
+53,living_empty,"0.500,0.05,1.000,0.95",clean,,,
+54,room_corner,"0.000,0.00,0.700,1.00",clean,,,
+55,room_corner,"0.300,0.00,1.000,1.00",clean,,,
+56,kitchen_blue,"0.000,0.20,0.500,0.90",clean,,,
+57,kitchen_blue,"0.500,0.20,1.000,0.90",clean,,,
+58,brick_white,"0.000,0.00,0.700,1.00",clean,,,
+59,brick_white,"0.300,0.00,1.000,1.00",clean,,,

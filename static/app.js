@@ -33,7 +33,7 @@ function trace(msg) {
 function caption(text) { $('caption').textContent = text; }
 async function api(path, body) {
   const headers = { 'Content-Type': 'application/json' };
-  const pc = $('passcode').value; if (pc) headers['x-demo-passcode'] = pc;
+  const pc = $('passcode').value.trim(); if (pc) headers['x-demo-passcode'] = pc;
   const r = await fetch(path, { method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.detail || data.error || ('HTTP ' + r.status));
@@ -711,6 +711,11 @@ $('videoFile').onchange = (e) => {
   video.srcObject = null; video.src = URL.createObjectURL(f); video.loop = false;
   start('sample');
 };
-api('/api/config').then((c) => { if (c.needsPasscode) $('passcode').hidden = false; }).catch(() => {});
+api('/api/config').then((c) => {
+  if (!c.needsPasscode) return;
+  $('passcode').hidden = false;
+  try { $('passcode').value = localStorage.getItem('defectlah-passcode') || ''; } catch (e) {}
+  $('passcode').onchange = () => { try { localStorage.setItem('defectlah-passcode', $('passcode').value.trim()); } catch (e) {} };
+}).catch(() => {});
 render();
 if (new URLSearchParams(location.search).has('debug')) window.DL = { S, render, renderFix };

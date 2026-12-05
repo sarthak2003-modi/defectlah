@@ -22,7 +22,7 @@ logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("defectlah")
 
 API_KEY = os.environ.get("GEMINI_API_KEY", "")
-PASSCODE = os.environ.get("DEMO_PASSCODE", "")
+PASSCODE = (os.environ.get("APP_PASSCODE") or os.environ.get("DEMO_PASSCODE") or "").strip()
 LIVE_MODEL = os.environ.get("LIVE_MODEL", "gemini-3.8-live")
 TRIAGE_MODEL = os.environ.get("TRIAGE_MODEL", "gemini-4-hydrogen")
 DECISION_MODEL = os.environ.get("DECISION_MODEL", "gemini-decision-1")

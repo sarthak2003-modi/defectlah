@@ -14,14 +14,22 @@ if ! gcloud secrets describe gemini-key >/dev/null 2>&1; then
   unset KEY
 fi
 
+if ! gcloud secrets describe demo-passcode >/dev/null 2>&1; then
+  read -r -p "Pick a passcode for the app (you will give it to the judges): " PC
+  printf %s "$PC" | gcloud secrets create demo-passcode --data-file=- --quiet
+  unset PC
+fi
+
 NUM="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
 SA="${NUM}-compute@developer.gserviceaccount.com"
-gcloud secrets add-iam-policy-binding gemini-key --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor --quiet >/dev/null
+for SECRET in gemini-key demo-passcode; do
+  gcloud secrets add-iam-policy-binding "$SECRET" --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor --quiet >/dev/null
+done
 gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$SA" --role=roles/run.builder --quiet >/dev/null 2>&1 || echo "(could not grant run.builder; continuing)"
 
 gcloud run deploy "$SERVICE" --source . --region "$REGION" --allow-unauthenticated \
-  --set-secrets GEMINI_API_KEY=gemini-key:latest \
-  --set-env-vars "DEMO_PASSCODE=${DEMO_PASSCODE:-},AGENT_MODEL=${AGENT_MODEL:-}" \
+  --set-secrets GEMINI_API_KEY=gemini-key:latest,APP_PASSCODE=demo-passcode:latest \
+  --set-env-vars "AGENT_MODEL=${AGENT_MODEL:-}" \
   --min-instances 1 --max-instances 1 --timeout 3600 --memory 1Gi --cpu 1 --quiet
 
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"

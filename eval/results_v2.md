@@ -101,3 +101,6 @@ Dangerous jobs routed to DIY (or given DIY steps): **0**.
 - second walk `p_mug_cup` (decoy): **logged**, Gemini 4: "Small scratch and scuff marks on front of black mug."
 
 Contact sheets of every box Gemini 4 drew: `eval/boxes_v2/`.
+
+
+**Re-run of the one unscored check (14:53 SGT).** In walk 2 the clean `wall_white_brick` decoy passed Decision 1 (0.21) and then hit the app's own rate limit (HTTP 429) at the Gemini 4 step, so it was unscored. We re-ran exactly that step with the same thresholds and known list: Gemini 4 answered "No visible defect" (rejected), so it counts as a clean scene ignored. All 100 checks are now scored: 68/68 real issues flagged, 31/32 clean scenes ignored (the one false alarm is the mug).

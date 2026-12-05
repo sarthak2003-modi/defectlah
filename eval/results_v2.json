@@ -1964,22 +1964,32 @@
    "category_ok": true
   },
   {
-   "check_wall_ms": 679,
+   "check_wall_ms": 1943,
    "defect": 0.20829190854427873,
    "usable": 0.841891836867639,
    "which": "new",
    "which_prob": 0.949333382435565,
    "gate_ms": 365,
-   "triage_wall_ms": 372,
-   "outcome": "error",
-   "error": "triage 429 {\"detail\":\"Lots of people are trying DefectLah right now. Try again in a minute.\"}",
+   "triage_wall_ms": 4226,
+   "g4_ms": 3858,
+   "is_defect": false,
+   "description": "No visible defect on the grey wall tiles or grout.",
+   "category": "tiling",
+   "severity": "minor",
+   "box_2d": [
+    0,
+    0,
+    1000,
+    1000
+   ],
+   "duplicate_of": null,
+   "outcome": "rejected_by_gemini4",
    "id": "wall_white_brick",
-   "kind": "flat",
    "label": "decoy",
-   "expected": "",
-   "repeat_of": "",
-   "note": "clean white wall tiles",
-   "pass_": "rerun"
+   "kind": "flat",
+   "pass_": "rerun",
+   "note": "re-run of the check that hit the rate limit, 14:53 SGT",
+   "previous_error": "triage 429 {\"detail\":\"Lots of people are trying DefectLah right now. Try again in a minute.\"}"
   },
   {
    "check_wall_ms": 2257,

@@ -99,8 +99,8 @@
         "small": "real issues flagged"
       },
       {
-        "big": "30/31",
-        "small": "clean scenes ignored (scored)"
+        "big": "31/32",
+        "small": "clean scenes ignored"
       },
       {
         "big": "60/60",
@@ -111,6 +111,6 @@
         "small": "dangerous jobs sent to DIY"
       }
     ],
-    "extra": "Fix it routing 15/15 correct. 1 of 100 checks hit a rate limit and wasn't scored."
+    "extra": "Fix it routing 15/15 correct. All 100 checks scored."
   }
 }

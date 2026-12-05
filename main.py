@@ -134,6 +134,22 @@ async def healthz():
     return {"ok": True, "models": {"live": LIVE_MODEL, "triage": TRIAGE_MODEL, "decision": DECISION_MODEL, "agent": AGENT_ID}}
 
 
+@app.get("/api/models")
+async def models():
+    """Which Live and Gemini 4 models this key can use (names only), so we can pick the newest Live model."""
+    def names():
+        out = []
+        for mdl in client.models.list(config={"page_size": 200}):
+            n = (mdl.name or "").replace("models/", "")
+            if "live" in n or n.startswith("gemini-4") or "decision" in n or "omni" in n:
+                out.append({"name": n, "actions": list(getattr(mdl, "supported_actions", None) or [])})
+        return out
+    try:
+        return {"current_live": LIVE_MODEL, "models": await asyncio.to_thread(names)}
+    except Exception as e:
+        return JSONResponse({"error": str(e)[:300]}, status_code=502)
+
+
 @app.get("/api/config")
 async def config():
     return {"liveModel": LIVE_MODEL, "needsPasscode": bool(PASSCODE), "trades": TRADES,

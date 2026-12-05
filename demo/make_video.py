@@ -709,6 +709,8 @@ def build_cut(cut_name, entries):
                     print(f"  ({cut_name}) missing clip {sid}, skipped")
                     continue
                 dst = nxt(); normalise(ff, src, dst)
+                if e.get("start") and len(srcs) == 1:  # trim the head (e.g. a pop-in in the first second)
+                    cut = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-ss", str(e["start"]), "-i", dst] + ENC + [cut], check=True); dst = cut
                 if e.get("max") and probe(ff, dst)[0] > float(e["max"]) + 0.2 and len(srcs) == 1:
                     cut = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-i", dst, "-t", str(e["max"])] + ENC + [cut], check=True); dst = cut
                 made.append(dst); KIND[dst] = "omni"

@@ -5,7 +5,8 @@
    "seconds": 3
   },
   {
-   "clip": "010_door"
+   "clip": "010_door",
+   "start": 1.0
   },
   {
    "clip": "020_living",
@@ -129,7 +130,8 @@
    "seconds": 3
   },
   {
-   "clip": "010_door"
+   "clip": "010_door",
+   "start": 1.0
   },
   {
    "clip": "020_living",

@@ -553,6 +553,21 @@ async def booking_token(bid: str):
     return {"token": tok.name, "model": LIVE_MODEL}
 
 
+@app.post("/api/bookings/{bid}/ring")
+async def booking_ring(bid: str, req: Request):
+    """The tradesperson's page reports that the call is ringing, or that they declined it."""
+    b = BOOKINGS.get(bid)
+    if not b:
+        raise HTTPException(404)
+    state = (await req.json()).get("state")
+    if state == "ringing" and b["status"] in ("waiting_for_pro", "declined_by_pro"):
+        b["status"] = "ringing"
+    elif state == "declined" and b["status"] in ("waiting_for_pro", "ringing"):
+        b["status"] = "declined_by_pro"
+        b["transcript"].append({"who": "pro", "text": "(declined the call)"})
+    return {"status": b["status"]}
+
+
 @app.post("/api/bookings/{bid}/proposal")
 async def booking_proposal(bid: str, req: Request):
     b = BOOKINGS.get(bid)

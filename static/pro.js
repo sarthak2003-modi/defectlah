@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 const bid = location.pathname.split('/').filter(Boolean).pop();
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let B = null, session = null, micCtx, outCtx, worklet, stream, outTime = 0, playing = [];
-let inBuf = '', outBuf = '', live = false, confirmedNoted = false;
+let inBuf = '', outBuf = '', live = false, confirmedNoted = false, muted = false, callStart = 0, timerId = null;
 
 function b64FromBuffer(buf) {
   const bytes = new Uint8Array(buf); let s = '';
@@ -22,7 +22,10 @@ async function load() {
   const r = await fetch('/api/bookings/' + bid);
   if (!r.ok) { $('auth').textContent = 'This booking link has expired.'; return; }
   B = await r.json();
-  $('auth').textContent = `An AI assistant authorised by ${B.owner} to book a ${B.trade}.`;
+  $('auth').textContent = `An AI assistant calling for ${B.owner} to book a ${B.trade}`;
+  $('callAbout').textContent = [B.problem, B.area].filter(Boolean).join(', ');
+  ['answerBtn', 'declineBtn', 'textBtn'].forEach((id) => { $(id).disabled = false; });
+  if (['waiting_for_pro', 'declined_by_pro'].includes(B.status)) post(`/api/bookings/${bid}/ring`, { state: 'ringing' });
   $('tradeStrip').textContent = `Job for a ${B.trade}`;
   $('problem').textContent = B.problem;
   $('summary').textContent = B.summary;
@@ -30,7 +33,6 @@ async function load() {
   $('avail').textContent = B.availability || 'Flexible';
   $('urgency').textContent = B.urgency || 'Not given';
   const img = $('photo'); img.src = `/api/bookings/${bid}/photo`; img.onload = () => { img.hidden = false; };
-  $('talkBtn').disabled = false;
   renderState();
   setInterval(refresh, 3000);
 }
@@ -52,6 +54,7 @@ function renderState() {
   const p = B.proposal; const el = $('state');
   if (!p && !['confirmed', 'declined'].includes(B.status)) { el.hidden = true; return; }
   el.hidden = false;
+  if (B.status === 'declined_by_pro') { el.hidden = false; el.className = 'pro-state'; el.innerHTML = '<h2>You declined the call. You can still call back or reply by text.</h2>'; return; }
   const head = { proposed: `Sent to ${B.owner}. Waiting for them to confirm.`, confirmed: `Confirmed by ${B.owner}. They will message you the address.`, declined: `${B.owner} declined this slot. Thank you for your time.` }[B.status] || '';
   el.className = 'pro-state st-' + B.status;
   el.innerHTML = `<h2>${esc(head)}</h2>${p ? `<dl><dt>When</dt><dd>${esc(p.when_text)}</dd>${p.fee ? `<dt>Your quote</dt><dd>${esc(p.fee)}</dd>` : ''}${p.pro_name ? `<dt>Name</dt><dd>${esc(p.pro_name)}</dd>` : ''}</dl>` : ''}`;
@@ -99,14 +102,14 @@ function flushTranscript() {
 
 async function startCall(withMic) {
   if (live) return;
-  live = true; $('talkBtn').disabled = true; $('talkLabel').textContent = 'Connecting…';
+  live = true; showInCall(withMic); $('cap').textContent = 'Connecting…';
   try {
     outCtx = new AudioContext({ sampleRate: 24000 }); await outCtx.resume();
     if (withMic) {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
       micCtx = new AudioContext(); await micCtx.audioWorklet.addModule('/static/pcm-worklet.js');
       worklet = new AudioWorkletNode(micCtx, 'pcm-worklet');
-      worklet.port.onmessage = (e) => { try { session?.sendRealtimeInput({ audio: { data: b64FromBuffer(e.data), mimeType: 'audio/pcm;rate=16000' } }); } catch (err) {} };
+      worklet.port.onmessage = (e) => { if (muted) return; try { session?.sendRealtimeInput({ audio: { data: b64FromBuffer(e.data), mimeType: 'audio/pcm;rate=16000' } }); } catch (err) {} };
       micCtx.createMediaStreamSource(stream).connect(worklet); await micCtx.resume();
     }
     const tok = await post(`/api/bookings/${bid}/token`);
@@ -123,18 +126,17 @@ async function startCall(withMic) {
         onclose: () => { session = null; endUi(); },
       },
     });
-    $('talkBtn').disabled = false; $('talkBtn').classList.add('on');
-    $('talkLabel').textContent = withMic ? 'End call' : 'End chat';
+    $('cap').textContent = ''; callStart = Date.now(); tick(); timerId = setInterval(tick, 1000);
     note(`The ${B.trade} just opened the link${withMic ? ' and is listening' : ''}. Greet them now with your opening line.`);
   } catch (e) {
-    live = false; $('talkBtn').disabled = false; $('talkLabel').textContent = 'Talk to the agent';
-    $('cap').textContent = 'Could not start: ' + e.message;
+    live = false; showRing('Call failed'); $('cap').textContent = '';
+    $('auth').textContent = 'Could not connect: ' + e.message;
   }
 }
 function endUi() {
   live = false; flushTranscript();
   stream?.getTracks().forEach((t) => t.stop()); try { micCtx?.close(); } catch (e) {}
-  $('talkBtn').classList.remove('on'); $('talkLabel').textContent = 'Talk to the agent'; $('talkBtn').disabled = false;
+  clearInterval(timerId); showRing('Call ended');
 }
 function endCall() { try { session?.close(); } catch (e) {} stopPlayback(); endUi(); }
 
@@ -142,7 +144,7 @@ function onMessage(msg) {
   const sc = msg.serverContent;
   if (sc) {
     if (sc.interrupted) stopPlayback();
-    for (const p of sc.modelTurn?.parts || []) if (p.inlineData?.data && (p.inlineData.mimeType || '').startsWith('audio')) playPcm(p.inlineData.data);
+    for (const p of sc.modelTurn?.parts || []) if (p.inlineData?.data && (p.inlineData.mimeType || '').startsWith('audio')) { playPcm(p.inlineData.data); speaking(); }
     if (sc.inputTranscription?.text) inBuf += sc.inputTranscription.text;
     if (sc.outputTranscription?.text) { outBuf += sc.outputTranscription.text; $('cap').textContent = outBuf.slice(-220); }
     if (sc.turnComplete) flushTranscript();
@@ -154,7 +156,25 @@ function onMessage(msg) {
   }
 }
 
-$('talkBtn').onclick = () => (live ? endCall() : startCall(true));
+function showInCall(withMic) {
+  $('ring').hidden = true; $('incall').hidden = false; $('typeForm').hidden = withMic;
+  $('muteBtn').disabled = !withMic;
+}
+function showRing(kicker) {
+  $('incall').hidden = true; $('ring').hidden = false;
+  document.querySelector('#ring .call-kicker').textContent = kicker;
+  document.querySelector('#ring .call-avatar').classList.remove('ringing');
+  document.querySelector('#answerBtn + span, #answerBtn ~ span').textContent = 'Call back';
+}
+function tick() { const s = Math.floor((Date.now() - callStart) / 1000); $('timer').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+let speakTimer = null;
+function speaking() { $('talkAvatar').classList.add('speaking'); clearTimeout(speakTimer); speakTimer = setTimeout(() => $('talkAvatar').classList.remove('speaking'), Math.max(400, (outTime - (outCtx?.currentTime || 0)) * 1000)); }
+$('answerBtn').onclick = () => startCall(true);
+$('textBtn').onclick = () => startCall(false);
+$('declineBtn').onclick = async () => { await post(`/api/bookings/${bid}/ring`, { state: 'declined' }); B.status = 'declined_by_pro'; renderState(); showRing('Call declined'); };
+$('endBtn').onclick = endCall;
+$('muteBtn').onclick = () => { muted = !muted; $('muteBtn').setAttribute('aria-pressed', String(muted)); $('muteLabel').textContent = muted ? 'Unmute' : 'Mute'; };
+$('kbBtn').onclick = () => { $('typeForm').hidden = !$('typeForm').hidden; if (!$('typeForm').hidden) $('typeIn').focus(); };
 $('typeForm').onsubmit = async (e) => {
   e.preventDefault(); const text = $('typeIn').value.trim(); if (!text) return;
   $('typeIn').value = '';

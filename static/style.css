@@ -395,3 +395,51 @@ body.pro { min-height: 100dvh; }
 @media (prefers-reduced-motion: reduce) {
   .flash.go, .defect.new .strip, .defect.checking .what::after { animation: none; }
 }
+
+/* ---------- the tradesperson's incoming call ---------- */
+.call { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 8px 8px; min-height: 64svh; }
+.call-kicker { margin: 0; color: var(--dust); font-size: 15px; letter-spacing: .01em; }
+.call-avatar {
+  position: relative; width: 116px; height: 116px; margin: 26px 0 18px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--slab); border: 1px solid var(--seam);
+}
+.call-avatar span {
+  background: var(--tape); color: var(--tape-ink); font-weight: 800; font-variation-settings: "wdth" 70; font-size: 34px;
+  padding: 4px 16px 4px 18px; transform: rotate(-4deg); box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+  clip-path: polygon(0 8%, 4% 0, 96% 6%, 100% 0, 98% 92%, 100% 100%, 3% 95%, 0 100%);
+}
+.call-avatar.ringing::before, .call-avatar.ringing::after, .call-avatar.speaking::before {
+  content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid rgba(76, 195, 138, .55);
+  animation: ripple 1.8s ease-out infinite;
+}
+.call-avatar.ringing::after { animation-delay: .9s; }
+.call-avatar.speaking::before { border-color: rgba(61, 139, 217, .7); animation-duration: 1.1s; }
+@keyframes ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+.call-name { margin: 0; font-size: 30px; font-weight: 800; font-variation-settings: "wdth" 78; line-height: 1.1; }
+.call-for { margin: 8px 0 0; font-size: 17px; font-weight: 600; max-width: 30ch; }
+.call-about { margin: 6px 0 0; color: var(--dust); font-size: 15px; max-width: 34ch; }
+.call-actions { display: flex; justify-content: center; gap: 64px; margin-top: auto; padding-top: 34px; }
+.call-actions.three { gap: 34px; }
+.call-act { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; color: var(--dust); }
+.call-btn { width: 70px; height: 70px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; }
+.call-btn svg { width: 30px; height: 30px; fill: #fff; }
+.call-btn.answer { background: #33b36b; }
+.call-btn.answer svg { animation: wiggle 1.2s ease-in-out infinite; }
+@keyframes wiggle { 0%, 60%, 100% { transform: rotate(0); } 15% { transform: rotate(-14deg); } 30% { transform: rotate(14deg); } 45% { transform: rotate(-8deg); } }
+.call-btn.decline { background: var(--flag); }
+.call-btn.decline svg { transform: rotate(0); }
+.call-btn.ghost { background: var(--slab); border: 1px solid var(--seam); }
+.call-btn.ghost[aria-pressed="true"] { background: var(--chalk); }
+.call-btn.ghost[aria-pressed="true"] svg { fill: var(--concrete); }
+.call-btn:disabled { opacity: .45; cursor: default; }
+.call-btn:disabled svg { animation: none; }
+.call-text { margin-top: 22px; background: none; border: 0; color: var(--chalk); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 15px; }
+.call-top { width: 100%; display: flex; justify-content: space-between; color: var(--dust); font-size: 15px; }
+.timer { font-variant-numeric: tabular-nums; color: var(--chalk); font-weight: 600; }
+#incall .pro-cap { width: 100%; text-align: center; min-height: 4.2em; }
+#incall .type-row { width: 100%; margin-top: 16px; }
+body.pro .job { margin-top: 24px; }
+body.pro .job h2 { font-size: 20px; line-height: 1.25; margin: 0; font-variation-settings: "wdth" 85; }
+@media (prefers-reduced-motion: reduce) {
+  .call-avatar.ringing::before, .call-avatar.ringing::after, .call-avatar.speaking::before, .call-btn.answer svg { animation: none; }
+}

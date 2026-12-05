@@ -610,6 +610,8 @@ async function pollBooking() {
     const was = b.status;
     Object.assign(b, { status: r.status, transcript: r.transcript || [], proposal: r.proposal });
     if (was !== r.status) trace(`Booking: ${was} → ${r.status}`);
+    if (was !== r.status && r.status === 'talking') appNote(`The ${b.trade} just answered the DefectLah agent's call. Tell the user in one short sentence; the transcript is on screen.`);
+    if (was !== r.status && r.status === 'declined_by_pro') appNote(`The ${b.trade} declined the call. Tell the user in one short sentence and offer to try another one.`);
     if (r.proposal && !b.proNoted) {
       b.proNoted = true; flash();
       appNote(`The ${b.trade} just proposed: ${r.proposal.when_text}${r.proposal.fee ? ', quoted fee ' + r.proposal.fee : ''}${r.proposal.pro_name ? ', name ' + r.proposal.pro_name : ''}${r.proposal.notes ? '. Notes: ' + r.proposal.notes : ''}. Tell the user now and ask if they want to confirm.`);
@@ -688,7 +690,9 @@ function renderFix() {
   const p = b.proposal;
   const head = {
     waiting_for_pro: `Send this link to the ${esc(b.trade)}`,
-    talking: `The DefectLah agent is talking to the ${esc(b.trade)}`,
+    ringing: `Ringing the ${esc(b.trade)}…`,
+    talking: `On a call with the ${esc(b.trade)}`,
+    declined_by_pro: `The ${esc(b.trade)} declined the call. Try another one?`,
     proposed: `The ${esc(b.trade)} proposed a slot`,
     confirmed: 'Booked',
     declined: 'Declined',
@@ -696,7 +700,7 @@ function renderFix() {
   const lines = (b.transcript || []).slice(-6).map((t) => `<div class="line ${esc(t.who)}"><b>${t.who === 'agent' ? 'Agent' : 'Pro'}</b> ${esc(t.text)}</div>`).join('');
   const ics = b.status === 'confirmed' ? icsFor(b) : null;
   $('booking').innerHTML = `<section class="booking st-${esc(b.status)}">
-    <h2 class="group">${head}${b.status === 'talking' ? '<span class="pulse">live</span>' : ''}</h2>
+    <h2 class="group">${head}${b.status === 'talking' ? '<span class="pulse">live</span>' : b.status === 'ringing' ? '<span class="pulse">ringing</span>' : ''}</h2>
     ${b.status === 'waiting_for_pro' ? `<p class="fine">The message introduces the agent as an AI acting for ${esc(b.owner)}. Only your area is shared, never your address.</p>
       <label class="phone">Their number (optional)<input id="proPhone" inputmode="tel" placeholder="9123 4567" value="${esc(b.phone)}"></label>
       <div class="share">

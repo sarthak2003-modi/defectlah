@@ -174,6 +174,7 @@ async function connect() {
 
 let outText = '';
 function onMessage(msg) {
+  S.lastServerMsg = Date.now();
   const sc = msg.serverContent;
   if (sc) {
     if (sc.interrupted) stopPlayback();
@@ -187,13 +188,24 @@ function onMessage(msg) {
   if (msg.goAway) trace('Live session ending soon (' + (msg.goAway.timeLeft || '?') + '); will reconnect');
 }
 function kickoff() {
-  S.lastActivity = Date.now();
+  S.lastActivity = Date.now(); S.lastServerMsg = Date.now();
   if (S.reconnects) { appNote('The connection was restored. Carry on exactly where you left off. Do not greet again.'); return; }
   appNote(S.mode === 'fix'
     ? 'The session just started. In one short sentence, greet the owner and ask them to point the camera at what is broken and tell you what happened.'
     : `The session just started. In one short sentence, greet them and get going: ${K().start_hint}.`);
 }
 // Active guidance: if nobody has spoken for a while, ask Live to look at the frame and lead.
+// Watchdog: a socket can stay "open" but dead (e.g. after the laptop sleeps). If Live sends nothing for 25 s, reconnect.
+function watchdog() {
+  if (!S.running) return;
+  setTimeout(watchdog, 5000);
+  if (!S.session || S.stopping || Date.now() - (S.lastServerMsg || Date.now()) < 25000) return;
+  trace('No data from Live for 25 s; reconnecting');
+  S.lastServerMsg = Date.now();
+  const old = S.session;
+  try { old.close(); } catch (e) {}
+  setTimeout(() => { if (S.running && (!S.session || S.session === old)) { S.session = null; S.reconnects++; connect().catch((err) => trace('Reconnect failed: ' + err.message)); } }, 3000);
+}
 function nudgeLoop() {
   if (!S.running) return;
   setTimeout(nudgeLoop, 3000);
@@ -275,6 +287,7 @@ async function logDefect(args, source) {
       gate: gate?.defect, gateMs: gate?.ms, hMs: tr.ms, ms: Math.round(now() - t0),
     });
     flash();
+    S.suggestions = S.suggestions.filter((x) => !(Date.now() - (x.t || 0) < 25000 && (x.room || '').toLowerCase() === (d.room || '').toLowerCase()));
     if (!S.room && d.room) setRoom(d.room);
     S.stats.rowFilledMs.push(d.ms); ev.outcome = 'logged';
     trace(`#${id} row filled in ${d.ms} ms total`);
@@ -316,7 +329,7 @@ async function scanLoop() {
       S.stats.hydrogenMs.push(tr.ms);
       if (tr.is_defect && !tr.duplicate_of && S.lastLogAt < scanStart && !S.logging) {
         const sid = S.suggestions.length + 1;
-        const s = { sid, status: 'suggested', source: 'scan', photo: f.b64, box_2d: tr.box_2d, description: tr.description, room: tr.room || S.room, trade: tr.trade, severity: tr.severity, defect_type: tr.defect_type, element: tr.element, gate: g.defect, gateMs: g.ms, hMs: tr.ms, vt: f.vt };
+        const s = { sid, t: Date.now(), status: 'suggested', source: 'scan', photo: f.b64, box_2d: tr.box_2d, description: tr.description, room: tr.room || S.room, trade: tr.trade, severity: tr.severity, defect_type: tr.defect_type, element: tr.element, gate: g.defect, gateMs: g.ms, hMs: tr.ms, vt: f.vt };
         S.suggestions.push(s); S.lastMissAt = Date.now();
         S.events.push({ type: 'suggestion', sid, vt: f.vt, gate: g, triage: tr });
         trace(`Scan: possible miss "${tr.description}" (defect ${pct(g.defect)}, ${g.ms} ms + ${tr.ms} ms)`);
@@ -413,7 +426,7 @@ async function start(mode) {
     await outCtx.resume(); await micCtx.resume();
     try { await connect(); } catch (err) { trace('Live start failed, retrying once: ' + err.message); await new Promise((r) => setTimeout(r, 800)); await connect(); }
     document.querySelector('.app').classList.add('live');
-    frameLoop(); scanLoop(); nudgeLoop();
+    frameLoop(); scanLoop(); nudgeLoop(); watchdog();
     $('startBtn').disabled = true; $('logBtn').disabled = false; $('stopBtn').disabled = false;
   } catch (e) {
     S.running = false; setStatus('Error', 'warn'); trace('Start failed: ' + e.message);

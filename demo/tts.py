@@ -29,7 +29,9 @@ def spoken_text():
 
 
 def synth(project, model, prompt, text, lang, voice, key):
-    tok = subprocess.check_output(["gcloud", "auth", "print-access-token"]).decode().strip()
+    print(f"  token... ({model}, {key})", flush=True)
+    tok = subprocess.check_output(["gcloud", "auth", "print-access-token"], timeout=30).decode().strip()
+    print("  request...", flush=True)
     body = {"input": {"prompt": prompt, "text": text},
             "voice": {"languageCode": lang, "name": voice, key: model},
             "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000}}
@@ -37,7 +39,7 @@ def synth(project, model, prompt, text, lang, voice, key):
                                  data=json.dumps(body).encode(),
                                  headers={"Authorization": "Bearer " + tok, "x-goog-user-project": project,
                                           "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=180) as r:
+    with urllib.request.urlopen(req, timeout=100) as r:
         return base64.b64decode(json.load(r)["audioContent"])
 
 
@@ -58,7 +60,7 @@ def main():
     project = sys.argv[1]
     which = sys.argv[2:] or ["sg"]
     text = spoken_text()
-    print(f"script: {len(text.split())} words")
+    print(f"script: {len(text.split())} words", flush=True)
     os.makedirs(SCREEN, exist_ok=True)
     for v in which:
         lang, voice, prompt = STYLES[v]
@@ -70,7 +72,9 @@ def main():
                     used = f"{model} ({key})"
                     break
                 except urllib.error.HTTPError as e:
-                    print(f"  {model} {key}: HTTP {e.code} {e.read()[:200]!r}")
+                    print(f"  {model} {key}: HTTP {e.code} {e.read()[:300]!r}", flush=True)
+                except Exception as e:
+                    print(f"  {model} {key}: {type(e).__name__} {e}", flush=True)
             if audio:
                 break
         if not audio:

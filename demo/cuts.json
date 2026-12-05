@@ -29,7 +29,7 @@
    "screen": "035_log",
    "seconds": 12,
    "placeholder": "Say \"this\": Decision 1 in ~0.4 s, the card fills in 4-5 s",
-   "max": 14.2,
+   "max": 13.8,
    "from": 15.6
   },
   {
@@ -41,7 +41,7 @@
    "screen": "055_scan",
    "seconds": 14,
    "placeholder": "The scan catches a defect you walked past",
-   "max": 17.2,
+   "max": 16.5,
    "from": 4.0
   },
   {

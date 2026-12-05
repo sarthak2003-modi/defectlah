@@ -60,6 +60,39 @@ def http(method, url, body=None):
         raise RuntimeError(f"HTTP {e.code} from {url.split('/v1beta1/')[-1]}: {e.read().decode()[:800]}")
 
 
+def gcs_download(uri, dest):
+    """Download gs://bucket/object with the JSON API (gcloud storage cp can stall in Cloud Shell)."""
+    import urllib.parse
+    bucket, name = uri[5:].split("/", 1)
+    url = f"https://storage.googleapis.com/storage/v1/b/{bucket}/o/{urllib.parse.quote(name, safe='')}?alt=media"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token()}"})
+    with urllib.request.urlopen(req, timeout=300) as r, open(dest + ".part", "wb") as f:
+        shutil.copyfileobj(r, f)
+    os.replace(dest + ".part", dest)
+
+
+def fetch_from(prefix):
+    """Collect already-generated clips from gs://bucket/clips-XXXX/<shot id>/... without regenerating them."""
+    import urllib.parse
+    os.makedirs(CLIPS, exist_ok=True)
+    bucket, pre = prefix[5:].split("/", 1)
+    url = f"https://storage.googleapis.com/storage/v1/b/{bucket}/o?prefix={urllib.parse.quote(pre)}"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token()}"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        items = json.loads(r.read().decode()).get("items", [])
+    for it in items:
+        name = it["name"]
+        if not name.endswith(".mp4"):
+            continue
+        sid = name[len(pre):].strip("/").split("/")[0]
+        dest = os.path.join(CLIPS, sid + ".mp4")
+        if os.path.exists(dest):
+            print(f"  have {sid}")
+            continue
+        gcs_download(f"gs://{bucket}/{name}", dest)
+        print(f"  fetched {sid} ({int(it.get('size', 0)) // 1024} KB)")
+
+
 def find_video(obj):
     """Walk the interaction and return ('uri', gs://...) or ('data', base64) for the first video."""
     if isinstance(obj, dict):
@@ -151,7 +184,7 @@ def generate(args, cfg):
                 hit = find_video(r)
                 dest = os.path.join(CLIPS, sid + ".mp4")
                 if hit and hit[0] == "uri":
-                    sh(["gcloud", "storage", "cp", hit[1], dest])
+                    gcs_download(hit[1], dest)
                 elif hit and hit[0] == "data":
                     import base64
                     with open(dest, "wb") as f:
@@ -507,6 +540,7 @@ def main():
     ap.add_argument("--bucket", help="gs:// bucket for the clips (default: gs://PROJECT-defectlah-demo, created if missing)")
     ap.add_argument("--only", help="comma-separated shot ids to generate")
     ap.add_argument("--merge-only", action="store_true")
+    ap.add_argument("--fetch-from", help="gs://bucket/clips-XXXX: download clips already generated there, then check them")
     ap.add_argument("--highlights", action="store_true", help="call Gemini 4 on frames of the highlight shots and build freeze-frame inserts")
     ap.add_argument("--hold", type=float, default=1.5, help="seconds to hold each highlight")
     ap.add_argument("--check-only", action="store_true", help="only write specs and contact sheets for existing clips")
@@ -516,6 +550,10 @@ def main():
     args = ap.parse_args()
     with open(os.path.join(HERE, "shots.json")) as f:
         cfg = json.load(f)
+    if args.fetch_from:
+        fetch_from(args.fetch_from.rstrip("/"))
+        check(cfg)
+        return
     if args.highlights:
         if not args.project:
             sys.exit("--project is required for --highlights (Gemini 4 runs on Vertex AI in that project)")

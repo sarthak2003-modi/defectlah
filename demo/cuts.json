@@ -8,7 +8,8 @@
    "clip": "010_door"
   },
   {
-   "clip": "020_living"
+   "clip": "020_living",
+   "max": 4
   },
   {
    "screen": "025_start",
@@ -16,7 +17,8 @@
    "placeholder": "New flat tab: Live greets you and leads the walk"
   },
   {
-   "clip": "030_crack"
+   "clip": "030_crack",
+   "zoom": true
   },
   {
    "screen": "035_log",
@@ -41,7 +43,8 @@
    "jumpcut": {
     "head": 5,
     "tail": 8,
-    "label": "48 s later"
+    "label": "48 s later",
+    "size": 70
    }
   },
   {
@@ -54,8 +57,9 @@
   },
   {
    "screen": "080_fix",
-   "seconds": 30,
-   "placeholder": "Fix it: the DefectLah agent calls the plumber, you confirm"
+   "seconds": 50,
+   "placeholder": "Fix it: the DefectLah agent calls the plumber, you confirm",
+   "max": 55
   },
   {
    "clip": "090_relax",
@@ -66,7 +70,7 @@
      "end": 99,
      "row": 0,
      "pos": "bottom",
-     "size": 40
+     "size": 50
     },
     {
      "text": "Managed Agent: builds and checks the report",
@@ -74,15 +78,15 @@
      "end": 99,
      "row": 1,
      "pos": "bottom",
-     "size": 40
+     "size": 50
     },
     {
-     "text": "Gemini 4 Live: talks Singlish, leads the walk, calls the plumber",
+     "text": "Gemini 4 Live: talks Singlish, calls the plumber",
      "start": 0.3,
      "end": 99,
      "row": 2,
      "pos": "bottom",
-     "size": 40
+     "size": 50
     }
    ]
   },
@@ -98,7 +102,7 @@
      "end": 99,
      "row": 0,
      "pos": "bottom",
-     "size": 40
+     "size": 50
     },
     {
      "text": "Managed Agent: builds and checks the report",
@@ -106,15 +110,15 @@
      "end": 99,
      "row": 1,
      "pos": "bottom",
-     "size": 40
+     "size": 50
     },
     {
-     "text": "Gemini 4 Live: talks Singlish, leads the walk, calls the plumber",
+     "text": "Gemini 4 Live: talks Singlish, calls the plumber",
      "start": 0,
      "end": 99,
      "row": 2,
      "pos": "bottom",
-     "size": 40
+     "size": 50
     }
    ]
   }
@@ -128,7 +132,8 @@
    "clip": "010_door"
   },
   {
-   "clip": "020_living"
+   "clip": "020_living",
+   "max": 4
   },
   {
    "screen": "025_start",
@@ -152,7 +157,8 @@
    "jumpcut": {
     "head": 5,
     "tail": 8,
-    "label": "48 s later"
+    "label": "48 s later",
+    "size": 70
    }
   },
   {
@@ -165,8 +171,9 @@
   },
   {
    "screen": "080_fix",
-   "seconds": 30,
-   "placeholder": "Fix it: the DefectLah agent calls the plumber, you confirm"
+   "seconds": 50,
+   "placeholder": "Fix it: the DefectLah agent calls the plumber, you confirm",
+   "max": 55
   },
   {
    "clip": "090_relax",
@@ -177,7 +184,7 @@
      "end": 99,
      "row": 0,
      "pos": "bottom",
-     "size": 40
+     "size": 50
     },
     {
      "text": "Managed Agent: builds and checks the report",
@@ -185,15 +192,15 @@
      "end": 99,
      "row": 1,
      "pos": "bottom",
-     "size": 40
+     "size": 50
     },
     {
-     "text": "Gemini 4 Live: talks Singlish, leads the walk, calls the plumber",
+     "text": "Gemini 4 Live: talks Singlish, calls the plumber",
      "start": 0.3,
      "end": 99,
      "row": 2,
      "pos": "bottom",
-     "size": 40
+     "size": 50
     }
    ]
   },
@@ -209,7 +216,7 @@
      "end": 99,
      "row": 0,
      "pos": "bottom",
-     "size": 40
+     "size": 50
     },
     {
      "text": "Managed Agent: builds and checks the report",
@@ -217,15 +224,15 @@
      "end": 99,
      "row": 1,
      "pos": "bottom",
-     "size": 40
+     "size": 50
     },
     {
-     "text": "Gemini 4 Live: talks Singlish, leads the walk, calls the plumber",
+     "text": "Gemini 4 Live: talks Singlish, calls the plumber",
      "start": 0,
      "end": 99,
      "row": 2,
      "pos": "bottom",
-     "size": 40
+     "size": 50
     }
    ]
   }

@@ -500,7 +500,7 @@ def card(ff, path, title, sub, seconds=3):
     vf = "format=yuv420p"
     if f:
         vf = (f"drawtext=fontfile={f}:text='{title}':fontcolor=0xedebe6:fontsize=110:x=(w-text_w)/2:y=(h/2)-120,"
-              f"drawtext=fontfile={f}:text='{sub}':fontcolor=0xa6a49e:fontsize=48:x=(w-text_w)/2:y=(h/2)+30,"
+              f"drawtext=fontfile={f}:text='{sub}':fontcolor=0xa6a49e:fontsize=77:x=(w-text_w)/2:y=(h/2)+40,"
               "drawbox=x=(iw/2)-160:y=(ih/2)-10:w=320:h=14:color=0x3d8bd9:t=fill,format=yuv420p")
     cmd = [ff, "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"color=c=0x2a2c2e:s=1920x1080:r=30:d={seconds}",
            "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(seconds), "-vf", vf,
@@ -621,7 +621,8 @@ def add_labels(ff, work, src, dst, labels):
     parts = []
     for lb in labels:
         tf = _textfile(work, lb["text"])
-        y = 90 + 92 * int(lb.get("row", 0)) if lb.get("pos", "top") == "top" else 1080 - 150 - 92 * int(lb.get("row", 0))
+        size = int(lb.get("size", 44)); step = int(size * 2.1)
+        y = 90 + step * int(lb.get("row", 0)) if lb.get("pos", "top") == "top" else 1080 - 60 - size - step * int(lb.get("row", 0))
         x = "w-text_w-110" if lb.get("align") == "right" else "110"
         st, en = float(lb.get("start", 0)), float(lb.get("end", 9999))
         parts.append(f"drawtext=fontfile={fp}:textfile={tf}:fontsize={lb.get('size', 44)}:fontcolor=0x0e2a47:"
@@ -634,6 +635,49 @@ def screen_file(name):
         if p.lower().endswith((".mp4", ".mov", ".webm", ".m4v", ".mkv")):
             return p
     return None
+
+
+KIND = {}  # segment path -> "omni" | "screen" | "" (cards, placeholders)
+
+
+def freeze_piece(ff, work, sid, zoom):
+    """Rebuild the highlight freeze: keep the clip's ambience under it (no dead silence) and, if asked,
+    slowly zoom into the box Gemini 4 drew, centred on that box."""
+    png = os.path.join(HL, sid + "_hl.png"); meta = os.path.join(HL, sid + ".json"); clip = os.path.join(CLIPS, sid + ".mp4")
+    old = os.path.join(HL, sid + "_b.mp4")
+    if not (os.path.exists(png) and os.path.exists(meta) and os.path.exists(clip)):
+        return old
+    res = json.load(open(meta)); hold = probe(ff, old)[0] if os.path.exists(old) else 1.5
+    hold = max(1.5, round(hold, 2)) + (0.5 if zoom else 0)
+    frames = int(round(hold * 30)); t = float(res.get("t", 0))
+    if zoom and isinstance(res.get("box_2d"), list) and len(res["box_2d"]) == 4:
+        y0, x0, y1, x1 = [float(v) / 1000 for v in res["box_2d"]]
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        z = f"min(1+0.55*on/{frames},1.55)"
+        vf = (f"scale=3840:-2,zoompan=z='{z}':x='max(0,min(iw-iw/zoom,iw*{cx:.4f}-iw/zoom/2))':"
+              f"y='max(0,min(ih-ih/zoom,ih*{cy:.4f}-ih/zoom/2))':d={frames}:s=1920x1080:fps=30,fade=t=in:st=0:d=0.15,format=yuv420p")
+    else:
+        vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,fade=t=in:st=0:d=0.15,format=yuv420p"
+    dst = os.path.join(work, f"{sid}_freeze.mp4")
+    has_audio = probe(ff, clip)[1]
+    a_in = ["-ss", str(t), "-i", clip] if has_audio else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
+    loop = ["-loop", "1", "-framerate", "30", "-i", png] if not zoom else ["-i", png]
+    subprocess.run([ff, "-y", "-loglevel", "error"] + loop + a_in + ["-map", "0:v:0", "-map", "1:a:0", "-t", str(hold), "-vf", vf] + ENC + [dst], check=True)
+    return dst
+
+
+def smooth_audio(ff, work, path, kind):
+    """Loudness by kind (screen recordings to -16 LUFS, Omni ambience lifted to -20 LUFS) and a 0.15 s fade at both ends,
+    so every cut gets a 0.3 s audio transition instead of a pop or a drop to dead silence."""
+    dur = probe(ff, path)[0]
+    if dur < 0.4:
+        return path
+    norm = {"screen": "loudnorm=I=-16:TP=-1.5:LRA=11,", "omni": "loudnorm=I=-20:TP=-2:LRA=11,"}.get(kind, "")
+    af = f"{norm}aresample=48000,afade=t=in:st=0:d=0.15,afade=t=out:st={max(0, dur - 0.15):.3f}:d=0.15"
+    dst = path[:-4] + "_a.mp4"
+    subprocess.run([ff, "-y", "-loglevel", "error", "-i", path, "-c:v", "copy", "-af", af,
+                    "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", dst], check=True)
+    return dst
 
 
 def build_cut(cut_name, entries):
@@ -658,36 +702,45 @@ def build_cut(cut_name, entries):
             sid = e["clip"]
             pieces = [os.path.join(HL, f"{sid}_{x}.mp4") for x in "abc"]
             srcs = pieces if all(os.path.exists(x) for x in pieces) else [os.path.join(CLIPS, sid + ".mp4")]
+            if srcs == pieces:
+                srcs = [pieces[0], freeze_piece(ff, work, sid, e.get("zoom")), pieces[2]]
             for src in srcs:
                 if not os.path.exists(src):
                     print(f"  ({cut_name}) missing clip {sid}, skipped")
                     continue
-                dst = nxt(); normalise(ff, src, dst); made.append(dst)
+                dst = nxt(); normalise(ff, src, dst)
+                if e.get("max") and probe(ff, dst)[0] > float(e["max"]) + 0.2 and len(srcs) == 1:
+                    cut = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-i", dst, "-t", str(e["max"])] + ENC + [cut], check=True); dst = cut
+                made.append(dst); KIND[dst] = "omni"
         elif e.get("screen"):
             src = screen_file(e["screen"])
             if not src:
                 dst = nxt(); placeholder(ff, work, dst, e.get("placeholder", e["screen"]), e.get("seconds", 10)); made.append(dst)
                 jc = e.get("jumpcut")
                 if jc and jc.get("label"):  # show where the label will sit
-                    lab = nxt(); add_labels(ff, work, dst, lab, [{"text": jc["label"], "start": 0, "end": e.get("seconds", 10), "align": "right"}]); made[-1] = lab
+                    lab = nxt(); add_labels(ff, work, dst, lab, [{"text": jc["label"], "start": 0, "end": e.get("seconds", 10), "align": "right", "size": jc.get("size", 70)}]); made[-1] = lab
             else:
-                full = nxt(); normalise(ff, src, full)
+                full = nxt(); normalise(ff, src, full); KIND[full] = "screen"
+                if e.get("max") and probe(ff, full)[0] > float(e["max"]) + 0.2 and not e.get("jumpcut"):
+                    cut = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-i", full, "-t", str(e["max"])] + ENC + [cut], check=True)
+                    full = cut; KIND[full] = "screen"
                 jc = e.get("jumpcut")
                 if jc:
                     dur = probe(ff, full)[0]
                     head, tail = float(jc.get("head", 5)), float(jc.get("tail", 8))
                     if dur > head + tail + 1:
-                        h = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-i", full, "-t", str(head)] + ENC + [h], check=True)
+                        h = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-i", full, "-t", str(head)] + ENC + [h], check=True); KIND[h] = "screen"
                         t = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-ss", str(dur - tail), "-i", full] + ENC + [t], check=True)
-                        tl = nxt(); add_labels(ff, work, t, tl, [{"text": jc.get("label", "later"), "start": 0, "end": 2.5, "align": "right"}])
+                        tl = nxt(); KIND[tl] = "screen"; add_labels(ff, work, t, tl, [{"text": jc.get("label", "later"), "start": 0, "end": 2.5, "align": "right", "size": jc.get("size", 70)}])
                         made += [h, tl]
                     else:
                         made.append(full)
                 else:
                     made.append(full)
         if e.get("labels") and made:  # labels over the last segment of this entry
-            last = made[-1]; lab = nxt(); add_labels(ff, work, last, lab, e["labels"]); made[-1] = lab
+            last = made[-1]; lab = nxt(); add_labels(ff, work, last, lab, e["labels"]); KIND[lab] = KIND.get(last, ""); made[-1] = lab
         segs += made
+    segs = [smooth_audio(ff, work, p, KIND.get(p, "")) for p in segs]
     lst = os.path.join(work, "list.txt")
     with open(lst, "w") as f:
         f.writelines(f"file '{p}'\n" for p in segs)

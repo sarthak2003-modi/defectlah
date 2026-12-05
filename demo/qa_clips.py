@@ -46,31 +46,30 @@ Return ONLY JSON:
 Any major artifact means pass=false."""
 
 
-def gemini_video(project, model, path, prompt, style):
+def gemini_video(project, model, path, prompt, style, tries=3):
     with open(path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode()
     text = PROMPT.format(prompt=prompt.replace('"', "'"), style=style)
-    last = None
-    for loc_url in [f"https://aiplatform.googleapis.com/v1/projects/{project}/locations/global/publishers/google/models/{model}:generateContent",
-                    f"https://us-central1-aiplatform.googleapis.com/v1/projects/{project}/locations/us-central1/publishers/google/models/{model}:generateContent"]:
-        for with_fps in (True, False):
-            part = {"inlineData": {"mimeType": "video/mp4", "data": b64}}
-            if with_fps:
-                part["videoMetadata"] = {"fps": 4}
-            body = {"contents": [{"role": "user", "parts": [part, {"text": text}]}],
-                    "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}}
-            try:
-                t0 = time.time()
-                r = mv.http("POST", loc_url, body)
-                out_text = "".join(p.get("text", "") for c in r.get("candidates", [])[:1] for p in c.get("content", {}).get("parts", []))
-                out = json.loads(out_text)
-                out["_model"] = model
-                out["_ms"] = int((time.time() - t0) * 1000)
-                out["_fps4"] = with_fps
-                return out
-            except Exception as e:  # try without fps, then the regional endpoint
-                last = e
-    raise RuntimeError(f"Gemini video QA failed for {os.path.basename(path)}: {last}")
+    url = f"https://aiplatform.googleapis.com/v1/projects/{project}/locations/global/publishers/google/models/{model}:generateContent"
+    errors = []
+    for attempt in range(tries):
+        with_fps = attempt == 0
+        part = {"inlineData": {"mimeType": "video/mp4", "data": b64}}
+        if with_fps:
+            part["videoMetadata"] = {"fps": 4}
+        body = {"contents": [{"role": "user", "parts": [part, {"text": text}]}],
+                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}}
+        try:
+            t0 = time.time()
+            r = mv.http("POST", url, body)
+            out_text = "".join(p.get("text", "") for c in r.get("candidates", [])[:1] for p in c.get("content", {}).get("parts", []))
+            out = json.loads(out_text)
+            out.update({"_model": model, "_ms": int((time.time() - t0) * 1000), "_fps4": with_fps})
+            return out
+        except Exception as e:
+            errors.append(f"try {attempt + 1}: {str(e)[:300]}")
+            time.sleep(3 * (attempt + 1))
+    raise RuntimeError(" | ".join(errors))
 
 
 def sheets(ff, path, sid, step=0.5, per=4):
@@ -111,25 +110,33 @@ def main():
     os.makedirs(QA_DIR, exist_ok=True)
     ff = mv.ffmpeg_bin()
     rows, summary = [], {}
-    for path in sorted(glob.glob(os.path.join(mv.CLIPS, "*.mp4"))):
+    paths = [p for p in sorted(glob.glob(os.path.join(mv.CLIPS, "*.mp4"))) if not want or os.path.basename(p)[:-4] in want]
+
+    def one(path):
         sid = os.path.basename(path)[:-4]
-        if want and sid not in want:
-            continue
         dur, sheet_files = sheets(ff, path, sid)
         res = {}
         if not args.no_gemini:
+            errs = []
             for model in [args.model, "gemini-4-hydrogen"]:
                 try:
                     res = gemini_video(args.project, model, path, shots.get(sid, {}).get("prompt", ""), cfg.get("style", ""))
                     break
                 except Exception as e:
-                    res = {"error": str(e)[:400]}
+                    errs.append(f"{model}: {e}")
+                    res = {"error": " || ".join(errs)[:900]}
             json.dump(res, open(os.path.join(QA_DIR, sid + ".json"), "w"), indent=2)
+        return sid, dur, sheet_files, res
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(one, paths))
+    for sid, dur, sheet_files, res in results:
         majors = [a for a in res.get("artifacts", []) if a.get("severity") == "major"]
         verdict = "ERROR" if "error" in res else ("PASS" if res.get("pass") and not majors else "FAIL")
         summary[sid] = {"verdict": verdict, "score": res.get("score"), "duration": dur,
                         "artifacts": res.get("artifacts", []), "clean_ranges": res.get("clean_ranges", []), "notes": res.get("notes", "")}
-        print(f"{sid:14s} {verdict:5s} score={res.get('score')}  {res.get('_model', '')} {res.get('_ms', '')} ms")
+        print(f"{sid:14s} {verdict:5s} score={res.get('score')}  {res.get('_model', '')} {res.get('_ms', '')} ms  clean={res.get('clean_ranges', '')}")
         for a in res.get("artifacts", []):
             print(f"    t={a.get('t')}s [{a.get('severity')}] {a.get('type')}: {a.get('description')}")
         if "error" in res:

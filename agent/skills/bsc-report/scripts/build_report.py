@@ -33,7 +33,10 @@ def boxed_photo(path: Path, box) -> io.BytesIO:
 
 def main(in_dir: str, out_dir: str) -> None:
     in_p, out_p = Path(in_dir), Path(out_dir)
-    defects = json.loads((in_p / "defects.json").read_text())["defects"]
+    data = json.loads((in_p / "defects.json").read_text())
+    defects = data["defects"]
+    meta = {"title": "Defect list", "note": "Prepared by the owner with DefectLah. Not an official HDB document.",
+            "issues": "defects", "area": "room", "category": "trade", **(data.get("meta") or {})}
     quality = json.loads((out_p / "quality.json").read_text())
     keep, retake = [], []
     for d in defects:
@@ -66,9 +69,9 @@ def main(in_dir: str, out_dir: str) -> None:
     styles = getSampleStyleSheet()
     doc = SimpleDocTemplate(str(out_p / "report.pdf"), pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=15 * mm, bottomMargin=15 * mm)
     story = [
-        Paragraph("Defect list", styles["Title"]),
-        Paragraph(f"{len(keep)} defects in this report; {len(retake)} need a retake. Generated {datetime.datetime.now():%d %b %Y %H:%M}. "
-                  "Prepared by the owner with DefectLah. Not an official HDB document.", styles["Normal"]),
+        Paragraph(meta["title"], styles["Title"]),
+        Paragraph(f"{len(keep)} {meta['issues']} in this report; {len(retake)} need a retake. Generated {datetime.datetime.now():%d %b %Y %H:%M}. "
+                  + meta["note"], styles["Normal"]),
         Spacer(1, 6 * mm),
     ]
     room = None
@@ -91,7 +94,7 @@ def main(in_dir: str, out_dir: str) -> None:
         photo = RLImage(boxed_photo(in_p / "photos" / f"{d['id']}.jpg", d.get("box_2d")), width=68 * mm, height=51 * mm, kind="proportional")
         details = Paragraph(
             f"<b>{d.get('description') or ''}</b><br/>Element: {d.get('element') or '-'}<br/>Type: {d.get('defect_type') or '-'}<br/>"
-            f"Trade: {d.get('trade') or '-'}<br/>Severity: {d.get('severity') or '-'}<br/>Seen {d.get('sightings') or 1} time(s)",
+            f"{meta['category'].capitalize()}: {d.get('trade') or '-'}<br/>Severity: {d.get('severity') or '-'}<br/>Seen {d.get('sightings') or 1} time(s)",
             styles["Normal"])
         rows.append([str(d["id"]), photo, details])
     flush()

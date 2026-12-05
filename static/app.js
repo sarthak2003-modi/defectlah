@@ -10,8 +10,16 @@ const S = {
   lastLogAt: 0, lastMissAt: 0, scanBusy: false, sampleMode: false, reconnects: 0,
   stats: { framesChecked: 0, framesToHydrogen: 0, gateMs: [], hydrogenMs: [], rowFilledMs: [] },
   events: [], job: null,
-  mode: 'inspect', diag: null, booking: null, step: -1, diagBusy: false,
+  mode: 'inspect', kind: 'flat', kinds: null, diag: null, booking: null, step: -1, diagBusy: false,
 };
+// Inspection profiles come from /api/config; this fallback keeps the first paint working.
+const FALLBACK_KIND = { tab: 'New flat', tape: 'New flat', title: 'Inspect a new flat', start: 'Start inspection', issue: 'defect', issues: 'defects', area: 'room', category: 'trade',
+  areas_example: 'kitchen, master bedroom', role: 'an experienced defect inspector walking a new HDB BTO flat in Singapore with its owner', checklist: 'Go room by room.', start_hint: 'ask which room they are in', report_title: 'Defect list',
+  blurb: 'Walk each room and say “this” at every crack, chip or stain. You get a photo report sorted by room and trade, ready for the Building Service Centre.' };
+const FIX_KIND = { tab: 'Fix it', tape: 'Repair', title: 'Fix something broken', start: 'Fix something',
+  blurb: 'Show a leaking tap, a stuck door or a dead switch. DefectLah works out what is wrong and walks you through the fix, or books the right person for you: a plumber, an electrician or a handyman.' };
+function K() { return S.kind === 'fix' ? { ...FALLBACK_KIND, ...FIX_KIND } : (S.kinds?.[S.kind] || FALLBACK_KIND); }
+const cap = (w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : '');
 const canvas = document.createElement('canvas');
 let micCtx, outCtx, worklet, outTime = 0, playing = [];
 
@@ -88,47 +96,49 @@ function stopPlayback() { playing.forEach((s) => { try { s.stop(); } catch (e) {
 // ---------- Gemini Live session ----------
 function systemPrompt() {
   if (S.mode === 'fix') return fixPrompt();
+  const k = K();
   const summary = known().map((d) => `#${d.id} ${d.description} (${d.room})`).join('; ') || 'none yet';
-  return `You are DefectLah, an experienced defect inspector walking a new HDB BTO flat in Singapore with its owner. You see their iPad camera (about one frame a second) and hear them. You are the expert: you lead the inspection and the owner follows.
+  return `You are DefectLah, ${k.role}. You see their camera (about one frame a second) and hear them. You are the expert: you lead the check and they follow.
 
 HOW YOU LEAD
 - Never ask "what would you like to do", "how can I help" or "what should I check". Tell them what to look at next.
-- Go room by room. In each room, guide them through: walls and ceiling (cracks, patchy paint, stains), floor (chipped or cracked tiles, uneven grout, gaps at the skirting), doors (scratches, dents, hinges, the lock, the gap at the bottom), windows (scratched glass, smooth sliding, locks, sealant gaps), switches and sockets (cracked covers). In the kitchen and bathrooms also: cabinets, sink and taps, drainage, tile grout, ponding water.
-- Give one instruction at a time, e.g. "Pan slowly along the bottom of this wall." When an area looks clean, say so in a few words and move them to the next item.
-- Comment on what you actually see in the camera, e.g. "That corner by the window looks fine, now the floor near the door."
+- ${k.checklist}
+- Give one instruction at a time, e.g. "Pan slowly along the bottom of this wall." When something looks fine, say so in a few words and move them on.
+- Comment on what you actually see in the camera.
 
 HOW YOU LISTEN
-- When the owner speaks, show you heard the specifics in a few words ("Chip on the tile by the door, got it"), then act. Never repeat a question they already answered.
-- Short acknowledgements like "mm", "okay" or "yes" from the owner mean carry on. Do not stop to ask what they mean.
-- If they sound unsure ("is this a defect ah?"), look at the frame and give your view in one sentence.
+- When they speak, show you heard the specifics in a few words ("Chip on the edge, got it"), then act. Never repeat a question they already answered.
+- Short acknowledgements like "mm", "okay" or "yes" mean carry on. Do not stop to ask what they mean.
+- If they sound unsure ("is this one an issue ah?"), look at the frame and give your view in one sentence.
 
 TOOLS
-- The moment the owner points at something and says "this", "here", "log this", "got crack" or describes a defect, call log_defect with the room and their words as note. Do not ask for confirmation first. While it runs say at most "Checking."
+- The moment they point at something and say "this", "here", "log this" or describe a ${k.issue}, call log_defect with the ${k.area} and their words as note. Do not ask for confirmation first. While it runs say at most "Checking."
 - When a log_defect result arrives, say its "say" field naturally, or follow its "instruction", then guide them to the next thing.
-- If the owner insists after you said something is not a defect ("log it anyway"), call log_defect with force true.
-- When the owner names a room ("now kitchen", "this one master bedroom"), call set_room, then start that room's checklist.
+- If they insist after you said something is not a ${k.issue} ("log it anyway"), call log_defect with force true.
+- When they name a ${k.area} (for example ${k.areas_example}), call set_room with it, then start the checklist for it.
 - When they say they are done or "send it", call finish_inspection.
-- Messages that start with "(App note" come from the app, not the owner. Follow them, and never read them out.
+- Messages that start with "(App note" come from the app, not the user. Follow them, and never read them out.
 
 STYLE
 - One short sentence per turn, two at most. Their hands are busy.
-- Understand Singlish and code-switching. Reply in the language the owner uses; default to English. Friendly, confident, no filler.
-Current room: ${S.room || 'not set'}. Defects logged so far: ${summary}.`;
+- Understand Singlish and code-switching. Reply in the language they use; default to English. Friendly, confident, no filler.
+Current ${k.area}: ${S.room || 'not set'}. ${cap(k.issues)} logged so far: ${summary}.`;
 }
-const TOOLS = [{
-  functionDeclarations: [
+function inspectTools() {
+  const k = K();
+  return [{ functionDeclarations: [
     { name: 'log_defect', behavior: 'NON_BLOCKING',
-      description: 'Log the building defect the camera is pointing at right now. Call whenever the user says "this", "log this" or describes a defect.',
+      description: `Log the ${k.issue} the camera is pointing at right now. Call whenever the user says "this", "log this" or describes a ${k.issue}.`,
       parameters: { type: 'OBJECT', properties: {
-        room: { type: 'STRING', description: 'Room name if known, e.g. kitchen, master bedroom, common toilet' },
+        room: { type: 'STRING', description: `The ${k.area} if known, e.g. ${k.areas_example}` },
         note: { type: 'STRING', description: 'What the user said about it, in English' },
-        force: { type: 'BOOLEAN', description: 'True only if the user insists on logging something the app said is not a defect' },
-        suggestion_id: { type: 'INTEGER', description: 'If the user agreed to log a defect the app suggested, its id' } } } },
-    { name: 'set_room', behavior: 'NON_BLOCKING', description: 'Set the current room when the user names it.',
+        force: { type: 'BOOLEAN', description: `True only if the user insists on logging something the app said is not a ${k.issue}` },
+        suggestion_id: { type: 'INTEGER', description: `If the user agreed to log a ${k.issue} the app suggested, its id` } } } },
+    { name: 'set_room', behavior: 'NON_BLOCKING', description: `Set the current ${k.area} when the user names it.`,
       parameters: { type: 'OBJECT', properties: { room: { type: 'STRING' } }, required: ['room'] } },
     { name: 'finish_inspection', behavior: 'NON_BLOCKING', description: 'The user is done; build the report.' },
-  ],
-}];
+  ] }];
+}
 
 async function connect() {
   setStatus(S.reconnects ? 'Reconnecting…' : 'Connecting…', 'warn');
@@ -141,7 +151,7 @@ async function connect() {
     config: {
       responseModalities: [Modality.AUDIO],
       systemInstruction: { parts: [{ text: systemPrompt() }] },
-      tools: S.mode === 'fix' ? FIX_TOOLS : TOOLS,
+      tools: S.mode === 'fix' ? FIX_TOOLS : inspectTools(),
       contextWindowCompression: { slidingWindow: {} },
       inputAudioTranscription: {},
       outputAudioTranscription: {},
@@ -180,7 +190,7 @@ function kickoff() {
   if (S.reconnects) { appNote('The connection was restored. Carry on exactly where you left off. Do not greet again.'); return; }
   appNote(S.mode === 'fix'
     ? 'The session just started. In one short sentence, greet the owner and ask them to point the camera at what is broken and tell you what happened.'
-    : 'The session just started. In one short sentence, greet the owner and tell them where to start: ask which room they are in, or suggest starting at the main door and the living room walls.');
+    : `The session just started. In one short sentence, greet them and get going: ${K().start_hint}.`);
 }
 // Active guidance: if nobody has spoken for a while, ask Live to look at the frame and lead.
 function nudgeLoop() {
@@ -193,7 +203,7 @@ function nudgeLoop() {
   S.lastNudge = Date.now(); S.lastActivity = Date.now();
   appNote(S.mode === 'fix'
     ? (S.step >= 0 ? `The owner has been quiet. Look at the camera: if step ${S.step + 1} looks done, move to the next step; otherwise give one tip for it.` : 'The owner has been quiet. Look at the camera and, in one short sentence, tell them what to do next.')
-    : 'The owner has been quiet. Look at the current camera view and, in one short sentence, either point out something worth a closer look or tell them what to check next.');
+    : 'The user has been quiet. Look at the current camera view and, in one short sentence, either point out something worth a closer look or tell them what to check next.');
 }
 function respond(fc, response, scheduling = 'WHEN_IDLE') {
   try { S.session?.sendToolResponse({ functionResponses: [{ id: fc.id, name: fc.name, response: { ...response, scheduling } }] }); }
@@ -210,7 +220,7 @@ async function handleTool(fc) {
   if (fc.name === 'log_defect') { const res = await logDefect(args, 'voice'); respond(fc, res); return; }
   if (FIX_HANDLERS[fc.name]) respond(fc, await FIX_HANDLERS[fc.name](args), fc.name === 'show_step' ? 'SILENT' : 'WHEN_IDLE');
 }
-function setRoom(room) { if (!room) return; S.room = room; $('roomTag').textContent = room.charAt(0).toUpperCase() + room.slice(1); }
+function setRoom(room) { if (!room) return; S.room = room; S.areasSeen = S.areasSeen || new Set(); S.areasSeen.add(room.toLowerCase()); $('roomTag').textContent = cap(room); render(); }
 
 // ---------- the cascade for one logged defect ----------
 async function logDefect(args, source) {
@@ -227,7 +237,7 @@ async function logDefect(args, source) {
   try {
     let gate = null;
     try {
-      gate = await api('/api/check', { image: fresh, known: known() });
+      gate = await api('/api/check', { image: fresh, known: known(), kind: S.kind });
       S.stats.gateMs.push(gate.ms); S.stats.framesChecked++;
       ev.gate = gate;
       trace(`#${id} Decision 1: defect ${pct(gate.defect)}, usable ${pct(gate.usable)}${gate.which ? ', match ' + gate.which + ' ' + pct(gate.whichProb) : ''} (${gate.ms} ms)`);
@@ -239,9 +249,9 @@ async function logDefect(args, source) {
       return { result: 'photo_unclear', instruction: 'Tell the user the photo is too blurry or too far; ask them to hold steady, move closer and say "this" again.' };
     }
     if (gate?.defect != null && gate.defect < 0.2 && !args.force) {
-      reject(d, `Not a defect (p ${pct(gate.defect)})`);
+      reject(d, `Not a ${K().issue} (p ${pct(gate.defect)})`);
       ev.outcome = 'not_defect';
-      return { result: 'not_a_defect', probability: gate.defect, instruction: 'Tell the user briefly that this does not look like a defect (for example a mark or shadow), and that they can say "log it anyway".' };
+      return { result: 'not_a_defect', probability: gate.defect, instruction: `Tell the user briefly that this does not look like a ${K().issue} (for example ${K().not_issue || 'a shadow'}), and that they can say "log it anyway".` };
     }
     if (gate?.which && gate.which !== 'new' && (gate.whichProb ?? 0) > 0.7) {
       const dup = Number(gate.which.slice(1));
@@ -249,14 +259,14 @@ async function logDefect(args, source) {
     }
 
     S.stats.framesToHydrogen++;
-    const tr = await api('/api/triage', { frames, note: d.note, room: d.room, known: known() });
+    const tr = await api('/api/triage', { frames, note: d.note, room: d.room, known: known(), kind: S.kind });
     S.stats.hydrogenMs.push(tr.ms); ev.triage = tr;
     trace(`#${id} Gemini 4 Hydrogen: "${tr.description}" [${tr.trade}, ${tr.severity}] (${tr.ms} ms)`);
     if (tr.duplicate_of && S.defects.some((x) => x.id === tr.duplicate_of && x.status === 'logged')) return mergeInto(d, tr.duplicate_of, ev, 'Hydrogen');
     if (tr.is_defect === false && !args.force) {
-      reject(d, 'Not a defect: ' + (tr.description || ''));
+      reject(d, `Not a ${K().issue}: ` + (tr.description || ''));
       ev.outcome = 'not_defect';
-      return { result: 'not_a_defect', instruction: 'Tell the user briefly that this does not look like a defect, and that they can say "log it anyway".' };
+      return { result: 'not_a_defect', instruction: `Tell the user briefly that this does not look like a ${K().issue}, and that they can say "log it anyway".` };
     }
     Object.assign(d, {
       status: 'logged', photo: frames[tr.frame] || fresh, box_2d: tr.box_2d, defect_type: tr.defect_type, element: tr.element,
@@ -270,7 +280,7 @@ async function logDefect(args, source) {
     render();
     return { result: 'logged', id, description: d.description, room: d.room, trade: d.trade, severity: d.severity, say: tr.say || `Logged number ${id}: ${d.description}.` };
   } catch (e) {
-    Object.assign(d, { status: 'logged', description: d.note || 'Defect (details pending)', trade: 'other' });
+    Object.assign(d, { status: 'logged', description: d.note || `${cap(K().issue)} (details pending)`, trade: 'other' });
     ev.outcome = 'logged_no_details'; trace(`#${id} triage failed: ${e.message}`); render();
     return { result: 'logged', id, say: `Logged number ${id}.` };
   } finally { S.logging--; }
@@ -294,12 +304,12 @@ async function scanLoop() {
   S.scanBusy = true;
   const f = S.ring[S.ring.length - 1];
   try {
-    const g = await api('/api/check', { image: f.b64, known: known() });
+    const g = await api('/api/check', { image: f.b64, known: known(), kind: S.kind });
     S.stats.framesChecked++; S.stats.gateMs.push(g.ms); render();
     const isNew = !g.which || g.which === 'new' || (g.whichProb ?? 0) < 0.5;
     if (g.defect > 0.85 && (g.usable ?? 1) > 0.5 && isNew) {
       S.stats.framesToHydrogen++;
-      const tr = await api('/api/triage', { frames: [f.b64], note: '(no comment from the user; background scan)', room: S.room, known: known() });
+      const tr = await api('/api/triage', { frames: [f.b64], note: '(no comment from the user; background scan)', room: S.room, known: known(), kind: S.kind });
       S.stats.hydrogenMs.push(tr.ms);
       if (tr.is_defect && !tr.duplicate_of) {
         const sid = S.suggestions.length + 1;
@@ -308,7 +318,7 @@ async function scanLoop() {
         S.events.push({ type: 'suggestion', sid, vt: f.vt, gate: g, triage: tr });
         trace(`Scan: possible miss "${tr.description}" (defect ${pct(g.defect)}, ${g.ms} ms + ${tr.ms} ms)`);
         render();
-        appNote(`The background scan spotted a possible defect the user did not mention: ${tr.description} (${s.room}). At the next natural pause, tell the user in one short sentence and ask if they want it logged. If yes, call log_defect with suggestion_id ${sid}.`);
+        appNote(`The background scan spotted a possible ${K().issue} the user did not mention: ${tr.description} (${s.room}). At the next natural pause, tell the user in one short sentence and ask if they want it logged. If yes, call log_defect with suggestion_id ${sid}.`);
       }
     }
   } catch (e) { /* scan is best effort */ } finally { S.scanBusy = false; }
@@ -337,7 +347,7 @@ function cardHtml(d, isSuggestion) {
   const key = (isSuggestion ? 's' : 'd') + (isSuggestion ? d.sid : d.id) + d.status;
   const isNew = !seen.has(key); seen.add(key);
   const label = isSuggestion ? `Check ${d.sid}` : `#${d.id}`;
-  const what = d.status === 'checking' ? 'Checking' : d.status === 'rejected' ? d.why : (d.description || d.note || 'Defect');
+  const what = d.status === 'checking' ? 'Checking' : d.status === 'rejected' ? d.why : (d.description || d.note || cap(K().issue));
   const where = [d.element, d.room].filter(Boolean).join(', ');
   const chips = [
     d.trade ? `<span class="chip">${esc(d.trade)}</span>` : '',
@@ -360,6 +370,13 @@ function median(a) { return a.length ? [...a].sort((x, y) => x - y)[Math.floor(a
 function render() {
   const logged = S.defects.filter((d) => d.status === 'logged');
   $('count').textContent = logged.length;
+  let label = logged.length === 1 ? K().issue : K().issues;
+  if (S.kind === 'product') {
+    const units = new Set([...(S.areasSeen || []), ...logged.map((d) => (d.room || '').toLowerCase()).filter(Boolean)]);
+    const failed = new Set(logged.map((d) => (d.room || '').toLowerCase()).filter(Boolean));
+    if (units.size) label += `, ${failed.size}/${units.size} units failed`;
+  }
+  $('countLabel').textContent = label;
   $('list').innerHTML = [...S.defects].reverse().map((d) => cardHtml(d, false)).join('');
   $('emptyHint').hidden = S.defects.length > 0;
   $('checkList').innerHTML = S.suggestions.map((s) => cardHtml(s, true)).join('') || '<div class="empty">Nothing yet. Leave the scan on and keep walking.</div>';
@@ -375,6 +392,8 @@ function flash() { const f = $('flash'); f.classList.remove('go'); void f.offset
 async function start(mode) {
   if (S.running) return;
   S.running = true; S.stopping = false;
+  const btn = $('startBtn'); const label = btn.textContent; document.querySelectorAll('.tabs button').forEach((t) => { t.disabled = true; });
+  btn.textContent = 'Connecting…'; btn.disabled = true;
   try {
     if (mode === 'sample') {
       S.sampleMode = true;
@@ -394,11 +413,15 @@ async function start(mode) {
     frameLoop(); scanLoop(); nudgeLoop();
     $('startBtn').disabled = true; $('logBtn').disabled = false; $('stopBtn').disabled = false;
   } catch (e) {
-    S.running = false; setStatus('Error', 'warn'); trace('Start failed: ' + e.message); alert('Could not start: ' + e.message);
+    S.running = false; setStatus('Error', 'warn'); trace('Start failed: ' + e.message);
+    btn.textContent = label; btn.disabled = false; document.querySelectorAll('.tabs button').forEach((t) => { t.disabled = false; });
+    if (S.mode === 'fix') { S.mode = 'inspect'; document.querySelector('.app').classList.remove('fix'); }
+    alert(/passcode/i.test(e.message) ? 'Enter the passcode first.' : 'Could not start: ' + e.message);
   }
 }
 function stop() {
   S.stopping = true; S.running = false;
+  $('startBtn').textContent = K().start;
   try { S.session?.close(); } catch (e) {}
   video.srcObject?.getTracks().forEach((t) => t.stop());
   try { micCtx?.close(); } catch (e) {}
@@ -413,7 +436,7 @@ async function startReport() {
   $('agentBox').hidden = false; $('agentStatus').textContent = 'starting'; $('agentText').textContent = ''; $('agentLinks').innerHTML = '';
   const t0 = now();
   try {
-    const r = await api('/api/report', { defects: logged.map(({ id, room, element, defect_type, trade, severity, description, box_2d, sightings, note, photo }) => ({ id, room, element, defect_type, trade, severity, description, box_2d, sightings, note, photo })) });
+    const r = await api('/api/report', { kind: S.kind, defects: logged.map(({ id, room, element, defect_type, trade, severity, description, box_2d, sightings, note, photo }) => ({ id, room, element, defect_type, trade, severity, description, box_2d, sightings, note, photo })) });
     S.job = r.job; trace(`Managed Agent started (${r.interaction}); it builds and checks the report in its sandbox`);
     pollReport(t0);
   } catch (e) { $('agentStatus').textContent = 'could not start: ' + e.message; trace('Agent start failed: ' + e.message); }
@@ -453,10 +476,10 @@ function burnBox(d) {
 async function printable() {
   const logged = S.defects.filter((d) => d.status === 'logged');
   const rooms = [...new Set(logged.map((d) => d.room || 'Unspecified'))];
-  let html = `<html><head><title>Defect list</title><style>body{font-family:sans-serif;margin:24px}h1{font-size:22px}h2{font-size:17px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;font-size:13px;vertical-align:top}img{width:220px}</style></head><body>
-    <h1>Defect list</h1><p>${logged.length} defects, generated ${new Date().toLocaleString()}. Organised by the fields a defect feedback form asks for. Prepared with DefectLah (not affiliated with HDB).</p>`;
+  let html = `<html><head><title>${esc(K().report_title)}</title><style>body{font-family:sans-serif;margin:24px}h1{font-size:22px}h2{font-size:17px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;font-size:13px;vertical-align:top}img{width:220px}</style></head><body>
+    <h1>${esc(K().report_title)}</h1><p>${logged.length} ${K().issues}, generated ${new Date().toLocaleString()}. Prepared with DefectLah.</p>`;
   for (const room of rooms) {
-    html += `<h2>${room}</h2><table><tr><th>#</th><th>Photo</th><th>Element</th><th>Defect</th><th>Trade</th><th>Severity</th></tr>`;
+    html += `<h2>${room}</h2><table><tr><th>#</th><th>Photo</th><th>Item</th><th>${cap(K().issue)}</th><th>${cap(K().category)}</th><th>Severity</th></tr>`;
     for (const d of logged.filter((x) => (x.room || 'Unspecified') === room)) {
       html += `<tr><td>${d.id}</td><td><img src="${await burnBox(d)}"></td><td>${d.element || ''}</td><td>${d.description || d.note || ''}</td><td>${d.trade || ''}</td><td>${d.severity || ''}</td></tr>`;
     }
@@ -465,9 +488,9 @@ async function printable() {
   const w = window.open('', '_blank'); w.document.write(html + '</body></html>'); w.document.close();
 }
 function csv() {
-  const rows = [['id', 'room', 'element', 'defect_type', 'description', 'trade', 'severity', 'sightings']];
+  const rows = [['id', K().area, 'item', 'type', 'description', K().category, 'severity', 'sightings']];
   for (const d of S.defects.filter((x) => x.status === 'logged')) rows.push([d.id, d.room, d.element, d.defect_type, d.description, d.trade, d.severity, d.sightings]);
-  download('defects.csv', rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv');
+  download(`${S.kind}-${K().issues}.csv`, rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv');
 }
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); }
 function exportLog() {
@@ -559,10 +582,10 @@ async function bookPro(a) {
   try {
     const r = await api('/api/bookings', {
       owner: a.owner_name || 'the owner', area: a.area || '', availability: a.availability || '',
-      trade: a.trade || d.trade || 'plumber', problem: d.problem ? `${d.item}: ${d.problem}` : (a.note || 'Something broken at home'),
+      trade: a.trade || d.trade || 'handyman', problem: d.problem ? `${d.item}: ${d.problem}` : (a.note || 'Something broken at home'),
       summary: d.summary_for_pro || '', urgency: d.urgency || '', photo: d.photo || S.ring[S.ring.length - 1]?.b64 || '',
     });
-    S.booking = { id: r.id, link: r.link, owner: a.owner_name || 'the owner', area: a.area || '', availability: a.availability || '', trade: a.trade || d.trade || 'plumber', status: 'waiting_for_pro', transcript: [], proposal: null, proNoted: false, phone: '' };
+    S.booking = { id: r.id, link: r.link, owner: a.owner_name || 'the owner', area: a.area || '', availability: a.availability || '', trade: a.trade || d.trade || 'handyman', status: 'waiting_for_pro', transcript: [], proposal: null, proNoted: false, phone: '' };
     trace(`Booking link created for a ${S.booking.trade}: ${r.link}`);
     renderFix(); pollBooking();
     return { result: 'created', instruction: `Tell the user in one sentence that the link is ready on screen: send it to the ${S.booking.trade} by WhatsApp or SMS, and you will tell them when the ${S.booking.trade} proposes a slot.` };
@@ -637,13 +660,13 @@ function renderFix() {
         ${steps ? `<ol class="steps">${steps}</ol>` : ''}
         ${d.tools?.length ? `<div class="chips">${d.tools.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
         <div class="path"><span><b>Gemini 4</b> ${(d.ms / 1000).toFixed(1)} s</span>${d.decision ? `<span><b>Decision 1</b> ${esc(d.decision.route)}${probs ? ' (' + esc(probs) + ')' : ''}</span>` : ''}</div>
-        ${canBook ? `<button id="bookOpen" class="btn small ${d.route === 'diy' ? 'ghost' : 'tape'}">${d.route === 'diy' ? 'Book a pro instead' : 'Book a ' + esc(d.trade)}</button>` : ''}
+        ${canBook ? `<button id="bookOpen" class="btn small ${d.route === 'diy' ? 'ghost' : 'accent'}">${d.route === 'diy' ? 'Book a pro instead' : 'Book a ' + esc(d.trade)}</button>` : ''}
       </div></article>
       ${canBook ? `<form id="bookForm" class="book-form" hidden>
         <label>Your first name<input name="owner_name" required autocomplete="given-name"></label>
         <label>Area<input name="area" placeholder="e.g. Punggol"></label>
         <label>When are you free?<input name="availability" required placeholder="e.g. weekday evenings, Sat morning"></label>
-        <button class="btn small tape">Create booking link</button></form>` : ''}`;
+        <button class="btn small accent">Create booking link</button></form>` : ''}`;
     document.querySelectorAll('.steps li').forEach((li) => li.onclick = () => { S.step = Number(li.dataset.step); renderFix(); });
     if ($('bookOpen')) $('bookOpen').onclick = () => { $('bookForm').hidden = false; $('bookForm').querySelector('input').focus(); };
     if ($('bookForm')) $('bookForm').onsubmit = async (e) => {
@@ -669,15 +692,15 @@ function renderFix() {
     ${b.status === 'waiting_for_pro' ? `<p class="fine">The message introduces the agent as an AI acting for ${esc(b.owner)}. Only your area is shared, never your address.</p>
       <label class="phone">Their number (optional)<input id="proPhone" inputmode="tel" placeholder="9123 4567" value="${esc(b.phone)}"></label>
       <div class="share">
-        <a class="btn small tape" target="_blank" rel="noopener" href="https://wa.me/${waNumber(b.phone)}?text=${encodeURIComponent(shareText(b))}">WhatsApp</a>
+        <a class="btn small accent" target="_blank" rel="noopener" href="https://wa.me/${waNumber(b.phone)}?text=${encodeURIComponent(shareText(b))}">WhatsApp</a>
         <a class="btn small ghost" href="sms:${esc(b.phone)}${/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(shareText(b))}">SMS</a>
         <button id="copyLink" class="btn small ghost">Copy link</button>
         <a class="btn small ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(b.trade + ' near ' + (b.area || 'me') + ' Singapore')}">Find a ${esc(b.trade)}</a>
       </div><div id="qr" class="qr"></div>` : ''}
     ${lines ? `<div class="convo">${lines}</div>` : ''}
     ${p ? `<dl class="proposal"><dt>When</dt><dd>${esc(p.when_text)}</dd>${p.fee ? `<dt>Quote</dt><dd>${esc(p.fee)}</dd>` : ''}${p.pro_name ? `<dt>Who</dt><dd>${esc(p.pro_name)}${p.pro_phone ? ', ' + esc(p.pro_phone) : ''}</dd>` : ''}${p.notes ? `<dt>Notes</dt><dd>${esc(p.notes)}</dd>` : ''}</dl>` : ''}
-    ${b.status === 'proposed' ? '<div class="share"><button id="bkYes" class="btn small tape">Confirm this slot</button><button id="bkNo" class="btn small ghost">Decline</button></div>' : ''}
-    ${b.status === 'confirmed' ? `<div class="share">${ics ? '<button id="icsBtn" class="btn small tape">Add to calendar</button>' : ''}${p?.pro_phone ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${waNumber(p.pro_phone)}?text=${encodeURIComponent(`Hi ${p.pro_name || ''}, ${b.owner} here. Confirmed for ${p.when_text}. My address is: `)}">Send my address</a>` : ''}</div>` : ''}
+    ${b.status === 'proposed' ? '<div class="share"><button id="bkYes" class="btn small accent">Confirm this slot</button><button id="bkNo" class="btn small ghost">Decline</button></div>' : ''}
+    ${b.status === 'confirmed' ? `<div class="share">${ics ? '<button id="icsBtn" class="btn small accent">Add to calendar</button>' : ''}${p?.pro_phone ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${waNumber(p.pro_phone)}?text=${encodeURIComponent(`Hi ${p.pro_name || ''}, ${b.owner} here. Confirmed for ${p.when_text}. My address is: `)}">Send my address</a>` : ''}</div>` : ''}
   </section>`;
   if ($('proPhone')) $('proPhone').onchange = (e) => { b.phone = e.target.value; renderFix(); };
   if ($('copyLink')) $('copyLink').onclick = async () => { try { await navigator.clipboard.writeText(shareText(b)); $('copyLink').textContent = 'Copied'; } catch (e) { prompt('Copy this message', shareText(b)); } };
@@ -696,8 +719,31 @@ async function drawQr(link) {
 }
 
 // ---------- wire up ----------
-$('startBtn').onclick = () => start('camera');
-$('fixBtn').onclick = () => { S.mode = 'fix'; document.querySelector('.app').classList.add('fix'); $('logBtn').setAttribute('aria-label', 'Diagnose this'); $('roomTag').textContent = 'Fix it'; renderFix(); start('camera'); };
+function selectKind(kind) {
+  S.kind = kind; const k = K();
+  document.querySelectorAll('.tabs [data-kind]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.kind === kind)));
+  try { document.querySelector(`.tabs [data-kind=${kind}]`)?.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+  document.querySelector('.app').dataset.kind = kind;
+  $('modeTape').textContent = k.tape; $('modeTitle').textContent = k.title; $('modeBlurb').textContent = k.blurb;
+  $('startBtn').textContent = k.start; $('sampleBtn').hidden = kind === 'fix';
+  $('roomTag').textContent = kind === 'fix' ? 'Fix it' : `${cap(k.area)} not set`;
+  $('emptyHint').textContent = `Nothing logged yet. Point the camera at a ${k.issue} and say “this”.`;
+  $('countLabel').textContent = k.issues;
+  try { localStorage.setItem('defectlah-kind', kind); } catch (e) {}
+}
+document.querySelectorAll('.tabs [data-kind]').forEach((b) => {
+  b.onclick = () => selectKind(b.dataset.kind);
+  b.onkeydown = (e) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const tabs = [...document.querySelectorAll('.tabs [data-kind]')]; const i = tabs.indexOf(b);
+    const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; next.focus(); next.click();
+  };
+});
+$('startBtn').onclick = () => {
+  if (S.kind === 'fix') { S.mode = 'fix'; document.querySelector('.app').classList.add('fix'); $('logBtn').setAttribute('aria-label', 'Diagnose this'); renderFix(); }
+  else { S.mode = 'inspect'; $('logBtn').setAttribute('aria-label', `Log this ${K().issue}`); }
+  start('camera');
+};
 $('stopBtn').onclick = stop;
 $('logBtn').onclick = async () => {
   if (S.mode === 'fix') { const res = await diagnoseNow({ note: S.lastHeard || '' }); appNote(`The user tapped the shutter to diagnose. Result: ${JSON.stringify(res)}. Tell them in one or two short sentences.`); return; }
@@ -712,8 +758,11 @@ $('videoFile').onchange = (e) => {
   start('sample');
 };
 api('/api/config').then((c) => {
+  S.kinds = c.kinds || null;
+  let saved = 'flat'; try { saved = localStorage.getItem('defectlah-kind') || 'flat'; } catch (e) {}
+  selectKind(saved === 'fix' || S.kinds?.[saved] ? saved : 'flat');
   if (!c.needsPasscode) return;
-  $('passcode').hidden = false;
+  $('passWrap').hidden = false;
   try { $('passcode').value = localStorage.getItem('defectlah-passcode') || ''; } catch (e) {}
   $('passcode').onchange = () => { try { localStorage.setItem('defectlah-passcode', $('passcode').value.trim()); } catch (e) {} };
 }).catch(() => {});

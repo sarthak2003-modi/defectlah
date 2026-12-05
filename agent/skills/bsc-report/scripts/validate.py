@@ -10,7 +10,11 @@ TRADES = {"tiling", "painting", "carpentry", "plumbing", "electrical", "windows 
 def main(in_dir: str, out_dir: str) -> int:
     in_p, out_p = Path(in_dir), Path(out_dir)
     errors = []
-    defects = {d["id"]: d for d in json.loads((in_p / "defects.json").read_text())["defects"]}
+    data = json.loads((in_p / "defects.json").read_text())
+    meta = data.get("meta") or {}
+    allowed = set(meta.get("categories") or TRADES)
+    word = meta.get("issues", "defects")
+    defects = {d["id"]: d for d in data["defects"]}
     for name in ["report.pdf", "report.csv", "manifest.json"]:
         if not (out_p / name).exists():
             errors.append(f"missing output {name}")
@@ -35,8 +39,8 @@ def main(in_dir: str, out_dir: str) -> int:
         src = defects.get(did, {})
         if not r.get("room"):
             errors.append(f"#{did} has no room")
-        if r.get("trade") not in TRADES:
-            errors.append(f"#{did} has trade '{r.get('trade')}' which is not allowed")
+        if r.get("trade") not in allowed:
+            errors.append(f"#{did} has {meta.get('category', 'trade')} '{r.get('trade')}' which is not allowed")
         if not r.get("description"):
             errors.append(f"#{did} has no description")
         if not (in_p / "photos" / f"{did}.jpg").exists():
@@ -51,7 +55,7 @@ def main(in_dir: str, out_dir: str) -> int:
     if errors:
         print("BLOCKED:\n" + "\n".join(errors))
         return 1
-    print(f"PASS: {len(rows)} defects in report, {len(retake_ids)} need a retake")
+    print(f"PASS: {len(rows)} {word} in report, {len(retake_ids)} need a retake")
     return 0
 
 

@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2a2c2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DefectLah">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" href="/static/icon-192.png">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
 <title>DefectLah: walk, point, say "this"</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,6 +19,42 @@
 </head>
 <body>
 <div class="app">
+  <section id="home" class="home" aria-label="Start">
+    <div class="home-inner">
+      <header class="home-top"><span class="wordmark">DefectLah</span><span class="home-tag">Inspections by voice and camera</span></header>
+      <div class="home-hero">
+        <h1>Point, say “this”, done.</h1>
+        <p class="lede">Point your phone at what is wrong and just talk. DefectLah sees it, hears you, and does the paperwork.</p>
+      </div>
+      <div class="home-panel">
+      <nav class="tabs" role="tablist" aria-label="What are you checking?">
+        <button role="tab" data-kind="flat" aria-selected="true">New flat</button>
+        <button role="tab" data-kind="washroom" aria-selected="false">Washroom</button>
+        <button role="tab" data-kind="product" aria-selected="false">Product QC</button>
+        <button role="tab" data-kind="rental" aria-selected="false">Rental</button>
+        <button role="tab" data-kind="fix" aria-selected="false">Fix it</button>
+      </nav>
+      <article id="modeCard" class="mode" role="tabpanel" aria-live="polite">
+        <div id="modeTape" class="mode-tape">New flat</div>
+        <h2 id="modeTitle">Inspect a new flat</h2>
+        <p id="modeBlurb">Walk each room and say “this” at every crack, chip or stain. You get a photo report sorted by room and trade, ready for the Building Service Centre.</p>
+        <div class="mode-actions">
+          <button id="startBtn" class="btn accent">Start inspection</button>
+          <label id="sampleBtn" class="btn ghost">Try a sample video<input id="videoFile" type="file" accept="video/*" hidden></label>
+        </div>
+      </article>
+      <label id="passWrap" class="pass" hidden><span>Passcode</span><input id="passcode" type="password" autocomplete="off" aria-label="Passcode"></label>
+      </div>
+      <ol class="how" aria-label="How it works">
+        <li><b>Gemini Live</b> listens and watches</li>
+        <li><b>Decision 1</b> checks every frame</li>
+        <li><b>Gemini 4</b> names it and boxes it</li>
+        <li><b>Managed Agent</b> builds the report</li>
+      </ol>
+      <p class="home-fine">Not affiliated with HDB. Photos and audio are processed live and not stored.</p>
+    </div>
+  </section>
+
   <section class="stage" aria-label="Camera">
     <video id="video" playsinline muted autoplay></video>
     <div id="flash" class="flash" aria-hidden="true"></div>
@@ -21,30 +64,12 @@
       <button id="roomTag" class="room" type="button" title="Say “now kitchen” to change room">Room not set</button>
     </div>
 
-    <div id="intro" class="intro">
-      <h1>Got your keys?<span>Walk the flat, point at a defect, say “this”.</span></h1>
-      <p>DefectLah logs each defect with a photo, room and trade, notices the ones you walk past, and builds your defect list for the Building Service Centre. HDB asks owners to report defects within 30 days of key collection.</p>
-      <div class="intro-actions">
-        <button id="startBtn" class="btn tape">Start inspection</button>
-        <label class="btn ghost">Try a sample video<input id="videoFile" type="file" accept="video/*" hidden></label>
-      </div>
-      <button id="fixBtn" class="fix-entry" type="button">
-        <b>Something broken at home?</b>
-        <span>Show DefectLah a leaking tap, a stuck door or a dead switch. It tells you what is wrong, walks you through the fix, or books a plumber for you.</span>
-      </button>
-      <input id="passcode" type="password" placeholder="Passcode" aria-label="Passcode" autocomplete="off" hidden>
-      <ul class="how">
-        <li><b>Gemini Live</b> listens and watches</li>
-        <li><b>Decision 1</b> checks every frame</li>
-        <li><b>Gemini 4</b> names and boxes it</li>
-        <li><b>Managed Agent</b> builds the report</li>
-      </ul>
-    </div>
+    <div class="stage-fade" aria-hidden="true"></div>
 
     <div id="caption" class="caption" aria-live="polite"></div>
 
     <div class="hud-bottom">
-      <label class="scan inspect-only"><input id="scanToggle" type="checkbox" checked><span>Catch what I miss</span></label><span class="fix-only"></span>
+      <label class="scan inspect-only"><input id="scanToggle" type="checkbox" checked><span>Catch misses</span></label><span class="fix-only"></span>
       <button id="logBtn" class="shutter" disabled aria-label="Log this defect"><span></span></button>
       <button id="stopBtn" class="btn small ghost" disabled>End</button>
     </div>
@@ -52,8 +77,9 @@
 
   <aside class="sheet" aria-label="Defect list">
     <header class="sheet-head">
+      <div class="grab" aria-hidden="true"></div>
       <div class="brand">DefectLah</div>
-      <div class="tally inspect-only"><b id="count">0</b> defects</div><div class="tally fix-only">Fix it</div>
+      <div class="tally inspect-only"><b id="count">0</b> <span id="countLabel">defects</span></div><div class="tally fix-only">Fix it</div>
     </header>
 
     <section id="fixPanel" class="fix-panel fix-only" aria-label="Fix it">
@@ -88,7 +114,7 @@
     </div>
 
     <footer class="sheet-foot inspect-only">
-      <button id="reportBtn" class="btn tape" disabled>Build my report</button>
+      <button id="reportBtn" class="btn accent" disabled>Build my report</button>
       <div class="foot-row">
         <button id="printBtn" class="btn small ghost" disabled>Print list</button>
         <button id="csvBtn" class="btn small ghost" disabled>Download CSV</button>

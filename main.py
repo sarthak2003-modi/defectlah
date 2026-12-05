@@ -41,6 +41,79 @@ JOBS: dict[str, dict] = {}
 
 TRADES = ["tiling", "painting", "carpentry", "plumbing", "electrical", "windows and doors", "plastering", "flooring", "other"]
 
+# One profile per kind of inspection. The gate, the triage, the Live prompt and the report all read from here.
+KINDS = {
+    "flat": {
+        "tab": "New flat", "tape": "New flat", "title": "Inspect a new flat", "start": "Start inspection",
+        "blurb": "Walk each room and say “this” at every crack, chip or stain. You get a photo report sorted by room and trade, ready for the Building Service Centre.",
+        "issue": "defect", "issues": "defects", "area": "room", "category": "trade", "categories": TRADES,
+        "areas_example": "kitchen, master bedroom, common toilet",
+        "role": "an experienced defect inspector walking a new HDB BTO flat in Singapore with its owner",
+        "checklist": "Go room by room. In each room, guide them through: walls and ceiling (cracks, patchy paint, stains), floor (chipped or cracked tiles, uneven grout, gaps at the skirting), doors (scratches, dents, hinges, the lock, the gap at the bottom), windows (scratched glass, smooth sliding, locks, sealant gaps), switches and sockets (cracked covers). In the kitchen and bathrooms also: cabinets, sink and taps, drainage, tile grout, ponding water.",
+        "start_hint": "ask which room they are in, or suggest starting at the main door and the living room walls",
+        "gate": "This photo was taken during a new-flat defect inspection. Does it clearly show a building defect, such as a crack, chip, scratch, dent, stain, gap, uneven or missing grout, peeling paint, rust, or a damaged fitting on a wall, floor, tile, door, window, cabinet or ceiling? Pencil marks, shadows, reflections, dust, tape and stickers are not defects.",
+        "gate_true": "A real building defect is clearly visible.",
+        "gate_false": "No building defect is visible; only normal surfaces, marks, shadows or objects.",
+        "context": "You are inspecting a new HDB flat in Singapore for defects.",
+        "not_issue": "pencil marks, shadows, reflections, dust and stickers",
+        "report_title": "Defect list", "report_note": "Prepared by the owner with DefectLah for the Building Service Centre. Not an official HDB document.",
+    },
+    "washroom": {
+        "tab": "Washroom", "tape": "Cleanliness", "title": "Check a washroom", "start": "Start washroom check",
+        "blurb": "For cleaners and facility teams. Walk the washroom and say “this” at anything dirty, empty or broken. You get a list of what to clean, restock or repair, with photos.",
+        "issue": "issue", "issues": "issues", "area": "area", "category": "action",
+        "categories": ["clean", "restock", "repair", "report to facilities"],
+        "areas_example": "entrance, cubicle 2, urinals, sinks",
+        "role": "a strict but friendly washroom hygiene inspector checking a public or office washroom in Singapore with the cleaner or facility manager",
+        "checklist": "Go area by area: the floor (wet patches, litter, stains), each toilet cubicle (bowl and seat stains, flush, toilet paper stocked, bin not overflowing, door lock), urinals (stains, blockage), sinks (soap stocked, taps working, water pooling, mirror smudges), paper towels or hand dryers, bins, and walls and partitions (graffiti, stains). Also note anything broken or unsafe, like a slippery floor.",
+        "start_hint": "ask them to start at the entrance and pan slowly across the floor",
+        "gate": "This photo was taken during a washroom cleanliness inspection. Does it clearly show a cleanliness, supply or maintenance issue, such as a wet or dirty floor, litter, stains or residue on a toilet, urinal or sink, an empty soap, toilet paper or paper towel dispenser, an overflowing bin, a blocked toilet, graffiti, or a broken fitting? A clean, dry, stocked washroom is not an issue.",
+        "gate_true": "A cleanliness, supply or maintenance problem is clearly visible.",
+        "gate_false": "The area looks clean, dry and stocked.",
+        "context": "You are inspecting a washroom in Singapore for cleanliness, supplies and maintenance.",
+        "not_issue": "normal reflections, shadows, water droplets right after use on a sink, and the natural colour of surfaces",
+        "report_title": "Washroom check", "report_note": "Prepared with DefectLah. Actions: clean, restock, repair or report to facilities.",
+    },
+    "product": {
+        "tab": "Product QC", "tape": "QC", "title": "Quality-check products", "start": "Start QC",
+        "blurb": "For makers and small shops. Hold each item up to the camera and say the next unit's name when you switch. DefectLah flags scratches, dents, misprints and missing parts, and tallies your defect rate.",
+        "issue": "defect", "issues": "defects", "area": "unit", "category": "category",
+        "categories": ["cosmetic", "functional", "packaging", "labelling", "missing part", "other"],
+        "areas_example": "unit 1, unit 2, blue mug",
+        "role": "a meticulous quality-control inspector checking finished products one unit at a time with the person holding them",
+        "checklist": "For each unit, have them show the front, back, sides, base and any moving parts or openings. Check for scratches, dents, chips, cracks, stains, misprints or smudged printing, uneven seams or edges, wrong colour, loose or missing parts and accessories, and damaged packaging or wrong labels. When a unit passes, say so and ask for the next one.",
+        "start_hint": "ask what product they are checking today and to show the first unit, front side first",
+        "gate": "This photo was taken during product quality control. Does it clearly show a product defect, such as a scratch, dent, chip, crack, stain, misprint, smudged print, uneven seam or edge, wrong colour, missing or loose part, or damaged packaging or label? A product in good condition, reflections, and the background are not defects.",
+        "gate_true": "A product defect is clearly visible.",
+        "gate_false": "The product looks fine, or no product is in view.",
+        "context": "You are doing quality control on finished products, one unit at a time.",
+        "not_issue": "reflections, glare, shadows, fingerprints that wipe off, background objects, and intended design features",
+        "report_title": "QC report", "report_note": "Prepared with DefectLah. Defects grouped by unit.",
+    },
+    "rental": {
+        "tab": "Rental", "tape": "Move in or out", "title": "Record a rental's condition", "start": "Start condition check",
+        "blurb": "For tenants and landlords. Walk every room at move-in or move-out and record its condition with photos, so the deposit conversation is about evidence, not memory.",
+        "issue": "issue", "issues": "issues", "area": "room", "category": "item",
+        "categories": ["walls and ceiling", "floor", "furniture", "appliance", "fixture", "windows and doors", "other"],
+        "areas_example": "living room, bedroom 1, kitchen",
+        "role": "a fair, neutral condition inspector recording a rental unit in Singapore at move-in or move-out with the tenant or landlord",
+        "checklist": "Go room by room: walls (marks, nail holes, stains, peeling paint), ceiling (water stains), floor (scratches, stains, chips), furniture (damage, stains on the sofa or mattress), appliances (fridge, washer, aircon, stove: visible damage, and ask if it works), fixtures (lights, curtains, blinds), windows and doors (locks, sliding, screens). Mention what is in good condition too, briefly.",
+        "start_hint": "ask whether this is a move-in or move-out check and which room they are starting in",
+        "gate": "This photo was taken while recording the condition of a rental home. Does it clearly show damage or wear, such as a stain, mark, scratch, nail hole, chip, crack, peeling paint, a torn or stained fabric, a broken fitting, or a damaged appliance? Normal surfaces in good condition, shadows and reflections are not issues.",
+        "gate_true": "Damage or wear is clearly visible.",
+        "gate_false": "Everything visible is in good condition.",
+        "context": "You are recording the condition of a rental home in Singapore at move-in or move-out.",
+        "not_issue": "shadows, reflections, dust that wipes off, and the normal texture of surfaces",
+        "report_title": "Condition report", "report_note": "Prepared with DefectLah. Timestamped photo record for the tenancy.",
+    },
+}
+PUBLIC_KIND_KEYS = ["tab", "tape", "title", "start", "blurb", "issue", "issues", "area", "category", "categories",
+                    "areas_example", "role", "checklist", "start_hint", "not_issue", "report_title"]
+
+
+def kind_of(body: dict) -> dict:
+    return KINDS.get(body.get("kind") or "flat", KINDS["flat"])
+
 
 def api_headers() -> dict:
     return {"x-goog-api-key": API_KEY, "Content-Type": "application/json"}
@@ -56,13 +129,15 @@ def ms_since(t0: float) -> int:
 
 
 @app.get("/healthz")
+@app.get("/api/health")  # Cloud Run's front end reserves /healthz, so use this one on the live URL.
 async def healthz():
     return {"ok": True, "models": {"live": LIVE_MODEL, "triage": TRIAGE_MODEL, "decision": DECISION_MODEL, "agent": AGENT_ID}}
 
 
 @app.get("/api/config")
 async def config():
-    return {"liveModel": LIVE_MODEL, "needsPasscode": bool(PASSCODE), "trades": TRADES}
+    return {"liveModel": LIVE_MODEL, "needsPasscode": bool(PASSCODE), "trades": TRADES,
+            "kinds": {k: {f: v[f] for f in PUBLIC_KIND_KEYS} for k, v in KINDS.items()}}
 
 
 # ---------- 1. Ephemeral token: the browser talks to Gemini Live directly ----------
@@ -100,36 +175,32 @@ async def check(req: Request):
     body = await req.json()
     image = body.get("image", "")
     known = body.get("known", [])[:60]
+    K = kind_of(body)
     if not image:
         raise HTTPException(400, "image required")
 
     questions = {
         "is_defect": {
             "type": "noul",
-            "instructions": (
-                "This photo was taken during a new-flat defect inspection. Does it clearly show a building defect, "
-                "such as a crack, chip, scratch, dent, stain, gap, uneven or missing grout, peeling paint, rust, "
-                "or a damaged fitting on a wall, floor, tile, door, window, cabinet or ceiling? Pencil marks, "
-                "shadows, reflections, dust, tape and stickers are not defects."
-            ),
+            "instructions": K["gate"],
             "criteria": {
-                "true_description": "A real building defect is clearly visible.",
-                "false_description": "No building defect is visible; only normal surfaces, marks, shadows or objects.",
+                "true_description": K["gate_true"],
+                "false_description": K["gate_false"],
             },
         },
         "usable_photo": {
             "type": "noul",
-            "instructions": "Is this photo sharp, well lit and close enough to serve as evidence of a defect in a report?",
+            "instructions": f"Is this photo sharp, well lit and close enough to serve as evidence of a {K['issue']} in a report?",
         },
     }
     if known:
-        options = {"new": "The defect in the photo is not any of the listed defects, or there is no defect."}
+        options = {"new": f"The {K['issue']} in the photo is not any of the listed {K['issues']}, or there is none."}
         for d in known:
             key = f"d{int(d['id'])}"
-            options[key] = f"Defect #{d['id']}: {d.get('description', '')} ({d.get('room', 'unknown room')})"[:300]
+            options[key] = f"{K['issue'].capitalize()} #{d['id']}: {d.get('description', '')} ({d.get('room', 'unknown ' + K['area'])})"[:300]
         questions["which_defect"] = {
             "type": "choice",
-            "instructions": "Which already-logged defect, if any, does this photo show?",
+            "instructions": f"Which already-logged {K['issue']}, if any, does this photo show?",
             "criteria": options,
         }
 
@@ -157,17 +228,17 @@ async def check(req: Request):
 
 # ---------- 3. Gemini 4 Hydrogen: name it, box it, assign the trade ----------
 
-TRIAGE_PROMPT = """You are inspecting a new HDB flat in Singapore for defects.
-You get {n} camera frame(s) in time order (the last one is newest), what the owner said, and the defects already logged.
-Pick the frame that best shows the defect the owner means (0-based index), then describe it.
+TRIAGE_PROMPT = """{context}
+You get {n} camera frame(s) in time order (the last one is newest), what the user said, and the {issues} already logged.
+Pick the frame that best shows the {issue} the user means (0-based index), then describe it.
 Return ONLY JSON with these keys:
-{{"frame": int, "is_defect": bool, "defect_type": str, "element": str, "room": str,
- "trade": one of {trades}, "severity": "minor" | "moderate" | "major",
- "description": str (max 12 words, plain English), "box_2d": [ymin, xmin, ymax, xmax] (0-1000, around the defect in the chosen frame),
- "duplicate_of": int or null (id of an already-logged defect this is the same as), "say": str (one short sentence to say aloud)}}
-Rules: pencil marks, shadows, reflections, dust and stickers are NOT defects (is_defect false). If unsure of the room, use the room hint.
-Owner said: "{note}"
-Room hint: "{room}"
+{{"frame": int, "is_defect": bool (true if a real {issue} is visible), "defect_type": str, "element": str (the part or object affected), "room": str (the {area}),
+ "trade": one of {trades} (the {category}), "severity": "minor" | "moderate" | "major",
+ "description": str (max 12 words, plain English), "box_2d": [ymin, xmin, ymax, xmax] (0-1000, around the {issue} in the chosen frame),
+ "duplicate_of": int or null (id of an already-logged {issue} this is the same as), "say": str (one short sentence to say aloud)}}
+Rules: {not_issue} are NOT {issues} (is_defect false). If unsure of the {area}, use the hint.
+User said: "{note}"
+{area_cap} hint: "{room}"
 Already logged: {known}
 """
 
@@ -179,9 +250,12 @@ async def triage(req: Request):
     frames = [f for f in body.get("frames", []) if f][-3:]
     if not frames:
         raise HTTPException(400, "frames required")
+    K = kind_of(body)
     prompt = TRIAGE_PROMPT.format(
+        context=K["context"], issue=K["issue"], issues=K["issues"], area=K["area"], area_cap=K["area"].capitalize(),
+        category=K["category"], not_issue=K["not_issue"],
         n=len(frames),
-        trades=json.dumps(TRADES),
+        trades=json.dumps(K["categories"]),
         note=(body.get("note") or "")[:300].replace('"', "'"),
         room=(body.get("room") or "")[:60].replace('"', "'"),
         known=json.dumps(body.get("known", [])[:60]),
@@ -204,8 +278,8 @@ async def triage(req: Request):
         data["frame"] = max(0, min(int(data.get("frame", len(frames) - 1)), len(frames) - 1))
     except (TypeError, ValueError):
         data["frame"] = len(frames) - 1
-    if data.get("trade") not in TRADES:
-        data["trade"] = "other"
+    if data.get("trade") not in K["categories"]:
+        data["trade"] = K["categories"][-1]
     return data
 
 
@@ -228,8 +302,8 @@ Job token: {job}
 7. python /work/skill/validate.py /work/in /work/out   (if it fails, read the errors, fix only what you are allowed to fix, rerun; at most 2 retries)
 8. Upload the results:
    curl -sf -X POST -F "files=@/work/out/report.pdf" -F "files=@/work/out/report.csv" -F "files=@/work/out/manifest.json" {base}/api/jobs/{job}/upload
-9. Reply with one line: how many defects are in the report and how many need a retake.
-Never invent, edit or drop defect fields. Photos that fail the quality check go into manifest.json needs_retake, not the report.
+9. Reply with one line: how many items are in the report and how many need a retake.
+Never invent, edit or drop item fields. Photos that fail the quality check go into manifest.json needs_retake, not the report.
 """
 
 
@@ -241,17 +315,27 @@ async def start_report(req: Request):
     if not defects:
         raise HTTPException(400, "no defects")
     job = secrets.token_urlsafe(16)
+    K = kind_of(body)
     photos = {}
     clean = []
     for d in defects[:80]:
         did = int(d["id"])
         if d.get("photo"):
             photos[did] = base64.b64decode(d["photo"])
-        clean.append({k: d.get(k) for k in ["id", "room", "element", "defect_type", "trade", "severity", "description", "box_2d", "sightings", "note"]})
+        row = {k: d.get(k) for k in ["id", "room", "element", "defect_type", "trade", "severity", "description", "box_2d", "sightings", "note"]}
+        # Normalise before the agent sees it, so its validator never blocks on a field the app left empty.
+        row["room"] = (row.get("room") or "").strip() or "Unspecified"
+        if row.get("trade") not in K["categories"]:
+            row["trade"] = K["categories"][-1]
+        if not (row.get("description") or "").strip():
+            row["description"] = (row.get("note") or "").strip() or f"{K['issue'].capitalize()} (no description)"
+        clean.append(row)
     base = str(req.base_url).rstrip("/")
     if base.startswith("http://") and "localhost" not in base and "127.0.0.1" not in base:
         base = "https://" + base[len("http://"):]
-    JOBS[job] = {"defects": clean, "photos": photos, "files": {}, "created": time.time(), "interaction": None, "error": None}
+    meta = {"kind": body.get("kind") if body.get("kind") in KINDS else "flat", "title": K["report_title"], "note": K["report_note"],
+            "issues": K["issues"], "area": K["area"], "category": K["category"], "categories": K["categories"]}
+    JOBS[job] = {"meta": meta, "defects": clean, "photos": photos, "files": {}, "created": time.time(), "interaction": None, "error": None}
 
     payload = {
         "agent": AGENT_ID,
@@ -305,7 +389,7 @@ async def job_defects(job: str):
     j = JOBS.get(job) or {}
     if not j:
         raise HTTPException(404)
-    return {"defects": j["defects"]}
+    return {"meta": j.get("meta", {}), "defects": j["defects"]}
 
 
 @app.get("/api/jobs/{job}/photos/{name}")

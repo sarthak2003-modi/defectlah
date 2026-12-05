@@ -1,8 +1,28 @@
 # DefectLah
 
-**Got your BTO keys? Walk, point, talk, report done.**
+**Point, say "this", done.** Inspections by voice and camera, with Gemini.
 
-New HDB flat owners have 30 days from key collection to report defects, before renovation starts. DefectLah turns that walkthrough into a conversation: point an iPad at a defect, say "this", and it is logged with a boxed photo, room and trade. It also catches defects you walk past without mentioning, and a Managed Agent builds and checks the final report in the background.
+Point a phone or iPad at what is wrong and talk. DefectLah logs each issue with a boxed photo, where it is and who should fix it, catches the ones you walk past without mentioning, and a Managed Agent builds and checks the report in the background.
+
+| Tab | For | What you get |
+| --- | --- | --- |
+| **New flat** | HDB BTO owners (30 days from key collection to report defects) | Defect list by room and trade for the Building Service Centre |
+| **Washroom** | Cleaners and facility teams | What to clean, restock or repair, with photos |
+| **Product QC** | Makers and small shops | Defects per unit and a running defect rate |
+| **Rental** | Tenants and landlords | A timestamped condition record for move-in or move-out |
+| **Fix it** | Anyone with something broken at home | A diagnosis, DIY steps, or a plumber, electrician or handyman booked by the DefectLah agent |
+
+In every inspection tab, Gemini Live leads: it walks you through a checklist for that kind of inspection, listens for "this", and nudges you on when you go quiet. Each tab has its own profile (`KINDS` in `main.py`) that drives the Live prompt, the Decision 1 gate, the Gemini 4 triage and the report.
+
+### Fix it and the booking agent
+
+1. Show the broken thing and say what happened. **Decision 1** routes it (DIY, professional or emergency) while **Gemini 4 Hydrogen** diagnoses it; if either says it is unsafe, there are no DIY steps.
+2. DIY: Live walks you through the steps one at a time, highlighting each on screen and watching the camera.
+3. Professional: Live asks your name, area (never your address) and availability, then creates a booking link to send by WhatsApp, SMS or QR.
+4. The tradesperson opens the link and talks to the **DefectLah agent** (Gemini Live on their phone), which introduces itself as an AI authorised by you, agrees a slot and a quote, and sends them back.
+5. Your Live session tells you the proposal; say "confirm" or tap, and you get a calendar file. The tradesperson's page shows it is confirmed.
+
+It does not place phone calls: that needs a telephony service outside Google. The link keeps it all in Gemini Live, and the tradesperson knows from the first sentence that they are talking to an AI.
 
 Built at JustBuildLah with Gemini 4 for Everyone (Google x 65labs, Singapore, 5 Dec 2026). Not affiliated with HDB.
 
@@ -27,7 +47,7 @@ iPad browser ──audio + frames──▶ Gemini 3.8 Live ──log_defect─�
 
 ## Try it
 
-Open the deployed URL in Chrome (laptop) or Safari (iPad), allow camera and microphone, press **Start inspection**, point at something and say "this". No camera handy? Use **Try a sample video**.
+Open the deployed URL in Chrome or Safari (phone, iPad or laptop), enter the passcode, pick a tab, allow camera and microphone, and press start. Point at something and say "this". No camera handy? Use **Try a sample video**. You can add it to your home screen; it runs full screen.
 
 ## Run locally
 
@@ -43,10 +63,10 @@ uvicorn main:app --reload --port 8080
 
 ```bash
 gcloud config set project YOUR_PROJECT_ID
-./deploy.sh    # stores the key in Secret Manager if needed, deploys to Cloud Run, prints the URL
+./deploy.sh    # stores the key and an app passcode in Secret Manager, deploys to Cloud Run, prints the URL
 ```
 
-Optional environment variables: `DEMO_PASSCODE` (protects the token endpoint), `AGENT_MODEL` (e.g. `gemini-4-argon` for the agent).
+The app passcode lives in Secret Manager as `demo-passcode`; every endpoint that calls Gemini checks it, except the tradesperson's booking link, which only works for bookings a passcode holder created. Optional: `AGENT_MODEL=gemini-4-argon ./deploy.sh` to choose the agent's model.
 
 ## Evaluation (how we verified it)
 

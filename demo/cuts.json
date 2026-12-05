@@ -29,7 +29,8 @@
    "screen": "035_log",
    "seconds": 12,
    "placeholder": "Say \"this\": Decision 1 in ~0.4 s, the card fills in 4-5 s",
-   "max": 12
+   "max": 14.2,
+   "from": 15.6
   },
   {
    "clip": "050_bathroom",
@@ -40,7 +41,8 @@
    "screen": "055_scan",
    "seconds": 14,
    "placeholder": "The scan catches a defect you walked past",
-   "max": 14
+   "max": 17.2,
+   "from": 4.0
   },
   {
    "clip": "060_window",

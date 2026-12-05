@@ -727,6 +727,9 @@ def build_cut(cut_name, entries):
                     lab = nxt(); add_labels(ff, work, dst, lab, [{"text": jc["label"], "start": 0, "end": e.get("seconds", 10), "align": "right", "size": jc.get("size", 70)}]); made[-1] = lab
             else:
                 full = nxt(); normalise(ff, src, full); KIND[full] = "screen"
+                if e.get("from"):  # skip the first seconds of a long screen recording
+                    cut = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-ss", str(e["from"]), "-i", full] + ENC + [cut], check=True)
+                    full = cut; KIND[full] = "screen"
                 if e.get("max") and probe(ff, full)[0] > float(e["max"]) + 0.2 and not e.get("jumpcut"):
                     cut = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-i", full, "-t", str(e["max"])] + ENC + [cut], check=True)
                     full = cut; KIND[full] = "screen"

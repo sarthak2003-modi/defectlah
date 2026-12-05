@@ -369,7 +369,7 @@ def clip_fix(pw):
         if stable >= 5 and c:
             break
         pro.page.wait_for_timeout(500)
-    pro.say(find_line("plumber_hello", "hello"), "Hello, I can come Saturday 10am, sixty dollars to inspect. I'm Ah Seng, 9123 4567.")
+    pro.say(find_line("plumber_reply", "plumber_hello", "hello"), "Hello, I can come Saturday 10am, sixty dollars to inspect. I'm Ah Seng, 9123 4567.")
     pro.wait("!document.getElementById('state').hidden", 35, every=1)
     # owner side: Live announces the proposal, owner confirms
     own.wait("DL.S.booking && DL.S.booking.status === 'proposed'", 20)

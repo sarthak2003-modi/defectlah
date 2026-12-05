@@ -46,7 +46,7 @@ Return ONLY JSON:
 Any major artifact means pass=false."""
 
 
-def gemini_video(project, model, path, prompt, style, tries=4, fps=2):
+def gemini_video(project, model, path, prompt, style, tries=2, fps=2):
     with open(path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode()
     text = PROMPT.format(prompt=prompt.replace('"', "'"), style=style)
@@ -102,7 +102,7 @@ def sheets(ff, path, sid, step=0.5, per=4):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True)
-    ap.add_argument("--model", default="gemini-4-argon", help="falls back to gemini-4-hydrogen if this fails")
+    ap.add_argument("--model", default="gemini-4-hydrogen", help="falls back to gemini-4-argon if this fails")
     ap.add_argument("--ids", default="")
     ap.add_argument("--no-gemini", action="store_true", help="only make the frame sheets")
     ap.add_argument("--workers", type=int, default=1)
@@ -122,7 +122,7 @@ def main():
         res = {}
         if not args.no_gemini:
             errs = []
-            for model in [args.model, "gemini-4-hydrogen"]:
+            for model in [args.model, "gemini-4-argon"]:
                 try:
                     res = gemini_video(args.project, model, path, shots.get(sid, {}).get("prompt", ""), cfg.get("style", ""), fps=args.fps)
                     break

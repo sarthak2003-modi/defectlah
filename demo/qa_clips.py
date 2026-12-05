@@ -70,7 +70,9 @@ def gemini_video(project, model, path, prompt, style, tries=2, fps=2):
             msg = str(e)
             code = msg.split("HTTP ")[1][:3] if "HTTP " in msg else msg[:60]
             errors.append(f"try {attempt + 1}: {code}")
-            time.sleep(30 * (attempt + 1) if "429" in code else 3)
+            if "429" in code:
+                break  # rate limited: move on to the next model straight away
+            time.sleep(3)
     raise RuntimeError(" | ".join(errors))
 
 
@@ -102,7 +104,8 @@ def sheets(ff, path, sid, step=0.5, per=4):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True)
-    ap.add_argument("--model", default="gemini-4-hydrogen", help="falls back to gemini-4-argon if this fails")
+    ap.add_argument("--model", default="gemini-4-hydrogen,gemini-4-argon,gemini-2.5-flash,gemini-2.5-pro",
+                    help="comma-separated models, tried in order (QA tooling only; the app itself uses Gemini 4 and Live)")
     ap.add_argument("--ids", default="")
     ap.add_argument("--no-gemini", action="store_true", help="only make the frame sheets")
     ap.add_argument("--workers", type=int, default=1)
@@ -122,7 +125,7 @@ def main():
         res = {}
         if not args.no_gemini:
             errs = []
-            for model in [args.model, "gemini-4-argon"]:
+            for model in [m for m in args.model.split(",") if m]:
                 try:
                     res = gemini_video(args.project, model, path, shots.get(sid, {}).get("prompt", ""), cfg.get("style", ""), fps=args.fps)
                     break

@@ -125,6 +125,48 @@ def check_passcode(req: Request) -> None:
         raise HTTPException(status_code=401, detail="Wrong or missing passcode")
 
 
+# ---------- abuse guardrails: per-IP sliding windows plus a daily ceiling per endpoint ----------
+# name: (requests per IP per window, window seconds, requests per day for everyone)
+LIMITS = {
+    "token": (8, 600, 400),
+    "check": (240, 600, 20000),
+    "triage": (60, 600, 2000),
+    "diagnose": (60, 600, 1000),
+    "report": (6, 600, 60),
+    "booking": (10, 600, 200),
+}
+BUSY = "Lots of people are trying DefectLah right now. Try again in a minute."
+_HITS: dict[tuple[str, str], list[float]] = {}
+_DAILY: dict[str, tuple[str, int]] = {}
+
+
+def client_ip(req: Request) -> str:
+    fwd = req.headers.get("x-forwarded-for", "")
+    return (fwd.split(",")[0].strip() if fwd else "") or (req.client.host if req.client else "unknown")
+
+
+def rate_limit(req: Request, name: str) -> None:
+    per_ip, window, daily = LIMITS[name]
+    now = time.time()
+    day = time.strftime("%Y-%m-%d", time.gmtime(now + 8 * 3600))  # Singapore day
+    d, n = _DAILY.get(name, (day, 0))
+    if d != day:
+        n = 0
+    if n >= daily:
+        raise HTTPException(status_code=429, detail=BUSY)
+    key = (name, client_ip(req))
+    hits = [h for h in _HITS.get(key, []) if now - h < window]
+    if len(hits) >= per_ip:
+        _HITS[key] = hits
+        raise HTTPException(status_code=429, detail=BUSY)
+    hits.append(now)
+    _HITS[key] = hits
+    _DAILY[name] = (day, n + 1)
+    if len(_HITS) > 20000:  # keep memory bounded on a long-running instance
+        for k in [k for k, v in _HITS.items() if not v or now - v[-1] > 3600]:
+            _HITS.pop(k, None)
+
+
 def ms_since(t0: float) -> int:
     return int((time.perf_counter() - t0) * 1000)
 
@@ -162,6 +204,7 @@ async def config():
 @app.post("/api/token")
 async def token(req: Request):
     check_passcode(req)
+    rate_limit(req, "token")
     try:
         want = (await req.json()).get("model")
     except Exception:
@@ -197,6 +240,7 @@ async def token(req: Request):
 @app.post("/api/check")
 async def check(req: Request):
     check_passcode(req)
+    rate_limit(req, "check")
     body = await req.json()
     image = body.get("image", "")
     known = body.get("known", [])[:60]
@@ -271,6 +315,7 @@ Already logged: {known}
 @app.post("/api/triage")
 async def triage(req: Request):
     check_passcode(req)
+    rate_limit(req, "triage")
     body = await req.json()
     frames = [f for f in body.get("frames", []) if f][-3:]
     if not frames:
@@ -335,6 +380,7 @@ Never invent, edit or drop item fields. Photos that fail the quality check go in
 @app.post("/api/report")
 async def start_report(req: Request):
     check_passcode(req)
+    rate_limit(req, "report")
     body = await req.json()
     defects = body.get("defects", [])
     if not defects:
@@ -471,6 +517,7 @@ Owner said: "{note}"
 @app.post("/api/diagnose")
 async def diagnose(req: Request):
     check_passcode(req)
+    rate_limit(req, "diagnose")
     body = await req.json()
     frames = [f for f in body.get("frames", []) if f][-3:]
     if not frames:
@@ -519,6 +566,7 @@ BOOKINGS: dict[str, dict] = {}
 @app.post("/api/bookings")
 async def create_booking(req: Request):
     check_passcode(req)
+    rate_limit(req, "booking")
     body = await req.json()
     bid = secrets.token_urlsafe(9)
     BOOKINGS[bid] = {
@@ -560,10 +608,11 @@ async def booking_photo(bid: str):
 
 
 @app.post("/api/bookings/{bid}/token")
-async def booking_token(bid: str):
+async def booking_token(bid: str, req: Request):
     """The tradesperson's page gets its own single-use Live token; no passcode, but only for a real booking."""
     if bid not in BOOKINGS:
         raise HTTPException(404)
+    rate_limit(req, "token")
     now = datetime.datetime.now(tz=datetime.timezone.utc)
     tok = await asyncio.to_thread(lambda: client.auth_tokens.create(config={
         "uses": 1, "expire_time": now + datetime.timedelta(minutes=15),

@@ -40,7 +40,8 @@
         <p id="modeBlurb">Walk each room and say “this” at every crack, chip or stain. You get a photo report sorted by room and trade, ready for the Building Service Centre.</p>
         <div class="mode-actions">
           <button id="startBtn" class="btn accent">Start inspection</button>
-          <label id="sampleBtn" class="btn ghost">Try a sample video<input id="videoFile" type="file" accept="video/*" hidden></label>
+          <button id="photosBtn" class="btn ghost" type="button">Use sample photos</button>
+          <label id="sampleBtn" class="btn ghost small">Try a sample video<input id="videoFile" type="file" accept="video/*" hidden></label>
         </div>
       </article>
       <label id="passWrap" class="pass" hidden><span>Passcode</span><input id="passcode" type="password" autocomplete="off" aria-label="Passcode"></label>
@@ -65,6 +66,9 @@
     </div>
 
     <div class="stage-fade" aria-hidden="true"></div>
+    <button id="prevPhoto" class="photo-nav prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+    <button id="nextPhoto" class="photo-nav next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
+    <div class="photo-credit" aria-live="polite"><span id="photoCount"></span> Photos: Wikimedia Commons</div>
 
     <div id="caption" class="caption" aria-live="polite"></div>
 

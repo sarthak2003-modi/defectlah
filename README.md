@@ -68,6 +68,13 @@ gcloud config set project YOUR_PROJECT_ID
 ./deploy.sh    # stores the key and an app passcode in Secret Manager, deploys to Cloud Run, prints the URL
 ```
 
+To open the app to everyone (for judging), deploy without the passcode; rate limits still protect the Gemini quota (per-IP windows and a daily ceiling per endpoint, then a friendly "try again in a minute"):
+
+```bash
+OPEN=1 bash deploy.sh    # no passcode
+bash deploy.sh           # passcode back on
+```
+
 The app passcode lives in Secret Manager as `demo-passcode`; every endpoint that calls Gemini checks it, except the tradesperson's booking link, which only works for bookings a passcode holder created. Optional: `AGENT_MODEL=gemini-4-argon ./deploy.sh` to choose the agent's model.
 
 ## Evaluation (how we verified it)

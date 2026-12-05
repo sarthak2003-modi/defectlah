@@ -45,8 +45,15 @@ async function api(path, body) {
   const pc = $('passcode').value.trim(); if (pc) headers['x-demo-passcode'] = pc;
   const r = await fetch(path, { method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined });
   const data = await r.json().catch(() => ({}));
+  if (r.status === 429) { const e = new Error(data.detail || BUSY); e.busy = true; busyNotice(); throw e; }
   if (!r.ok) throw new Error(data.detail || data.error || ('HTTP ' + r.status));
   return data;
+}
+const BUSY = 'Lots of people are trying DefectLah right now. Try again in a minute.';
+let busyShownAt = 0;
+function busyNotice() {
+  if (Date.now() - busyShownAt < 15000) return;
+  busyShownAt = Date.now(); caption(BUSY); trace(BUSY);
 }
 function known() {
   return S.defects.filter((d) => d.status === 'logged').map((d) => ({ id: d.id, description: d.description || d.note || '', room: d.room || '' }));
@@ -69,6 +76,84 @@ function frameLoop() {
     try { S.session?.sendRealtimeInput({ video: { data: b64, mimeType: 'image/jpeg' } }); } catch (e) { /* reconnecting */ }
   }
   setTimeout(frameLoop, 1000);
+}
+
+// ---------- sample photos as the camera (real mic, real Gemini) ----------
+const WM = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/';
+const UP = 'https://upload.wikimedia.org/wikipedia/commons/';
+const PHOTOS = {
+  tile: WM + '9/93/2019_broken_tile_in_bathroom.jpg/1280px-2019_broken_tile_in_bathroom.jpg',
+  concrete: WM + '0/08/Grey_speckled_moderately_cracked_grubby_grungy_seamless_concrete_building_wall_texture.jpg/1280px-Grey_speckled_moderately_cracked_grubby_grungy_seamless_concrete_building_wall_texture.jpg',
+  peelbath: WM + 'c/cf/Paint_peeling_off_bathroom_wall.jpg/1280px-Paint_peeling_off_bathroom_wall.jpg',
+  cleanwall: WM + 'd/d2/White_brick_clean_smooth_seamless_building_wall_tile_texture.jpg/1280px-White_brick_clean_smooth_seamless_building_wall_tile_texture.jpg',
+  urinal: WM + "d/df/Sainsbury%27s_toilet_urinal_Zeroflush_blocked%2C_Low_Hall%2C_Chingford%2C_April_2018.jpg/1280px-Sainsbury%27s_toilet_urinal_Zeroflush_blocked%2C_Low_Hall%2C_Chingford%2C_April_2018.jpg",
+  tp: UP + '2/23/TP_Empty_s.jpg',
+  dirtytoilet: WM + 'e/ea/Dirty_toilet.JPG/1280px-Dirty_toilet.JPG',
+  cleanloo: WM + "8/80/Men%27s_room_with_white_porcelain_urinals_in_line._Modern_clean_public_toilets_with_tiles_._Comfort_male_toilet_urinal_concept._02.jpg/1280px-Men%27s_room_with_white_porcelain_urinals_in_line._Modern_clean_public_toilets_with_tiles_._Comfort_male_toilet_urinal_concept._02.jpg",
+  phone: WM + '6/6d/Smartphone_cracked_screen.jpg/1280px-Smartphone_cracked_screen.jpg',
+  box: WM + '3/3a/Damaged_Cardboard_Box_Labelled_Fragile.jpg/1280px-Damaged_Cardboard_Box_Labelled_Fragile.jpg',
+  keyed: WM + '2/2e/KeyedPaintOnCar.JPG/1280px-KeyedPaintOnCar.JPG',
+  mug: WM + 'c/cd/Mug_%28AM_2014.19.54-2%29.jpg/1280px-Mug_%28AM_2014.19.54-2%29.jpg',
+  ceiling: WM + '3/38/Structural_ceiling_defect.jpg/1280px-Structural_ceiling_defect.jpg',
+  peel: WM + '7/7b/Peeling_paint_1.jpg/1280px-Peeling_paint_1.jpg',
+  tap: UP + '8/84/Franke_faucet_FF_380_kitchen_sink_showing_drip.jpg',
+  wiring: WM + 'd/d7/Light_switch_without_paneling.JPG/1280px-Light_switch_without_paneling.JPG',
+  pvc: WM + '3/3e/Leaking_PVC_Pipe_Under_Sink_-_P_Trap_%2852842956605%29.jpg/1280px-Leaking_PVC_Pipe_Under_Sink_-_P_Trap_%2852842956605%29.jpg',
+  handle: WM + '1/1d/Broken_door_handle_%283960754933%29.jpg/1280px-Broken_door_handle_%283960754933%29.jpg',
+};
+// Each tab: real problems plus one clean decoy, so the gate's "not a defect" path shows too.
+const SAMPLE_SETS = {
+  flat: ['tile', 'concrete', 'peelbath', 'cleanwall'],
+  washroom: ['urinal', 'tp', 'dirtytoilet', 'cleanloo'],
+  product: ['phone', 'box', 'keyed', 'mug'],
+  rental: ['ceiling', 'peel', 'concrete', 'cleanwall'],
+  fix: ['tap', 'wiring', 'pvc', 'handle'],
+};
+const PH = { canvas: null, g: null, img: null, list: [], i: 0, timer: null, auto: null, cache: {} };
+function loadPhoto(url) {
+  if (PH.cache[url]) return PH.cache[url];
+  PH.cache[url] = new Promise((res, rej) => {
+    const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
+    im.onload = () => res(im); im.onerror = () => rej(new Error('photo did not load'));
+    im.src = url;
+  });
+  return PH.cache[url];
+}
+function sizePhotoCanvas() {
+  const st = document.querySelector('.stage').getBoundingClientRect();
+  const ratio = st.width > 50 && st.height > 50 ? st.width / st.height : 4 / 3;
+  const w = 960, h = Math.max(540, Math.min(1600, Math.round(w / ratio)));
+  if (PH.canvas.width !== w || PH.canvas.height !== h) { PH.canvas.width = w; PH.canvas.height = h; }
+}
+function drawPhoto() {
+  if (!PH.canvas) return;
+  sizePhotoCanvas();
+  const c = PH.canvas, g = PH.g, im = PH.img;
+  g.globalAlpha = 1; g.fillStyle = '#1c1d1f'; g.fillRect(0, 0, c.width, c.height);
+  if (!im) return;
+  // Soft fill behind, then the whole photo on top, so the defect is never cropped out on a tall phone screen.
+  const cover = Math.max(c.width / im.naturalWidth, c.height / im.naturalHeight);
+  g.globalAlpha = 0.28;
+  g.drawImage(im, (c.width - im.naturalWidth * cover) / 2, (c.height - im.naturalHeight * cover) / 2, im.naturalWidth * cover, im.naturalHeight * cover);
+  g.globalAlpha = 1;
+  const fit = Math.min(c.width / im.naturalWidth, c.height / im.naturalHeight);
+  g.drawImage(im, (c.width - im.naturalWidth * fit) / 2, (c.height - im.naturalHeight * fit) / 2, im.naturalWidth * fit, im.naturalHeight * fit);
+}
+async function showPhoto(i) {
+  const n = PH.list.length; if (!n) return;
+  PH.i = ((i % n) + n) % n;
+  $('photoCount').textContent = `${PH.i + 1} of ${n}`;
+  try { PH.img = await loadPhoto(PH.list[PH.i]); drawPhoto(); } catch (e) { trace(`Sample photo ${PH.i + 1} did not load`); }
+}
+function photoStream() {
+  PH.canvas = document.createElement('canvas'); PH.g = PH.canvas.getContext('2d');
+  PH.list = (SAMPLE_SETS[S.kind] || SAMPLE_SETS.flat).map((k) => PHOTOS[k]);
+  PH.list.forEach((u) => loadPhoto(u).catch(() => {}));
+  sizePhotoCanvas(); drawPhoto();
+  clearInterval(PH.timer); PH.timer = setInterval(drawPhoto, 100);
+  const secs = Number(new URLSearchParams(location.search).get('advance')) || 0;
+  clearInterval(PH.auto); if (secs > 0) PH.auto = setInterval(() => showPhoto(PH.i + 1), secs * 1000);
+  return PH.canvas.captureStream(15);
 }
 
 // ---------- audio in (16 kHz PCM) and out (24 kHz PCM) ----------
@@ -151,7 +236,7 @@ async function connect() {
     model: tok.model,
     config: {
       responseModalities: [Modality.AUDIO],
-      systemInstruction: { parts: [{ text: systemPrompt() }] },
+      systemInstruction: { parts: [{ text: systemPrompt() + (S.photoMode ? '\nThe camera is showing sample photos of real defects on a screen; treat them as the place being inspected, and do not mention that they are photos or a screen.' : '') }] },
       tools: S.mode === 'fix' ? FIX_TOOLS : inspectTools(),
       contextWindowCompression: { slidingWindow: {} },
       inputAudioTranscription: {},
@@ -408,10 +493,16 @@ function flash() { const f = $('flash'); f.classList.remove('go'); void f.offset
 async function start(mode) {
   if (S.running) return;
   S.running = true; S.stopping = false;
-  const btn = $('startBtn'); const label = btn.textContent; document.querySelectorAll('.tabs button').forEach((t) => { t.disabled = true; });
+  const btn = mode === 'photos' ? $('photosBtn') : $('startBtn'); const label = btn.textContent; document.querySelectorAll('.tabs button').forEach((t) => { t.disabled = true; });
   btn.textContent = 'Connecting…'; btn.disabled = true;
   try {
-    if (mode === 'sample') {
+    if (mode === 'photos') {
+      S.photoMode = true; document.querySelector('.app').classList.add('photos');
+      const vs = photoStream(); await showPhoto(0);
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+      video.srcObject = new MediaStream([...vs.getVideoTracks(), ...mic.getAudioTracks()]); await video.play();
+      await setupAudio((ctx) => ctx.createMediaStreamSource(new MediaStream(mic.getAudioTracks())));
+    } else if (mode === 'sample') {
       S.sampleMode = true;
       await setupAudio((ctx) => { const src = ctx.createMediaElementSource(video); src.connect(ctx.destination); return src; });
       video.muted = false; await video.play();
@@ -432,14 +523,16 @@ async function start(mode) {
     S.running = false; setStatus('Error', 'warn'); trace('Start failed: ' + e.message);
     btn.textContent = label; btn.disabled = false; document.querySelectorAll('.tabs button').forEach((t) => { t.disabled = false; });
     if (S.mode === 'fix') { S.mode = 'inspect'; document.querySelector('.app').classList.remove('fix'); }
-    alert(/passcode/i.test(e.message) ? 'Enter the passcode first.' : 'Could not start: ' + e.message);
+    if (S.photoMode) { S.photoMode = false; clearInterval(PH.timer); clearInterval(PH.auto); document.querySelector('.app').classList.remove('photos'); }
+    alert(e.busy ? e.message : /passcode/i.test(e.message) ? 'Enter the passcode first.' : 'Could not start: ' + e.message);
   }
 }
 function stop() {
   S.stopping = true; S.running = false;
-  $('startBtn').textContent = K().start;
+  $('startBtn').textContent = K().start; $('photosBtn').textContent = 'Use sample photos'; $('photosBtn').disabled = false;
   try { S.session?.close(); } catch (e) {}
   video.srcObject?.getTracks().forEach((t) => t.stop());
+  clearInterval(PH.timer); clearInterval(PH.auto);
   try { micCtx?.close(); } catch (e) {}
   stopPlayback(); setStatus('Stopped', 'off');
   document.querySelectorAll('.tabs button').forEach((t) => { t.disabled = false; });
@@ -769,11 +862,19 @@ document.querySelectorAll('.tabs [data-kind]').forEach((b) => {
     const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; next.focus(); next.click();
   };
 });
-$('startBtn').onclick = () => {
+function prepareMode() {
   if (S.kind === 'fix') { S.mode = 'fix'; document.querySelector('.app').classList.add('fix'); $('logBtn').setAttribute('aria-label', 'Diagnose this'); renderFix(); }
   else { S.mode = 'inspect'; $('logBtn').setAttribute('aria-label', `Log this ${K().issue}`); }
-  start('camera');
-};
+}
+$('startBtn').onclick = () => { prepareMode(); start('camera'); };
+$('photosBtn').onclick = () => { prepareMode(); start('photos'); };
+$('prevPhoto').onclick = () => showPhoto(PH.i - 1);
+$('nextPhoto').onclick = () => showPhoto(PH.i + 1);
+document.addEventListener('keydown', (e) => {
+  if (!S.photoMode || !S.running || /input|textarea|select/i.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); showPhoto(PH.i + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); showPhoto(PH.i - 1); }
+});
 $('stopBtn').onclick = stop;
 $('logBtn').onclick = async () => {
   if (S.mode === 'fix') { const res = await diagnoseNow({ note: S.lastHeard || '' }); appNote(`The user tapped the shutter to diagnose. Result: ${JSON.stringify(res)}. Tell them in one or two short sentences.`); return; }
@@ -797,4 +898,4 @@ api('/api/config').then((c) => {
   $('passcode').onchange = () => { try { localStorage.setItem('defectlah-passcode', $('passcode').value.trim()); } catch (e) {} };
 }).catch(() => {});
 render();
-if (new URLSearchParams(location.search).has('debug')) window.DL = { S, render, renderFix };
+if (new URLSearchParams(location.search).has('debug')) window.DL = { S, render, renderFix, PH, showPhoto, photoStream };

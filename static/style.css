@@ -443,3 +443,24 @@ body.pro .job h2 { font-size: 20px; line-height: 1.25; margin: 0; font-variation
 @media (prefers-reduced-motion: reduce) {
   .call-avatar.ringing::before, .call-avatar.ringing::after, .call-avatar.speaking::before, .call-btn.answer svg { animation: none; }
 }
+
+/* ---------- sample photos as the camera ---------- */
+.photo-nav, .photo-credit { display: none; }
+.app.photos.live .photo-nav {
+  display: grid; place-items: center; position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+  width: 52px; height: 52px; border-radius: 50%; cursor: pointer;
+  background: rgba(28, 29, 31, .72); border: 1px solid var(--seam); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.app.photos.live .photo-nav.prev { left: 14px; }
+.app.photos.live .photo-nav.next { right: 14px; }
+.photo-nav svg { width: 30px; height: 30px; fill: var(--chalk); }
+.photo-nav:active { transform: translateY(-50%) scale(.94); }
+.app.photos.live .photo-credit {
+  display: block; position: absolute; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 60px); z-index: 3;
+  font-size: 11px; color: var(--dust); text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
+}
+.photo-credit span { color: var(--chalk); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.mode-actions .btn.small { min-height: 0; font-size: 15px; }
+@media (max-width: 960px) {
+  .app.photos.live .photo-nav { width: 46px; height: 46px; }
+}

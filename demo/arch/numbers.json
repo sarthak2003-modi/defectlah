@@ -44,5 +44,73 @@
       }
     ],
     "tradeoff": ""
+  },
+  "source_io": "Live: app trace 5 Dec 11:57:54 (gemini-4-live run: set_room then log_defect). Decision 1 + Gemini 4: eval/results_live.json, photo tile_broken. Managed Agent: live report job 5 Dec 11:59 (completed in 54 s, 53,862 tokens, manifest: 2 in report, 0 retakes, duplicates [[1,2]]).",
+  "io": {
+    "live": {
+      "said": "This one. The floor tile here is cracked.",
+      "room": "master bathroom",
+      "note": "The floor tile here is cracked.",
+      "said_lines": [
+        "\u201cThis one. The floor",
+        "tile here is cracked.\u201d"
+      ]
+    },
+    "decision": {
+      "defect": 0.84,
+      "usable": 0.83,
+      "which": "new",
+      "ms": 627
+    },
+    "gemini4": {
+      "s": 5.5,
+      "box_2d": [
+        470,
+        290,
+        860,
+        845
+      ],
+      "out": [
+        "{",
+        "  description: \"Multiple dark bathroom",
+        "    floor tiles are visibly cracked.\",",
+        "  trade: \"tiling\",",
+        "  severity: \"major\",",
+        "  box_2d: [470, 290, 860, 845]",
+        "}"
+      ]
+    },
+    "agent": {
+      "out": [
+        "quality.py    sharpness, light",
+        "build_report  report.pdf + csv",
+        "validate.py   PASS",
+        "duplicates    [#1, #2] flagged"
+      ],
+      "note": "54 s in its own sandbox, 53,862 tokens"
+    }
+  },
+  "source_accuracy_v2": "eval/results_v2.md (50 labelled photos, two walks, 5 Dec 13:55-14:20 SGT)",
+  "accuracy_v2": {
+    "subtitle": "50 labelled photos, walked twice",
+    "stats": [
+      {
+        "big": "68/68",
+        "small": "real issues flagged"
+      },
+      {
+        "big": "30/31",
+        "small": "clean scenes ignored (scored)"
+      },
+      {
+        "big": "60/60",
+        "small": "degraded photos handled"
+      },
+      {
+        "big": "0/8",
+        "small": "dangerous jobs sent to DIY"
+      }
+    ],
+    "extra": "Fix it routing 15/15 correct. 1 of 100 checks hit a rate limit and wasn't scored."
   }
 }

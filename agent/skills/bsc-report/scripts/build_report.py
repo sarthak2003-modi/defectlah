@@ -70,7 +70,7 @@ def main(in_dir: str, out_dir: str) -> None:
     doc = SimpleDocTemplate(str(out_p / "report.pdf"), pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=15 * mm, bottomMargin=15 * mm)
     story = [
         Paragraph(meta["title"], styles["Title"]),
-        Paragraph(f"{len(keep)} {meta['issues']} in this report; {len(retake)} need a retake. Generated {datetime.datetime.now():%d %b %Y %H:%M}. "
+        Paragraph(f"{len(keep)} {meta['issues']} in this report; {len(retake)} need a retake. Generated {datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%d %b %Y %H:%M} SGT. "
                   + meta["note"], styles["Normal"]),
         Spacer(1, 6 * mm),
     ]

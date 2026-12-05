@@ -458,6 +458,12 @@ async function pollReport(t0) {
       $('agentText').insertAdjacentHTML('afterend', `<div class="blocked">Blocked by the check: ${retake.map((x) => '#' + x.id + ', ' + esc(x.reason)).join('; ')}</div>`);
       appNote(`The report agent blocked ${retake.map((x) => 'number ' + x.id + ' because ' + x.reason).join(' and ')}. Ask the user to point the camera at it again and say "this".`);
     }
+    const dupes = r.manifest?.possible_duplicate_photos || [];
+    if (dupes.length && !S.dupesNoted) {
+      S.dupesNoted = true;
+      $('agentText').insertAdjacentHTML('afterend', `<div class="blocked">The agent thinks these may be the same ${esc(K().issue)}: ${dupes.map((p) => p.map((x) => '#' + x).join(' and ')).join('; ')}</div>`);
+      trace(`Agent flagged possible duplicates: ${JSON.stringify(dupes)}`);
+    }
     if (r.files?.includes('report.pdf') && r.status !== 'in_progress') { trace(`Report ready in ${secs}s`); return; }
     if (['failed', 'incomplete', 'cancelled'].includes(r.status)) { trace('Agent ' + r.status + (r.text ? ': ' + r.text : '')); return; }
   } catch (e) { trace('Poll: ' + e.message); }

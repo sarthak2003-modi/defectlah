@@ -1,0 +1,14 @@
+{
+  "source_accuracy": "eval/results.md (24 Wikimedia photos labelled before the run, live app, 5 Dec 2026)",
+  "accuracy": {
+    "photos": 24,
+    "issues_caught": [12, 13],
+    "decoys_ignored": [6, 6],
+    "repeats_merged": [3, 3],
+    "category_right": [12, 12],
+    "decision_median_s": 0.44,
+    "gemini4_median_s": 5.9
+  },
+  "source_bench": null,
+  "bench": null
+}

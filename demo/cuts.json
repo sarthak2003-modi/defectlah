@@ -78,33 +78,7 @@
    "screen": "100_arch",
    "seconds": 60,
    "placeholder": "Architecture: how it works (60 s)",
-   "vo": "100_arch_vo",
-   "labels": [
-    {
-     "text": "Gemini 4: names and boxes every defect",
-     "start": 1.0,
-     "end": 99,
-     "row": 0,
-     "pos": "bottom",
-     "size": 50
-    },
-    {
-     "text": "Managed Agent: builds and checks the report",
-     "start": 1.0,
-     "end": 99,
-     "row": 1,
-     "pos": "bottom",
-     "size": 50
-    },
-    {
-     "text": "Gemini 4 Live: talks Singlish, calls the plumber",
-     "start": 1.0,
-     "end": 99,
-     "row": 2,
-     "pos": "bottom",
-     "size": 50
-    }
-   ]
+   "vo": "100_arch_vo"
   }
  ],
  "B": [
@@ -174,33 +148,7 @@
    "screen": "100_arch",
    "seconds": 60,
    "placeholder": "Architecture: how it works (60 s)",
-   "vo": "100_arch_vo",
-   "labels": [
-    {
-     "text": "Gemini 4: names and boxes every defect",
-     "start": 1.0,
-     "end": 99,
-     "row": 0,
-     "pos": "bottom",
-     "size": 50
-    },
-    {
-     "text": "Managed Agent: builds and checks the report",
-     "start": 1.0,
-     "end": 99,
-     "row": 1,
-     "pos": "bottom",
-     "size": 50
-    },
-    {
-     "text": "Gemini 4 Live: talks Singlish, calls the plumber",
-     "start": 1.0,
-     "end": 99,
-     "row": 2,
-     "pos": "bottom",
-     "size": 50
-    }
-   ]
+   "vo": "100_arch_vo"
   },
   {
    "end": true,

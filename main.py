@@ -193,6 +193,55 @@ async def models():
         return JSONResponse({"error": str(e)[:300]}, status_code=502)
 
 
+TTS_USES = {"day": "", "n": 0}
+
+
+async def _tts_model_names():
+    names = [m.name.replace("models/", "") for m in await asyncio.to_thread(lambda: list(client.models.list(config={"page_size": 200})))]
+    return sorted([n for n in names if "tts" in n], reverse=True)
+
+
+@app.post("/api/tts")
+async def tts(req: Request):
+    """Gemini text-to-speech for the demo voiceover. Small daily cap; returns 24 kHz 16-bit mono PCM as base64."""
+    body = await req.json()
+    text = (body.get("text") or "").strip()[:1500]
+    if not text:
+        raise HTTPException(400, "text required")
+    today = time.strftime("%Y-%m-%d")
+    if TTS_USES["day"] != today:
+        TTS_USES.update(day=today, n=0)
+    if TTS_USES["n"] >= 60:
+        raise HTTPException(429, "TTS daily cap reached")
+    TTS_USES["n"] += 1
+    style = (body.get("style") or "").strip()[:300]
+    voice = (body.get("voice") or "Kore")[:40]
+    model = body.get("model") or os.environ.get("TTS_MODEL", "")
+    if not model:
+        found = await _tts_model_names()
+        if not found:
+            raise HTTPException(502, "no TTS model on this key")
+        model = found[0]
+    prompt = f"{style}\n\n{text}" if style else text
+    t0 = time.perf_counter()
+    try:
+        resp = await client.aio.models.generate_content(
+            model=model, contents=prompt,
+            config=types.GenerateContentConfig(
+                response_modalities=["AUDIO"],
+                speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(
+                    prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice)))))
+        part = resp.candidates[0].content.parts[0].inline_data
+        return {"model": model, "mime": part.mime_type, "audio": base64.b64encode(part.data).decode(), "ms": ms_since(t0)}
+    except Exception as e:
+        return JSONResponse({"error": str(e)[:400], "model": model}, status_code=502)
+
+
+@app.get("/api/tts/models")
+async def tts_models():
+    return {"models": await _tts_model_names()}
+
+
 @app.get("/api/config")
 async def config():
     return {"liveModel": LIVE_MODEL, "needsPasscode": bool(PASSCODE), "trades": TRADES,

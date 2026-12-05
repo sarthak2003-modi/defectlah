@@ -243,7 +243,7 @@ async function connect() {
       outputAudioTranscription: {},
     },
     callbacks: {
-      onopen: () => { setStatus('Live: listening', 'on'); trace(`Live connected (${tok.model}) in ${Math.round(now() - t0)} ms`); },
+      onopen: () => { setStatus('Listening', 'on'); trace(`Live connected (${tok.model}) in ${Math.round(now() - t0)} ms`); },
       onmessage: onMessage,
       onerror: (e) => trace('Live error: ' + (e?.message || e)),
       onclose: (e) => {
@@ -323,7 +323,7 @@ function setRoom(room) { if (!room) return; S.room = room; S.areasSeen = S.areas
 // ---------- the cascade for one logged defect ----------
 async function logDefect(args, source) {
   if (args.suggestion_id) return promoteSuggestion(Number(args.suggestion_id));
-  const t0 = now(); S.logging++; S.lastLogAt = Date.now();
+  const t0 = now(); S.logging++; S.lastLogAt = Date.now(); hideCoach();
   const id = S.nextId++;
   const fresh = captureFrame();
   const frames = [...S.ring.slice(-2).map((f) => f.b64), fresh].filter(Boolean);
@@ -451,18 +451,18 @@ function cardHtml(d, isSuggestion) {
   const what = d.status === 'checking' ? 'Checking' : d.status === 'rejected' ? d.why : (d.description || d.note || cap(K().issue));
   const where = [d.element, d.room].filter(Boolean).join(', ');
   const chips = [
-    d.trade ? `<span class="chip">${esc(d.trade)}</span>` : '',
+    d.trade ? `<span class="chip trade">${esc(d.trade)}</span>` : '',
     d.severity ? `<span class="chip sev-${esc(d.severity)}">${esc(d.severity)}</span>` : '',
     d.sightings > 1 ? `<span class="chip">seen ${d.sightings} times</span>` : '',
-    d.source === 'scan' ? '<span class="chip">found by the scan</span>' : '',
+    d.source === 'scan' && !isSuggestion ? '<span class="chip scan">found by the scan</span>' : '',
   ].join('');
-  const path = d.status === 'logged' || isSuggestion ? `<div class="path">
-      <span>${isSuggestion || d.source === 'scan' ? 'Scan' : d.source === 'button' ? 'You tapped' : '<b>Live</b> heard you'}</span>
-      ${d.gate != null ? `<span><b>Decision 1</b> ${pct(d.gate)}${d.gateMs ? `, ${d.gateMs} ms` : ''}</span>` : ''}
-      ${d.hMs ? `<span><b>Gemini 4</b> ${(d.hMs / 1000).toFixed(1)} s</span>` : ''}
-      ${d.ms ? `<span>row in ${(d.ms / 1000).toFixed(1)} s</span>` : ''}</div>` : '';
+  const who = isSuggestion || d.source === 'scan' ? 'Spotted by the scan' : d.source === 'button' ? 'You tapped' : 'Live heard you';
+  const path = d.status === 'logged' || isSuggestion ? `<div class="path" title="How Gemini handled it">
+      <span>${who}</span>
+      ${d.gate != null ? `<span>Decision 1 ${pct(d.gate)}${d.gateMs ? ` in ${(d.gateMs / 1000).toFixed(1)} s` : ''}</span>` : ''}
+      ${d.hMs ? `<span>Gemini 4 ${(d.hMs / 1000).toFixed(1)} s</span>` : ''}</div>` : '';
   const add = isSuggestion ? `<button data-sid="${d.sid}" class="btn small ghost add addSug">Add to my list</button>` : '';
-  return `<article class="defect ${d.status || ''} ${isSuggestion ? 'suggestion' : ''} ${isNew && (d.status === 'logged' || isSuggestion) ? 'new' : ''}">
+  return `<article class="defect ${d.status || ''} ${d.severity ? 'sev-' + esc(d.severity) : ''} ${isSuggestion ? 'suggestion' : ''} ${isNew && (d.status === 'logged' || isSuggestion) ? 'new' : ''}">
     <div class="photo">${d.photo ? `<img alt="" src="data:image/jpeg;base64,${d.photo}">` : ''}${d.box_2d ? `<div class="box" style="${boxStyle(d.box_2d)}"></div>` : ''}<div class="strip">${label}</div></div>
     <div class="body"><div class="what">${esc(what)}</div>${where ? `<div class="where">${esc(where)}</div>` : ''}${chips ? `<div class="chips">${chips}</div>` : ''}${path}${add}</div>
   </article>`;
@@ -487,12 +487,41 @@ function render() {
   $('statHydrogen').textContent = S.stats.framesToHydrogen;
   $('statGate').textContent = median(S.stats.gateMs) ?? '–';
 }
+// Live status pill: listening, talking or checking, so it is obvious what Gemini is doing.
+function statusLoop() {
+  if (!S.running) return;
+  setTimeout(statusLoop, 250);
+  const el = $('status');
+  if (!/\b(on|speak|think)\b/.test(el.className)) return;
+  const st = playing.length ? ['Gemini is talking', 'speak'] : (S.logging || S.diagBusy) ? ['Checking with Gemini 4', 'think'] : ['Listening', 'on'];
+  if (el.textContent !== st[0]) { el.textContent = st[0]; el.className = 'status ' + st[1]; }
+}
+// First-run hint over the camera; hides itself after a few seconds or on the first log.
+function showCoach() {
+  const fix = S.mode === 'fix';
+  $('coachTitle').textContent = fix ? 'Show what is broken' : 'Say “this”';
+  $('coachText').textContent = fix ? 'and say what happened, or tap the button' : `when the camera points at ${an(K().issue)}, or tap the button`;
+  $('coach').hidden = false;
+  clearTimeout(S.coachTimer); S.coachTimer = setTimeout(hideCoach, 7000);
+}
+function hideCoach() { const c = $('coach'); if (c) c.hidden = true; }
+// Friendly, specific errors on the home card instead of alert().
+function notice(msg) { const n = $('homeNotice'); n.textContent = msg; n.hidden = !msg; if (msg) n.scrollIntoView({ block: 'nearest' }); }
+function friendlyError(e) {
+  const name = e?.name || '', m = String(e?.message || e || '');
+  if (e?.busy) return m;
+  if (/passcode/i.test(m)) return 'Enter the passcode first.';
+  if (name === 'NotAllowedError' || /permission|denied/i.test(m)) return 'DefectLah needs your microphone' + (S.photoMode ? '' : ' and camera') + '. Allow access in your browser’s site settings, then try again.';
+  if (name === 'NotFoundError' || /no device|not found/i.test(m)) return 'No camera or microphone found. Try “Use sample photos”, or another device.';
+  if (name === 'NotReadableError') return 'Another app is using your camera or microphone. Close it and try again.';
+  return `Couldn’t connect to Gemini just now. Check your internet and try again. (${m.slice(0, 80)})`;
+}
 function flash() { const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 
 // ---------- start / stop ----------
 async function start(mode) {
   if (S.running) return;
-  S.running = true; S.stopping = false;
+  S.running = true; S.stopping = false; notice('');
   const btn = mode === 'photos' ? $('photosBtn') : $('startBtn'); const label = btn.textContent; document.querySelectorAll('.tabs button').forEach((t) => { t.disabled = true; });
   btn.textContent = 'Connecting…'; btn.disabled = true;
   try {
@@ -517,14 +546,14 @@ async function start(mode) {
     await outCtx.resume(); await micCtx.resume();
     try { await connect(); } catch (err) { trace('Live start failed, retrying once: ' + err.message); await new Promise((r) => setTimeout(r, 800)); await connect(); }
     document.querySelector('.app').classList.add('live');
-    frameLoop(); scanLoop(); nudgeLoop(); watchdog();
+    frameLoop(); scanLoop(); nudgeLoop(); watchdog(); statusLoop(); showCoach();
     $('startBtn').disabled = true; $('logBtn').disabled = false; $('stopBtn').disabled = false;
   } catch (e) {
     S.running = false; setStatus('Error', 'warn'); trace('Start failed: ' + e.message);
     btn.textContent = label; btn.disabled = false; document.querySelectorAll('.tabs button').forEach((t) => { t.disabled = false; });
     if (S.mode === 'fix') { S.mode = 'inspect'; document.querySelector('.app').classList.remove('fix'); }
     if (S.photoMode) { S.photoMode = false; clearInterval(PH.timer); clearInterval(PH.auto); document.querySelector('.app').classList.remove('photos'); }
-    alert(e.busy ? e.message : /passcode/i.test(e.message) ? 'Enter the passcode first.' : 'Could not start: ' + e.message);
+    notice(friendlyError(e));
   }
 }
 function stop() {
@@ -544,7 +573,7 @@ function stop() {
 async function startReport() {
   const logged = S.defects.filter((d) => d.status === 'logged');
   if (!logged.length) return;
-  $('agentBox').hidden = false; $('agentStatus').textContent = 'starting'; $('agentText').textContent = ''; $('agentLinks').innerHTML = '';
+  $('agentBox').hidden = false; $('agentBox').classList.remove('ready'); $('agentBox').classList.add('working'); $('agentStatus').textContent = 'starting'; $('agentText').textContent = 'The Managed Agent is building and checking your report…'; $('agentLinks').innerHTML = ''; $('agentBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   const t0 = now();
   try {
     const r = await api('/api/report', { kind: S.kind, defects: logged.map(({ id, room, element, defect_type, trade, severity, description, box_2d, sightings, note, photo }) => ({ id, room, element, defect_type, trade, severity, description, box_2d, sightings, note, photo })) });
@@ -557,10 +586,21 @@ async function pollReport(t0) {
   try {
     const r = await api('/api/report/' + S.job);
     const secs = Math.round((now() - t0) / 1000);
-    $('agentStatus').textContent = `${r.status || 'running'} · ${secs}s${r.tokens ? ' · ' + r.tokens + ' tokens' : ''}`;
+    $('agentStatus').textContent = r.files?.includes('report.pdf') && r.status !== 'in_progress' ? `ready in ${secs} s` : `${r.status === 'in_progress' || !r.status ? 'working' : r.status}, ${secs} s`;
     if (r.text) $('agentText').textContent = r.text;
     else if (r.manifest) $('agentText').textContent = `${r.manifest.report_count ?? 0} ${K().issues} in the report${(r.manifest.needs_retake || []).length ? `, ${(r.manifest.needs_retake || []).length} need a retake` : ''}. Checked by the agent's validator.`;
-    if (r.files?.length) $('agentLinks').innerHTML = r.files.filter((f) => f !== 'quality.json').map((f) => `<a target="_blank" href="/api/jobs/${S.job}/files/${f}">${f}</a>`).join('');
+    if (r.files?.includes('report.pdf')) {
+      const base = `/api/jobs/${S.job}/files/`;
+      $('agentBox').classList.remove('working'); $('agentBox').classList.add('ready');
+      $('agentLinks').innerHTML = `<a class="btn accent report-open" target="_blank" href="${base}report.pdf">Open PDF report</a>
+        <button id="shareReport" class="btn ghost" type="button">Share</button>
+        ${r.files.includes('report.csv') ? `<a class="report-csv" target="_blank" href="${base}report.csv">Spreadsheet (CSV)</a>` : ''}
+        <p class="fine">Built and checked by a Managed Agent${r.tokens ? `, ${Number(r.tokens).toLocaleString()} tokens` : ''}.</p>`;
+      $('shareReport').onclick = async () => {
+        const url = new URL(base + 'report.pdf', location.href).href;
+        try { if (navigator.share) await navigator.share({ title: K().report_title || 'Report', url }); else { await navigator.clipboard.writeText(url); $('shareReport').textContent = 'Link copied'; } } catch (e) { /* cancelled */ }
+      };
+    }
     const retake = r.manifest?.needs_retake || [];
     if (retake.length && !S.retakeNoted) {
       S.retakeNoted = true;
@@ -685,6 +725,7 @@ const FIX_HANDLERS = {
 };
 
 async function diagnoseNow(args) {
+  hideCoach();
   if (S.diagBusy) return { result: 'busy', instruction: 'Say you are still looking.' };
   S.diagBusy = true; renderFix();
   const fresh = captureFrame();
@@ -848,9 +889,12 @@ function renderFix() {
     confirmed: 'Booked',
     declined: 'Declined',
   }[b.status] || esc(b.status);
-  const lines = (b.transcript || []).slice(-6).map((t) => `<div class="line ${esc(t.who)}"><b>${t.who === 'agent' ? 'Agent' : 'Pro'}</b> ${esc(t.text)}</div>`).join('');
+  const lines = (b.transcript || []).slice(-6).map((t) => `<div class="line ${esc(t.who)}"><b>${t.who === 'agent' ? 'Agent' : cap(b.trade)}</b> ${esc(t.text)}</div>`).join('');
   const ics = b.status === 'confirmed' ? icsFor(b) : null;
-  $('booking').innerHTML = `<section class="booking st-${esc(b.status)}">
+  const stages = ['Link ready', 'Ringing', 'On the call', 'Slot proposed', 'Booked'];
+  const at = { waiting_for_pro: 0, ringing: 1, talking: 2, proposed: 3, confirmed: 4 }[b.status];
+  const strip = at == null ? '' : `<ol class="progress" aria-label="Booking progress">${stages.map((t, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}>${t}</li>`).join('')}</ol>`;
+  $('booking').innerHTML = `<section class="booking st-${esc(b.status)}">${strip}
     <h2 class="group">${head}${b.status === 'talking' ? '<span class="pulse">live</span>' : b.status === 'ringing' ? '<span class="pulse">ringing</span>' : ''}</h2>
     ${b.status === 'waiting_for_pro' ? (b.phone ? `
       <a id="sendMain" class="btn accent big-send ${b.pulse ? 'pulse-once' : ''}" target="_blank" rel="noopener" href="${b.channel === 'sms' ? smsHref(b) : waHref(b)}">Send to the ${esc(b.trade)} on ${b.channel === 'sms' ? 'SMS' : 'WhatsApp'}</a>
@@ -898,6 +942,7 @@ function selectKind(kind) {
   document.querySelector('.app').dataset.kind = kind;
   $('modeTape').textContent = k.tape; $('modeTitle').textContent = k.title; $('modeBlurb').textContent = k.blurb;
   $('startBtn').textContent = k.start; $('sampleBtn').hidden = kind === 'fix';
+  $('modeHint').textContent = kind === 'fix' ? 'Then show what’s broken and say what happened.' : `Then point at ${an(k.issue)} and say “this”.`; notice('');
   $('roomTag').textContent = kind === 'fix' ? 'Fix it' : `${cap(k.area)} not set`;
   $('emptyHint').textContent = `Nothing logged yet. Point the camera at a ${k.issue} and say “this”.`;
   $('countLabel').textContent = k.issues;

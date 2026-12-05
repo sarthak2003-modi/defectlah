@@ -41,8 +41,10 @@
         <div class="mode-actions">
           <button id="startBtn" class="btn accent">Start inspection</button>
           <button id="photosBtn" class="btn ghost" type="button">Use sample photos</button>
-          <label id="sampleBtn" class="btn ghost small">Try a sample video<input id="videoFile" type="file" accept="video/*" hidden></label>
+          <label id="sampleBtn" class="link-btn">Try a sample video<input id="videoFile" type="file" accept="video/*" hidden></label>
         </div>
+        <p id="modeHint" class="mode-hint">Then point at a problem and say “this”.</p>
+        <p id="homeNotice" class="notice" role="alert" hidden></p>
       </article>
       <label id="passWrap" class="pass" hidden><span>Passcode</span><input id="passcode" type="password" autocomplete="off" aria-label="Passcode"></label>
       </div>
@@ -70,6 +72,7 @@
     <button id="nextPhoto" class="photo-nav next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
     <div class="photo-credit" aria-live="polite"><span id="photoCount"></span> Photos: Wikimedia Commons</div>
 
+    <div id="coach" class="coach" hidden><b id="coachTitle">Say “this”</b><span id="coachText">when the camera points at a problem, or tap the button</span></div>
     <div id="caption" class="caption" aria-live="polite"></div>
 
     <div class="hud-bottom">

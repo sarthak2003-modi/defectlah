@@ -23,10 +23,22 @@ deployed app's.
 | 8 | `050_bathroom` + highlight | story | 0:09 | Chipped floor tile → freeze, box, label | |
 | 9 | `055_scan.mp4` | **screen** | 0:12 | Walk without speaking; Live points out a defect you passed; it lands in "Please check". | "It catches what I walk past." |
 | 10 | `060_window` + highlight | story | 0:09 | Cracked window sealant → freeze, box, label | |
-| 11 | `065_report.mp4` | **screen** | 0:15 | "That's all, send it": the Managed Agent builds and checks the PDF. | "A Managed Agent builds the report and refuses blurry photos." |
+| 11 | `065_report.mp4` | **screen** | 0:13 | "That's all, send it": the Managed Agent builds and checks the PDF (wait jump-cut, "48 s later" label). | "A Managed Agent builds the report and refuses blurry photos." |
 | 12 | `070_tabs.mp4` | **screen** | 0:08 | Home: Washroom, Product QC, Rental tabs. | "Same engine for washrooms, product QC and rentals." |
 | 13 | `080_fix.mp4` | **screen** | 0:30 | Fix it: point at a dripping tap → diagnosis → book → second phone answers the DefectLah agent's call → slot → "confirm". | "And it books the right tradesperson for me." |
 | 14 | `090_relax` | story | 0:07 | The couple relaxes on the floor | "Gemini Live, Decision 1, Gemini 4 and a Managed Agent, each doing one job, on Cloud Run." |
 | 15 | end card | auto | 0:03 | | |
 
-Story 48 s + highlights 4.5 s + cards 6 s + screen 105 s ≈ 2:44.
+Story 48 s + highlights 4.5 s + cards 8 s + screen 105 s ≈ 2:45.
+
+## Two cuts from the same clips (`cuts.json`, built with `python3 demo/make_video.py --cuts`)
+- **Cut A, montage:** the full story above, interleaved with the screen recordings. About 2:45.
+- **Cut B, short:** only about 20 s of generated story (door, living room, closing shot) around the same recordings. About 2:15.
+- Until a recording exists in `demo/screen/`, its slot renders as a labelled placeholder card of the planned length, so timing can be judged.
+
+## Edit notes
+- Report slot (`065_report`): jump-cut the Managed Agent wait (first 5 s, last 8 s) with a small "48 s later" tape label.
+- The closing shot and end card carry the three award labels, in the app's tape style:
+  "Gemini 4 Live: talks Singlish, leads the walk, calls the plumber", "Managed Agent: builds and checks the report",
+  "Gemini 4: names and boxes every defect".
+- No unmeasured claims on screen. Real numbers only: Decision 1 about 0.4 s, a card fills in 4–5 s, the report in under a minute.

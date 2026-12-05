@@ -1,0 +1,230 @@
+{
+ "A": [
+  {
+   "title": true,
+   "seconds": 3
+  },
+  {
+   "clip": "010_door"
+  },
+  {
+   "clip": "020_living"
+  },
+  {
+   "screen": "025_start",
+   "seconds": 15,
+   "placeholder": "New flat tab: Live greets you and leads the walk"
+  },
+  {
+   "clip": "030_crack"
+  },
+  {
+   "screen": "035_log",
+   "seconds": 25,
+   "placeholder": "Say \"this\": Decision 1 in ~0.4 s, the card fills in 4-5 s"
+  },
+  {
+   "clip": "040_cabinets"
+  },
+  {
+   "clip": "050_bathroom"
+  },
+  {
+   "screen": "055_scan",
+   "seconds": 12,
+   "placeholder": "The scan catches a defect you walked past"
+  },
+  {
+   "clip": "060_window"
+  },
+  {
+   "screen": "065_report",
+   "seconds": 15,
+   "placeholder": "\"Send it\": the Managed Agent builds the report",
+   "jumpcut": {
+    "head": 5,
+    "tail": 8,
+    "label": "48 s later"
+   }
+  },
+  {
+   "screen": "070_tabs",
+   "seconds": 8,
+   "placeholder": "Washroom, Product QC and Rental tabs"
+  },
+  {
+   "screen": "080_fix",
+   "seconds": 30,
+   "placeholder": "Fix it: the DefectLah agent calls the plumber, you confirm"
+  },
+  {
+   "clip": "090_relax",
+   "labels": [
+    {
+     "text": "Gemini 4: names and boxes every defect",
+     "start": 3.4,
+     "end": 99,
+     "row": 0,
+     "pos": "bottom",
+     "size": 40
+    },
+    {
+     "text": "Managed Agent: builds and checks the report",
+     "start": 1.8,
+     "end": 99,
+     "row": 1,
+     "pos": "bottom",
+     "size": 40
+    },
+    {
+     "text": "Gemini 4 Live: talks Singlish, leads the walk, calls the plumber",
+     "start": 0.3,
+     "end": 99,
+     "row": 2,
+     "pos": "bottom",
+     "size": 40
+    }
+   ]
+  },
+  {
+   "end": true,
+   "line1": "DefectLah",
+   "line2": "Built on Cloud Run with Gemini",
+   "seconds": 5,
+   "labels": [
+    {
+     "text": "Gemini 4: names and boxes every defect",
+     "start": 0,
+     "end": 99,
+     "row": 0,
+     "pos": "bottom",
+     "size": 40
+    },
+    {
+     "text": "Managed Agent: builds and checks the report",
+     "start": 0,
+     "end": 99,
+     "row": 1,
+     "pos": "bottom",
+     "size": 40
+    },
+    {
+     "text": "Gemini 4 Live: talks Singlish, leads the walk, calls the plumber",
+     "start": 0,
+     "end": 99,
+     "row": 2,
+     "pos": "bottom",
+     "size": 40
+    }
+   ]
+  }
+ ],
+ "B": [
+  {
+   "title": true,
+   "seconds": 3
+  },
+  {
+   "clip": "010_door"
+  },
+  {
+   "clip": "020_living"
+  },
+  {
+   "screen": "025_start",
+   "seconds": 15,
+   "placeholder": "New flat tab: Live greets you and leads the walk"
+  },
+  {
+   "screen": "035_log",
+   "seconds": 25,
+   "placeholder": "Say \"this\": Decision 1 in ~0.4 s, the card fills in 4-5 s"
+  },
+  {
+   "screen": "055_scan",
+   "seconds": 12,
+   "placeholder": "The scan catches a defect you walked past"
+  },
+  {
+   "screen": "065_report",
+   "seconds": 15,
+   "placeholder": "\"Send it\": the Managed Agent builds the report",
+   "jumpcut": {
+    "head": 5,
+    "tail": 8,
+    "label": "48 s later"
+   }
+  },
+  {
+   "screen": "070_tabs",
+   "seconds": 8,
+   "placeholder": "Washroom, Product QC and Rental tabs"
+  },
+  {
+   "screen": "080_fix",
+   "seconds": 30,
+   "placeholder": "Fix it: the DefectLah agent calls the plumber, you confirm"
+  },
+  {
+   "clip": "090_relax",
+   "labels": [
+    {
+     "text": "Gemini 4: names and boxes every defect",
+     "start": 3.4,
+     "end": 99,
+     "row": 0,
+     "pos": "bottom",
+     "size": 40
+    },
+    {
+     "text": "Managed Agent: builds and checks the report",
+     "start": 1.8,
+     "end": 99,
+     "row": 1,
+     "pos": "bottom",
+     "size": 40
+    },
+    {
+     "text": "Gemini 4 Live: talks Singlish, leads the walk, calls the plumber",
+     "start": 0.3,
+     "end": 99,
+     "row": 2,
+     "pos": "bottom",
+     "size": 40
+    }
+   ]
+  },
+  {
+   "end": true,
+   "line1": "DefectLah",
+   "line2": "Built on Cloud Run with Gemini",
+   "seconds": 5,
+   "labels": [
+    {
+     "text": "Gemini 4: names and boxes every defect",
+     "start": 0,
+     "end": 99,
+     "row": 0,
+     "pos": "bottom",
+     "size": 40
+    },
+    {
+     "text": "Managed Agent: builds and checks the report",
+     "start": 0,
+     "end": 99,
+     "row": 1,
+     "pos": "bottom",
+     "size": 40
+    },
+    {
+     "text": "Gemini 4 Live: talks Singlish, leads the walk, calls the plumber",
+     "start": 0,
+     "end": 99,
+     "row": 2,
+     "pos": "bottom",
+     "size": 40
+    }
+   ]
+  }
+ ]
+}

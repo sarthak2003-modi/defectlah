@@ -60,15 +60,37 @@ def http(method, url, body=None):
         raise RuntimeError(f"HTTP {e.code} from {url.split('/v1beta1/')[-1]}: {e.read().decode()[:800]}")
 
 
-def gcs_download(uri, dest):
-    """Download gs://bucket/object with the JSON API (gcloud storage cp can stall in Cloud Shell)."""
+def gcs_download(uri, dest, attempts=30):
+    """Download gs://bucket/object with the JSON API, resuming with Range requests when a read stalls."""
+    import socket
     import urllib.parse
     bucket, name = uri[5:].split("/", 1)
     url = f"https://storage.googleapis.com/storage/v1/b/{bucket}/o/{urllib.parse.quote(name, safe='')}?alt=media"
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token()}"})
-    with urllib.request.urlopen(req, timeout=300) as r, open(dest + ".part", "wb") as f:
-        shutil.copyfileobj(r, f)
-    os.replace(dest + ".part", dest)
+    part = dest + ".part"
+    for i in range(attempts):
+        have = os.path.getsize(part) if os.path.exists(part) else 0
+        headers = {"Authorization": f"Bearer {token()}"}
+        if have:
+            headers["Range"] = f"bytes={have}-"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=20) as r, open(part, "ab" if have else "wb") as f:
+                if have and r.status != 206:
+                    f.truncate(0)
+                while True:
+                    chunk = r.read(256 * 1024)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+            os.replace(part, dest)
+            return
+        except urllib.error.HTTPError as e:
+            if e.code == 416:  # already complete
+                os.replace(part, dest)
+                return
+            print(f"    download retry {i + 1}: HTTP {e.code}")
+        except (socket.timeout, TimeoutError, ConnectionError, urllib.error.URLError) as e:
+            print(f"    download stalled at {os.path.getsize(part) if os.path.exists(part) else 0} bytes, resuming ({i + 1})")
+    raise RuntimeError(f"could not download {uri}")
 
 
 def fetch_from(prefix):
@@ -533,6 +555,137 @@ def merge():
         print(f"WARNING: {dur:.0f} s is over the 3:00 limit by {dur - MAX_SECONDS:.0f} s. Trim a screen recording and run --merge-only.")
 
 
+# ---------- cuts: Cut A (montage) and Cut B (short), with placeholders for screen recordings ----------
+
+def _textfile(work, text):
+    path = os.path.join(work, f"t{abs(hash(text)) % 10**8}.txt")
+    with open(path, "w") as f:
+        f.write(text)
+    return path
+
+
+def _font_path():
+    f = os.path.join(HERE, "fonts", "Archivo.ttf")
+    return f if os.path.exists(f) else font()
+
+
+ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30",
+       "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2"]
+
+
+def placeholder(ff, work, dst, text, seconds):
+    fp = _font_path()
+    vf = "format=yuv420p"
+    if fp:
+        t1 = _textfile(work, "Screen recording goes here")
+        t2 = _textfile(work, text)
+        t3 = _textfile(work, f"{seconds:.0f} s slot")
+        vf = (f"drawbox=x=160:y=300:w=1600:h=480:color=0x45494d:t=4,"
+              f"drawtext=fontfile={fp}:textfile={t1}:fontcolor=0xa6a49e:fontsize=40:x=(w-text_w)/2:y=380,"
+              f"drawtext=fontfile={fp}:textfile={t2}:fontcolor=0xedebe6:fontsize=56:x=(w-text_w)/2:y=500,"
+              f"drawtext=fontfile={fp}:textfile={t3}:fontcolor=0xe9a23b:fontsize=36:x=(w-text_w)/2:y=640,format=yuv420p")
+    subprocess.run([ff, "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"color=c=0x34373a:s=1920x1080:r=30:d={seconds}",
+                    "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(seconds), "-vf", vf] + ENC + ["-shortest", dst], check=True)
+
+
+def add_labels(ff, work, src, dst, labels):
+    """Tape-strip labels (app palette) drawn over a normalised 1920x1080 segment. Each label: text, start, end, row."""
+    fp = _font_path()
+    if not fp or not labels:
+        shutil.copy(src, dst)
+        return
+    parts = []
+    for lb in labels:
+        tf = _textfile(work, lb["text"])
+        y = 90 + 92 * int(lb.get("row", 0)) if lb.get("pos", "top") == "top" else 1080 - 150 - 92 * int(lb.get("row", 0))
+        x = "w-text_w-110" if lb.get("align") == "right" else "110"
+        st, en = float(lb.get("start", 0)), float(lb.get("end", 9999))
+        parts.append(f"drawtext=fontfile={fp}:textfile={tf}:fontsize={lb.get('size', 44)}:fontcolor=0x0e2a47:"
+                     f"box=1:boxcolor=0x3d8bd9:boxborderw=18:x={x}:y={y}:enable='between(t,{st},{en})'")
+    subprocess.run([ff, "-y", "-loglevel", "error", "-i", src, "-vf", ",".join(parts)] + ENC + [dst], check=True)
+
+
+def screen_file(name):
+    for p in sorted(glob.glob(os.path.join(SCREEN, name + ".*"))):
+        if p.lower().endswith((".mp4", ".mov", ".webm", ".m4v", ".mkv")):
+            return p
+    return None
+
+
+def build_cut(cut_name, entries):
+    ff = ffmpeg_bin()
+    work = os.path.join(OUT, f"cut{cut_name}")
+    shutil.rmtree(work, ignore_errors=True)
+    os.makedirs(work)
+    segs, k = [], 0
+
+    def nxt():
+        nonlocal k
+        k += 1
+        return os.path.join(work, f"{k:03d}.mp4")
+
+    for e in entries:
+        made = []
+        if e.get("title") or e.get("end"):
+            dst = nxt()
+            card(ff, dst, e.get("line1", "DefectLah"), e.get("line2", "Point, say this, done."), e.get("seconds", 3))
+            made.append(dst)
+        elif e.get("clip"):
+            sid = e["clip"]
+            pieces = [os.path.join(HL, f"{sid}_{x}.mp4") for x in "abc"]
+            srcs = pieces if all(os.path.exists(x) for x in pieces) else [os.path.join(CLIPS, sid + ".mp4")]
+            for src in srcs:
+                if not os.path.exists(src):
+                    print(f"  ({cut_name}) missing clip {sid}, skipped")
+                    continue
+                dst = nxt(); normalise(ff, src, dst); made.append(dst)
+        elif e.get("screen"):
+            src = screen_file(e["screen"])
+            if not src:
+                dst = nxt(); placeholder(ff, work, dst, e.get("placeholder", e["screen"]), e.get("seconds", 10)); made.append(dst)
+                jc = e.get("jumpcut")
+                if jc and jc.get("label"):  # show where the label will sit
+                    lab = nxt(); add_labels(ff, work, dst, lab, [{"text": jc["label"], "start": 0, "end": e.get("seconds", 10), "align": "right"}]); made[-1] = lab
+            else:
+                full = nxt(); normalise(ff, src, full)
+                jc = e.get("jumpcut")
+                if jc:
+                    dur = probe(ff, full)[0]
+                    head, tail = float(jc.get("head", 5)), float(jc.get("tail", 8))
+                    if dur > head + tail + 1:
+                        h = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-i", full, "-t", str(head)] + ENC + [h], check=True)
+                        t = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-ss", str(dur - tail), "-i", full] + ENC + [t], check=True)
+                        tl = nxt(); add_labels(ff, work, t, tl, [{"text": jc.get("label", "later"), "start": 0, "end": 2.5, "align": "right"}])
+                        made += [h, tl]
+                    else:
+                        made.append(full)
+                else:
+                    made.append(full)
+        if e.get("labels") and made:  # labels over the last segment of this entry
+            last = made[-1]; lab = nxt(); add_labels(ff, work, last, lab, e["labels"]); made[-1] = lab
+        segs += made
+    lst = os.path.join(work, "list.txt")
+    with open(lst, "w") as f:
+        f.writelines(f"file '{p}'\n" for p in segs)
+    out = os.path.join(OUT, f"defectlah-cut{cut_name}.mp4")
+    subprocess.run([ff, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", "-movflags", "+faststart", out], check=True)
+    dur = probe(ff, out)[0]
+    real = sum(1 for e in entries if e.get("screen") and screen_file(e["screen"]))
+    print(f"Cut {cut_name}: {out}  {dur:.1f} s  ({real} of {sum(1 for e in entries if e.get('screen'))} screen recordings present)"
+          + ("  OVER 3:00" if dur > MAX_SECONDS else ""))
+    cdir = os.path.join(OUT, "contact"); os.makedirs(cdir, exist_ok=True)
+    subprocess.run([ff, "-y", "-loglevel", "error", "-i", out, "-vf", f"fps=1/{max(2, dur / 24):.2f},scale=320:-2,tile=6x4",
+                    "-frames:v", "1", "-q:v", "4", os.path.join(cdir, f"cut{cut_name}.jpg")], check=False)
+    return out, dur
+
+
+def build_cuts(which):
+    with open(os.path.join(HERE, "cuts.json")) as f:
+        cuts = json.load(f)
+    for name in (which or list(cuts)):
+        build_cut(name, cuts[name])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--project", help="Google Cloud project that pays for Vertex AI")
@@ -540,6 +693,7 @@ def main():
     ap.add_argument("--bucket", help="gs:// bucket for the clips (default: gs://PROJECT-defectlah-demo, created if missing)")
     ap.add_argument("--only", help="comma-separated shot ids to generate")
     ap.add_argument("--merge-only", action="store_true")
+    ap.add_argument("--cuts", nargs="*", help="build the cuts in cuts.json (default: all), e.g. --cuts A B")
     ap.add_argument("--fetch-from", help="gs://bucket/clips-XXXX: download clips already generated there, then check them")
     ap.add_argument("--highlights", action="store_true", help="call Gemini 4 on frames of the highlight shots and build freeze-frame inserts")
     ap.add_argument("--hold", type=float, default=1.5, help="seconds to hold each highlight")
@@ -550,6 +704,9 @@ def main():
     args = ap.parse_args()
     with open(os.path.join(HERE, "shots.json")) as f:
         cfg = json.load(f)
+    if args.cuts is not None:
+        build_cuts(args.cuts)
+        return
     if args.fetch_from:
         fetch_from(args.fetch_from.rstrip("/"))
         check(cfg)

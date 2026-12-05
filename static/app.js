@@ -304,12 +304,14 @@ async function scanLoop() {
   S.scanBusy = true;
   const f = S.ring[S.ring.length - 1];
   try {
-    const g = await api('/api/check', { image: f.b64, known: known(), kind: S.kind });
+    // Pending suggestions count as known, so the scan does not suggest the same thing again and again.
+    const seen = [...known(), ...S.suggestions.map((x) => ({ id: 1000 + x.sid, description: x.description || '', room: x.room || '' }))];
+    const g = await api('/api/check', { image: f.b64, known: seen, kind: S.kind });
     S.stats.framesChecked++; S.stats.gateMs.push(g.ms); render();
     const isNew = !g.which || g.which === 'new' || (g.whichProb ?? 0) < 0.5;
     if (g.defect > 0.85 && (g.usable ?? 1) > 0.5 && isNew) {
       S.stats.framesToHydrogen++;
-      const tr = await api('/api/triage', { frames: [f.b64], note: '(no comment from the user; background scan)', room: S.room, known: known(), kind: S.kind });
+      const tr = await api('/api/triage', { frames: [f.b64], note: '(no comment from the user; background scan)', room: S.room, known: seen, kind: S.kind });
       S.stats.hydrogenMs.push(tr.ms);
       if (tr.is_defect && !tr.duplicate_of) {
         const sid = S.suggestions.length + 1;

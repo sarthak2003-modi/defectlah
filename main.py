@@ -154,6 +154,9 @@ async def token(req: Request):
                 "expire_time": now + datetime.timedelta(minutes=30),
                 "new_session_expire_time": now + datetime.timedelta(minutes=1),
                 "live_connect_constraints": {"model": LIVE_MODEL},
+                # Lock only the model. Without this, the token locks EVERY setting to defaults and the
+                # browser's system prompt and tools are silently ignored (no tool calls at all).
+                "lock_additional_fields": [],
                 "http_options": {"api_version": "v1beta"},
             }
         )
@@ -543,7 +546,9 @@ async def booking_token(bid: str):
     tok = await asyncio.to_thread(lambda: client.auth_tokens.create(config={
         "uses": 1, "expire_time": now + datetime.timedelta(minutes=15),
         "new_session_expire_time": now + datetime.timedelta(minutes=1),
-        "live_connect_constraints": {"model": LIVE_MODEL}, "http_options": {"api_version": "v1beta"}}))
+        "live_connect_constraints": {"model": LIVE_MODEL},
+        "lock_additional_fields": [],  # lock only the model, as in /api/token
+        "http_options": {"api_version": "v1beta"}}))
     BOOKINGS[bid]["status"] = "talking"
     return {"token": tok.name, "model": LIVE_MODEL}
 

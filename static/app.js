@@ -20,6 +20,7 @@ const FIX_KIND = { tab: 'Fix it', tape: 'Repair', title: 'Fix something broken',
   blurb: 'Show a leaking tap, a stuck door or a dead switch. DefectLah works out what is wrong and walks you through the fix, or books the right person for you: a plumber, an electrician or a handyman.' };
 function K() { return S.kind === 'fix' ? { ...FALLBACK_KIND, ...FIX_KIND } : (S.kinds?.[S.kind] || FALLBACK_KIND); }
 const cap = (w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : '');
+const an = (w) => `${/^[aeiou]/i.test(String(w || '')) ? 'an' : 'a'} ${w}`;
 const canvas = document.createElement('canvas');
 let micCtx, outCtx, worklet, outTime = 0, playing = [];
 
@@ -122,7 +123,7 @@ TOOLS
 STYLE
 - One short sentence per turn, two at most. Their hands are busy.
 - Understand Singlish and code-switching. Reply in the language they use; default to English. Friendly, confident, no filler.
-Current ${k.area}: ${S.room || 'not set'}. ${cap(k.issues)} logged so far: ${summary}.`;
+${k.issue !== 'defect' ? `Call them ${k.issues} (never "defects"); the tool is named log_defect only for historical reasons.\n` : ''}Current ${k.area}: ${S.room || 'not set'}. ${cap(k.issues)} logged so far: ${summary}.`;
 }
 function inspectTools() {
   const k = K();
@@ -244,11 +245,11 @@ async function logDefect(args, source) {
     } catch (e) { trace(`#${id} gate skipped: ${e.message}`); }
 
     if (gate?.defect != null && gate.defect < 0.15 && !args.force) {
-      reject(d, `Not a ${K().issue} (p ${pct(gate.defect)})`);
+      reject(d, `Not ${an(K().issue)} (p ${pct(gate.defect)})`);
       ev.outcome = 'not_defect';
-      return { result: 'not_a_defect', probability: gate.defect, instruction: `Tell the user briefly that this does not look like a ${K().issue} (for example ${K().not_issue || 'a shadow'}), and that they can say "log it anyway".` };
+      return { result: 'not_a_defect', probability: gate.defect, instruction: `Tell the user briefly that this does not look like ${an(K().issue)} (for example ${K().not_issue || 'a shadow'}), and that they can say "log it anyway".` };
     }
-    if (gate?.usable != null && gate.usable < 0.2) {
+    if (gate?.usable != null && gate.usable < 0.2 && !args.force) {
       reject(d, `Photo too blurry (usable ${pct(gate.usable)})`);
       ev.outcome = 'retake';
       return { result: 'photo_unclear', instruction: 'Tell the user the photo is too blurry or too dark; ask them to hold steady, move closer and say "this" again.' };
@@ -264,13 +265,13 @@ async function logDefect(args, source) {
     trace(`#${id} Gemini 4 Hydrogen: "${tr.description}" [${tr.trade}, ${tr.severity}] (${tr.ms} ms)`);
     if (tr.duplicate_of && S.defects.some((x) => x.id === tr.duplicate_of && x.status === 'logged')) return mergeInto(d, tr.duplicate_of, ev, 'Hydrogen');
     if (tr.is_defect === false && !args.force) {
-      reject(d, `Not a ${K().issue}: ` + (tr.description || ''));
+      reject(d, `Not ${an(K().issue)}: ` + (tr.description || ''));
       ev.outcome = 'not_defect';
-      return { result: 'not_a_defect', instruction: `Tell the user briefly that this does not look like a ${K().issue}, and that they can say "log it anyway".` };
+      return { result: 'not_a_defect', instruction: `Tell the user briefly that this does not look like ${an(K().issue)}, and that they can say "log it anyway".` };
     }
     Object.assign(d, {
       status: 'logged', photo: frames[tr.frame] || fresh, box_2d: tr.box_2d, defect_type: tr.defect_type, element: tr.element,
-      room: tr.room || d.room, trade: tr.trade, severity: tr.severity, description: tr.description,
+      room: d.room || tr.room, trade: tr.trade, severity: tr.severity, description: tr.description,
       gate: gate?.defect, gateMs: gate?.ms, hMs: tr.ms, ms: Math.round(now() - t0),
     });
     flash();
@@ -300,7 +301,7 @@ async function scanLoop() {
   if (!S.running) return;
   setTimeout(scanLoop, 2000);
   if (S.mode === 'fix' || !$('scanToggle').checked || S.scanBusy || S.logging || !S.ring.length) return;
-  if (Date.now() - S.lastLogAt < 8000 || Date.now() - S.lastMissAt < 20000) return;
+  if (Date.now() - S.lastLogAt < 20000 || Date.now() - S.lastMissAt < 20000) return;
   S.scanBusy = true;
   const f = S.ring[S.ring.length - 1]; const scanStart = Date.now();
   try {
@@ -320,7 +321,7 @@ async function scanLoop() {
         S.events.push({ type: 'suggestion', sid, vt: f.vt, gate: g, triage: tr });
         trace(`Scan: possible miss "${tr.description}" (defect ${pct(g.defect)}, ${g.ms} ms + ${tr.ms} ms)`);
         render();
-        appNote(`The background scan spotted a possible ${K().issue} the user did not mention: ${tr.description} (${s.room}). At the next natural pause, tell the user in one short sentence and ask if they want it logged. If yes, call log_defect with suggestion_id ${sid}.`);
+        appNote(`The background scan spotted a possible ${K().issue} the user did not mention: ${tr.description} (${s.room}). At the next natural pause, tell the user in one short sentence and ask if they want it logged. Only after they say yes, call log_defect with suggestion_id ${sid}; do not log it before they answer.`);
       }
     }
   } catch (e) { /* scan is best effort */ } finally { S.scanBusy = false; }
@@ -410,7 +411,7 @@ async function start(mode) {
       await setupAudio((ctx) => ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())));
     }
     await outCtx.resume(); await micCtx.resume();
-    await connect();
+    try { await connect(); } catch (err) { trace('Live start failed, retrying once: ' + err.message); await new Promise((r) => setTimeout(r, 800)); await connect(); }
     document.querySelector('.app').classList.add('live');
     frameLoop(); scanLoop(); nudgeLoop();
     $('startBtn').disabled = true; $('logBtn').disabled = false; $('stopBtn').disabled = false;
@@ -428,6 +429,8 @@ function stop() {
   video.srcObject?.getTracks().forEach((t) => t.stop());
   try { micCtx?.close(); } catch (e) {}
   stopPlayback(); setStatus('Stopped', 'off');
+  document.querySelectorAll('.tabs button').forEach((t) => { t.disabled = false; });
+  setTimeout(() => { $('stopBtn').textContent = 'Home'; $('stopBtn').disabled = false; $('stopBtn').onclick = () => { location.href = location.pathname + location.search; }; }, 0);
   $('startBtn').disabled = false; $('logBtn').disabled = true; $('stopBtn').disabled = true;
 }
 
@@ -450,6 +453,7 @@ async function pollReport(t0) {
     const secs = Math.round((now() - t0) / 1000);
     $('agentStatus').textContent = `${r.status || 'running'} · ${secs}s${r.tokens ? ' · ' + r.tokens + ' tokens' : ''}`;
     if (r.text) $('agentText').textContent = r.text;
+    else if (r.manifest) $('agentText').textContent = `${r.manifest.report_count ?? 0} ${K().issues} in the report${(r.manifest.needs_retake || []).length ? `, ${(r.manifest.needs_retake || []).length} need a retake` : ''}. Checked by the agent's validator.`;
     if (r.files?.length) $('agentLinks').innerHTML = r.files.filter((f) => f !== 'quality.json').map((f) => `<a target="_blank" href="/api/jobs/${S.job}/files/${f}">${f}</a>`).join('');
     const retake = r.manifest?.needs_retake || [];
     if (retake.length && !S.retakeNoted) {
@@ -554,7 +558,8 @@ const FIX_TOOLS = [{
         owner_name: { type: 'STRING', description: 'The owner\'s first name' },
         area: { type: 'STRING', description: 'Neighbourhood only, e.g. Punggol' },
         availability: { type: 'STRING', description: 'When the owner is free, in their words' },
-        trade: { type: 'STRING', description: 'plumber, electrician, handyman, aircon technician, appliance repair or locksmith' } }, required: ['owner_name', 'availability'] } },
+        trade: { type: 'STRING', description: 'plumber, electrician, handyman, aircon technician, appliance repair or locksmith' },
+        problem: { type: 'STRING', description: 'One sentence on what is broken, in case nothing was diagnosed' } }, required: ['owner_name', 'availability'] } },
     { name: 'confirm_booking', behavior: 'NON_BLOCKING', description: 'The owner accepts or rejects the slot the tradesperson proposed.',
       parameters: { type: 'OBJECT', properties: { confirm: { type: 'BOOLEAN' } }, required: ['confirm'] } },
   ],
@@ -590,11 +595,11 @@ async function bookPro(a) {
   try {
     const r = await api('/api/bookings', {
       owner: a.owner_name || 'the owner', area: a.area || '', availability: a.availability || '',
-      trade: a.trade || d.trade || 'handyman', problem: d.problem ? `${d.item}: ${d.problem}` : (a.note || 'Something broken at home'),
-      summary: d.summary_for_pro || '', urgency: d.urgency || '', photo: d.photo || S.ring[S.ring.length - 1]?.b64 || '',
+      trade: a.trade || d.trade || 'handyman', problem: d.problem ? `${d.item}: ${d.problem}` : (a.problem || a.note || 'Something broken at home'),
+      summary: d.summary_for_pro || a.problem || '', urgency: d.urgency || '', photo: d.photo || S.ring[S.ring.length - 1]?.b64 || '',
     });
     S.booking = { id: r.id, link: r.link, owner: a.owner_name || 'the owner', area: a.area || '', availability: a.availability || '', trade: a.trade || d.trade || 'handyman', status: 'waiting_for_pro', transcript: [], proposal: null, proNoted: false, phone: '' };
-    trace(`Booking link created for a ${S.booking.trade}: ${r.link}`);
+    trace(`Booking link created for ${an(S.booking.trade)}: ${r.link}`);
     renderFix(); pollBooking();
     return { result: 'created', instruction: `Tell the user in one sentence that the link is ready on screen: send it to the ${S.booking.trade} by WhatsApp or SMS, and you will tell them when the ${S.booking.trade} proposes a slot.` };
   } catch (e) {
@@ -644,7 +649,7 @@ function icsFor(b) {
     `DESCRIPTION:${(S.diag?.problem || '').replace(/[\n,;]/g, ' ')}${p.pro_phone ? ' Contact ' + p.pro_phone : ''}${p.fee ? ' Quoted ' + p.fee : ''}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }
 function shareText(b) {
-  return `Hi, I'm the DefectLah agent, an AI assistant authorised by ${b.owner} to book a ${b.trade}. The job: ${S.diag?.problem || 'a repair at home'}${b.area ? ' in ' + b.area : ''}. Tap to talk to me for a minute and pick a slot: ${b.link}`;
+  return `Hi, I'm the DefectLah agent, an AI assistant authorised by ${b.owner} to book ${an(b.trade)}. The job: ${S.diag?.problem || 'a repair at home'}${b.area ? ' in ' + b.area : ''}. Tap to talk to me for a minute and pick a slot: ${b.link}`;
 }
 function waNumber(n) { const d = String(n || '').replace(/\D/g, ''); return d.length === 8 ? '65' + d : d; }
 
@@ -670,7 +675,7 @@ function renderFix() {
         ${steps ? `<ol class="steps">${steps}</ol>` : ''}
         ${d.tools?.length ? `<div class="chips">${d.tools.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
         <div class="path"><span><b>Gemini 4</b> ${(d.ms / 1000).toFixed(1)} s</span>${d.decision ? `<span><b>Decision 1</b> ${esc(d.decision.route)}${probs ? ' (' + esc(probs) + ')' : ''}</span>` : ''}</div>
-        ${canBook ? `<button id="bookOpen" class="btn small ${d.route === 'diy' ? 'ghost' : 'accent'}">${d.route === 'diy' ? 'Book a pro instead' : 'Book a ' + esc(d.trade)}</button>` : ''}
+        ${canBook ? `<button id="bookOpen" class="btn small ${d.route === 'diy' ? 'ghost' : 'accent'}">${d.route === 'diy' ? 'Book a pro instead' : 'Book ' + esc(an(d.trade))}</button>` : ''}
       </div></article>
       ${canBook ? `<form id="bookForm" class="book-form" hidden>
         <label>Your first name<input name="owner_name" required autocomplete="given-name"></label>
@@ -707,7 +712,7 @@ function renderFix() {
         <a class="btn small accent" target="_blank" rel="noopener" href="https://wa.me/${waNumber(b.phone)}?text=${encodeURIComponent(shareText(b))}">WhatsApp</a>
         <a class="btn small ghost" href="sms:${esc(b.phone)}${/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(shareText(b))}">SMS</a>
         <button id="copyLink" class="btn small ghost">Copy link</button>
-        <a class="btn small ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(b.trade + ' near ' + (b.area || 'me') + ' Singapore')}">Find a ${esc(b.trade)}</a>
+        <a class="btn small ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(b.trade + ' near ' + (b.area || 'me') + ' Singapore')}">Find ${esc(an(b.trade))}</a>
       </div><div id="qr" class="qr"></div>` : ''}
     ${lines ? `<div class="convo">${lines}</div>` : ''}
     ${p ? `<dl class="proposal"><dt>When</dt><dd>${esc(p.when_text)}</dd>${p.fee ? `<dt>Quote</dt><dd>${esc(p.fee)}</dd>` : ''}${p.pro_name ? `<dt>Who</dt><dd>${esc(p.pro_name)}${p.pro_phone ? ', ' + esc(p.pro_phone) : ''}</dd>` : ''}${p.notes ? `<dt>Notes</dt><dd>${esc(p.notes)}</dd>` : ''}</dl>` : ''}

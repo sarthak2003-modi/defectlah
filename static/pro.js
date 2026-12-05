@@ -16,17 +16,18 @@ function b64FromBuffer(buf) {
 async function post(path, body) {
   return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then((r) => r.json());
 }
-function today() { return new Date().toLocaleDateString('en-SG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Singapore' }); }
+function today() { return new Date().toLocaleString('en-SG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Singapore' }); }
+const an = (w) => `${/^[aeiou]/i.test(String(w || '')) ? 'an' : 'a'} ${w}`;
 
 async function load() {
   const r = await fetch('/api/bookings/' + bid);
   if (!r.ok) { $('auth').textContent = 'This booking link has expired.'; return; }
   B = await r.json();
-  $('auth').textContent = `An AI assistant calling for ${B.owner} to book a ${B.trade}`;
+  $('auth').textContent = `An AI assistant calling for ${B.owner} to book ${an(B.trade)}`;
   $('callAbout').textContent = [B.problem, B.area].filter(Boolean).join(', ');
   ['answerBtn', 'declineBtn', 'textBtn'].forEach((id) => { $(id).disabled = false; });
   if (['waiting_for_pro', 'declined_by_pro'].includes(B.status)) post(`/api/bookings/${bid}/ring`, { state: 'ringing' });
-  $('tradeStrip').textContent = `Job for a ${B.trade}`;
+  $('tradeStrip').textContent = `Job for ${an(B.trade)}`;
   $('problem').textContent = B.problem;
   $('summary').textContent = B.summary;
   $('area').textContent = B.area || 'Shared after booking';
@@ -61,7 +62,7 @@ function renderState() {
 }
 
 function prompt() {
-  return `You are the DefectLah booking agent, an AI voice assistant. ${B.owner}, a home owner in Singapore, has authorised you to arrange a ${B.trade} visit for them. You are now speaking with the ${B.trade}.
+  return `You are the DefectLah booking agent, an AI voice assistant. ${B.owner}, a home owner in Singapore, has authorised you to arrange ${an(B.trade)} visit for them. You are now speaking with the ${B.trade}.
 Open with exactly: "Hi, I'm the DefectLah agent, an AI assistant authorised by ${B.owner} to book this appointment." Then describe the job in one or two sentences and ask when they could come.
 The job: ${B.problem}. ${B.summary}
 Area: ${B.area || 'not given'}. Urgency: ${B.urgency || 'not given'}. ${B.owner} is free: ${B.availability || 'flexible'}.
@@ -70,7 +71,7 @@ When agreed, read the slot back once, then call propose_appointment. Then say ${
 Listen actively: when they answer, repeat back the key detail in a few words ("Saturday 10 am, okay") and move to the next goal. Never ask again for something they already said. If they give a counter-offer outside the owner's availability, say you will check with ${B.owner} and include it in notes.
 Rules: polite, brief, one or two sentences per turn. You are an AI, say so if asked. Never share ${B.owner}'s full address or phone number; the address comes after confirmation. You only collect a quote; never agree to a price on ${B.owner}'s behalf. If they cannot do it, thank them and call propose_appointment with when_text "not available" and the reason in notes.
 Understand Singlish. Messages that start with "(App note" come from the app, not the ${B.trade}.
-Today is ${today()}, Singapore time (UTC+08:00).`;
+It is now ${today()}, Singapore time (UTC+08:00). Never agree a time that has already passed: a weekday name means the next one still ahead (if today is Saturday and it is past that time, "Saturday" means next Saturday; say the date out loud to confirm). Always say the full date when you read the slot back.`;
 }
 const TOOLS = [{
   functionDeclarations: [{

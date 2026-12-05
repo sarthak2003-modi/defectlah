@@ -13,7 +13,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Image as RLImage, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-MIN_SHARPNESS = 60.0
+MIN_SHARPNESS = 25.0
 MIN_BRIGHTNESS = 40.0
 FIELDS = ["id", "room", "element", "defect_type", "description", "trade", "severity", "sightings"]
 

@@ -16,12 +16,15 @@ os.makedirs(DST, exist_ok=True)
 os.makedirs(VIEW, exist_ok=True)
 
 
-def grab(clip, t, dst):
+def grab(clip, t, dst, crop=""):
     subprocess.run([ff, "-y", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", clip, "-frames:v", "1",
-                    "-vf", "scale=1280:-2", "-q:v", "2", dst], check=True)
+                    "-vf", crop + "scale=1280:-2", "-q:v", "2", dst], check=True)
 
 
-WALL_AT = float(os.environ.get("WALL_AT", "0.5"))
+# 020_living always has the couple in it; the clean-wall decoy is the empty sunlit wall to their right.
+WALL_AT = float(os.environ.get("WALL_AT", "0.1"))
+WALL_CROP = "crop=iw*0.42:ih:iw*0.44:0,"
+TAP_AT = os.environ.get("TAP_AT")
 for name, sid in [("wall", "020_living"), ("crack", "030_crack"), ("chip", "050_bathroom"),
                   ("sealant", "060_window"), ("tap", "075_tap")]:
     clip = os.path.join(CLIPS, sid + ".mp4")
@@ -30,14 +33,17 @@ for name, sid in [("wall", "020_living"), ("crack", "030_crack"), ("chip", "050_
         continue
     dur = info(ff, clip)["duration"]
     hl = os.path.join(HL, sid + ".json")
+    if name in ("wall", "tap"):
+        for f in (0.1, 0.3, 0.5, 0.7, 0.9):
+            grab(clip, dur * f, os.path.join(VIEW, f"{name}_{int(f * 100)}.jpg"))
     if name == "wall":
         t = dur * WALL_AT
-        for f in (0.1, 0.3, 0.5, 0.7, 0.9):
-            grab(clip, dur * f, os.path.join(VIEW, f"wall_{int(f * 100)}.jpg"))
+    elif name == "tap" and TAP_AT:
+        t = dur * float(TAP_AT)
     else:
         t = json.load(open(hl))["t"] if os.path.exists(hl) else dur * 0.8
     out = os.path.join(DST, name + ".jpg")
-    grab(clip, t, out)
+    grab(clip, t, out, WALL_CROP if name == "wall" else "")
     shutil.copy(out, os.path.join(VIEW, name + ".jpg"))
     print(f"{name}: {sid} t={t:.2f}s of {dur:.1f}s -> {out}")
 print("FRAMES-DONE")

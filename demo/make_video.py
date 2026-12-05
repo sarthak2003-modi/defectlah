@@ -329,13 +329,20 @@ def draw_overlay(src_jpg, dst_png, res, n):
     sd.text((W * 0.02, W * 0.012 + f1.size), meta, font=f2, fill=(14, 42, 71))
     strip = strip.rotate(2.5, expand=True, resample=Image.BICUBIC)
     sx = int(min(max(bx[0], W * 0.03), W - strip.width - W * 0.03))
-    sy = int(bx[1] - strip.height - H * 0.02) if bx[1] - strip.height - H * 0.02 > H * 0.03 else int(min(bx[3] + H * 0.02, H - strip.height - H * 0.03))
+    margin = H * 0.02
+    if bx[1] - strip.height - margin > H * 0.03:            # room above the box
+        sy = int(bx[1] - strip.height - margin)
+    elif bx[3] + margin + strip.height < H * 0.86:           # room below, clear of the chip row
+        sy = int(bx[3] + margin)
+    else:                                                    # tall box: inside it, near the top
+        sy = int(max(bx[1] + margin, H * 0.03))
+        sx = int(min(max(bx[0] + W * 0.02, W * 0.03), W - strip.width - W * 0.03))
     im.paste(strip, (sx, sy), strip)
     chip = "Gemini 4 named and boxed this frame"
     f3 = load_font(max(12, W // 80))
-    d.rounded_rectangle([W * 0.03, H * 0.9, W * 0.03 + d.textlength(chip, font=f3) + W * 0.02, H * 0.9 + f3.size + H * 0.025],
-                        radius=8, fill=(42, 44, 46))
-    d.text((W * 0.04, H * 0.9 + H * 0.012), chip, font=f3, fill=(237, 235, 230))
+    cw = d.textlength(chip, font=f3) + W * 0.02
+    d.rounded_rectangle([W - W * 0.03 - cw, H * 0.9, W - W * 0.03, H * 0.9 + f3.size + H * 0.025], radius=8, fill=(42, 44, 46))
+    d.text((W - W * 0.03 - cw + W * 0.01, H * 0.9 + H * 0.012), chip, font=f3, fill=(237, 235, 230))
     im.save(dst_png)
 
 
@@ -353,12 +360,21 @@ def highlights(args, cfg):
             continue
         dur = info(ff, clip)["duration"]
         done = False
-        for frac in s.get("hl_at", [0.8, 0.6, 0.92, 0.45]):
+        saved = os.path.join(HL, s["id"] + ".json")
+        fracs = s.get("hl_at", [0.8, 0.6, 0.92, 0.45])
+        if os.path.exists(saved) and not getattr(args, "fresh", False):
+            with open(saved) as f:
+                prev = json.load(f)
+            fracs = [prev["t"] / dur] + [x for x in fracs if abs(x * dur - prev["t"]) > 0.05]
+        for frac in fracs:
             t = round(dur * frac, 2)
             jpg = os.path.join(HL, f"{s['id']}_{int(frac * 100)}.jpg")
             subprocess.run([ff, "-y", "-loglevel", "error", "-ss", str(t), "-i", clip, "-frames:v", "1", "-q:v", "2", jpg], check=True)
             try:
-                res = gemini4(args.project, model, jpg, s.get("hl_note", "this"), s.get("hl_room", ""))
+                if os.path.exists(saved) and not getattr(args, "fresh", False) and abs(json.load(open(saved))["t"] - t) < 0.05:
+                    res = json.load(open(saved)); res.setdefault("_ms", 0); res["_endpoint"] = "saved result"
+                else:
+                    res = gemini4(args.project, model, jpg, s.get("hl_note", "this"), s.get("hl_room", ""))
             except Exception as e:
                 print(f"  {s['id']} @ {t}s: {e}")
                 break
@@ -705,6 +721,7 @@ def main():
     ap.add_argument("--fetch-from", help="gs://bucket/clips-XXXX: download clips already generated there, then check them")
     ap.add_argument("--highlights", action="store_true", help="call Gemini 4 on frames of the highlight shots and build freeze-frame inserts")
     ap.add_argument("--hold", type=float, default=1.5, help="seconds to hold each highlight")
+    ap.add_argument("--fresh", action="store_true", help="with --highlights: ignore saved Gemini 4 results and call again")
     ap.add_argument("--check-only", action="store_true", help="only write specs and contact sheets for existing clips")
     ap.add_argument("--redo", action="store_true", help="with --only: move the existing clip aside and generate it again")
     ap.add_argument("--no-merge", action="store_true")

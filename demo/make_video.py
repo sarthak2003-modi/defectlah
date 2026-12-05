@@ -61,7 +61,15 @@ def http(method, url, body=None):
 
 
 def gcs_download(uri, dest, attempts=30):
-    """Download gs://bucket/object with the JSON API, resuming with Range requests when a read stalls."""
+    """Download gs://bucket/object. gsutil first (reliable in Cloud Shell), then the JSON API with Range resume."""
+    for _ in range(3):
+        try:
+            r = subprocess.run(["gsutil", "-q", "cp", uri, dest + ".gs"], capture_output=True, text=True, timeout=180)
+            if r.returncode == 0 and os.path.getsize(dest + ".gs") > 0:
+                os.replace(dest + ".gs", dest)
+                return
+        except (subprocess.TimeoutExpired, FileNotFoundError):
+            pass
     import socket
     import urllib.parse
     bucket, name = uri[5:].split("/", 1)

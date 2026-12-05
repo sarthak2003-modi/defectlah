@@ -51,12 +51,7 @@
    "screen": "065_report",
    "seconds": 10,
    "placeholder": "\"Send it\": the Managed Agent builds the report",
-   "jumpcut": {
-    "head": 4,
-    "tail": 6,
-    "label": "48 s later",
-    "size": 70
-   }
+   "max": 12
   },
   {
    "screen": "070_tabs",
@@ -117,12 +112,7 @@
    "screen": "065_report",
    "seconds": 10,
    "placeholder": "\"Send it\": the Managed Agent builds the report",
-   "jumpcut": {
-    "head": 4,
-    "tail": 6,
-    "label": "48 s later",
-    "size": 70
-   }
+   "max": 12
   },
   {
    "screen": "070_tabs",

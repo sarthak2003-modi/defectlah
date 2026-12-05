@@ -46,17 +46,17 @@ Return ONLY JSON:
 Any major artifact means pass=false."""
 
 
-def gemini_video(project, model, path, prompt, style, tries=3):
+def gemini_video(project, model, path, prompt, style, tries=4, fps=2):
     with open(path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode()
     text = PROMPT.format(prompt=prompt.replace('"', "'"), style=style)
     url = f"https://aiplatform.googleapis.com/v1/projects/{project}/locations/global/publishers/google/models/{model}:generateContent"
     errors = []
     for attempt in range(tries):
-        with_fps = attempt == 0
+        with_fps = attempt < tries - 1
         part = {"inlineData": {"mimeType": "video/mp4", "data": b64}}
         if with_fps:
-            part["videoMetadata"] = {"fps": 4}
+            part["videoMetadata"] = {"fps": fps}
         body = {"contents": [{"role": "user", "parts": [part, {"text": text}]}],
                 "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}}
         try:
@@ -67,8 +67,10 @@ def gemini_video(project, model, path, prompt, style, tries=3):
             out.update({"_model": model, "_ms": int((time.time() - t0) * 1000), "_fps4": with_fps})
             return out
         except Exception as e:
-            errors.append(f"try {attempt + 1}: {str(e)[:300]}")
-            time.sleep(3 * (attempt + 1))
+            msg = str(e)
+            code = msg.split("HTTP ")[1][:3] if "HTTP " in msg else msg[:60]
+            errors.append(f"try {attempt + 1}: {code}")
+            time.sleep(30 * (attempt + 1) if "429" in code else 3)
     raise RuntimeError(" | ".join(errors))
 
 
@@ -103,6 +105,8 @@ def main():
     ap.add_argument("--model", default="gemini-4-argon", help="falls back to gemini-4-hydrogen if this fails")
     ap.add_argument("--ids", default="")
     ap.add_argument("--no-gemini", action="store_true", help="only make the frame sheets")
+    ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--fps", type=float, default=2)
     args = ap.parse_args()
     cfg = json.load(open(os.path.join(mv.HERE, "shots.json")))
     shots = {s["id"]: s for s in cfg["shots"]}
@@ -120,7 +124,7 @@ def main():
             errs = []
             for model in [args.model, "gemini-4-hydrogen"]:
                 try:
-                    res = gemini_video(args.project, model, path, shots.get(sid, {}).get("prompt", ""), cfg.get("style", ""))
+                    res = gemini_video(args.project, model, path, shots.get(sid, {}).get("prompt", ""), cfg.get("style", ""), fps=args.fps)
                     break
                 except Exception as e:
                     errs.append(f"{model}: {e}")
@@ -129,7 +133,7 @@ def main():
         return sid, dur, sheet_files, res
 
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
         results = list(pool.map(one, paths))
     for sid, dur, sheet_files, res in results:
         majors = [a for a in res.get("artifacts", []) if a.get("severity") == "major"]

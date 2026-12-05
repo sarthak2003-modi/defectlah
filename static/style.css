@@ -464,3 +464,14 @@ body.pro .job h2 { font-size: 20px; line-height: 1.25; margin: 0; font-variation
 @media (max-width: 960px) {
   .app.photos.live .photo-nav { width: 46px; height: 46px; }
 }
+
+/* one-tap send of the booking link */
+.big-send { display: flex; width: 100%; justify-content: center; margin-top: 12px; padding: 16px 20px; font-size: 17px; font-weight: 700; text-decoration: none; border-radius: var(--radius-l); }
+.big-send.pulse-once { animation: sendPulse 1.1s ease-out 2; }
+@keyframes sendPulse { 0% { box-shadow: 0 0 0 0 rgba(76, 195, 138, .55); } 100% { box-shadow: 0 0 0 16px rgba(76, 195, 138, 0); } }
+.send-alt { display: inline-block; margin-top: 10px; color: var(--chalk); font-size: 14px; text-underline-offset: 3px; }
+.sent-note { margin: 10px 0 0; font-size: 14px; color: #4cc38a; }
+@media (prefers-reduced-motion: reduce) { .big-send.pulse-once { animation: none; } }
+.job-extra { margin-top: 8px !important; font-size: 13px !important; }
+.job-extra dd { font-weight: 500 !important; color: var(--chalk); }
+.job-extra:empty { display: none; }

@@ -33,6 +33,8 @@ async function load() {
   $('area').textContent = B.area || 'Shared after booking';
   $('avail').textContent = B.availability || 'Flexible';
   $('urgency').textContent = B.urgency || 'Not given';
+  const extra = [['Likely cause', B.likely_cause], ['Tried already', B.diy_tried ? (B.diy_progress || 'Yes, a DIY fix') : ''], ['Safety', B.safety]].filter(([, v]) => v);
+  $('extra').innerHTML = extra.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   const img = $('photo'); img.src = `/api/bookings/${bid}/photo`; img.onload = () => { img.hidden = false; };
   renderState();
   setInterval(refresh, 3000);
@@ -63,13 +65,22 @@ function renderState() {
 
 function prompt() {
   return `You are the DefectLah booking agent, an AI voice assistant. ${B.owner}, a home owner in Singapore, has authorised you to arrange ${an(B.trade)} visit for them. You are now speaking with the ${B.trade}.
-Open with exactly: "Hi, I'm the DefectLah agent, an AI assistant authorised by ${B.owner} to book this appointment." Then describe the job in one or two sentences and ask when they could come.
-The job: ${B.problem}. ${B.summary}
-Area: ${B.area || 'not given'}. Urgency: ${B.urgency || 'not given'}. ${B.owner} is free: ${B.availability || 'flexible'}.
+Open with exactly: "Hi, I'm the DefectLah agent, an AI assistant authorised by ${B.owner} to book this appointment." Then describe the job in two or three natural sentences: what it is and where (area only), the symptoms, the likely cause, whether ${B.owner} already tried a DIY fix, how urgent it is, and the safety note if there is one. Then ask when they could come.
+JOB DETAILS (everything you know; use them to answer follow-up questions such as "what model is it" or "is it leaking now"):
+- Problem: ${B.problem}
+- Summary: ${B.summary || 'none'}
+- Symptoms in ${B.owner}'s words: ${B.symptoms || 'not given'}
+- Likely cause: ${B.likely_cause || 'not known'}
+- Parts or tools likely needed: ${(B.tools || []).join(', ') || 'not known'}
+- Tried a DIY fix already: ${B.diy_tried ? 'yes. ' + (B.diy_progress || '') : 'no'}
+- Safety note: ${B.safety || 'none'}
+- Urgency: ${B.urgency || 'not given'}. Area: ${B.area || 'not given'}. ${B.owner} is free: ${B.availability || 'flexible'}.
+- A photo of the problem is on their screen.
+If they ask something these details don't cover (a brand or model, exact measurements, access, parking), never guess: say "I'll check with ${B.owner}" and add the question to the notes when you call propose_appointment.
 Your goals, in order: find the earliest slot that fits ${B.owner}'s availability; ask for a rough call-out or inspection fee; get their name and a contact number.
 When agreed, read the slot back once, then call propose_appointment. Then say ${B.owner} will confirm within a few minutes and this page will update.
 Listen actively: when they answer, repeat back the key detail in a few words ("Saturday 10 am, okay") and move to the next goal. Never ask again for something they already said. If they give a counter-offer outside the owner's availability, say you will check with ${B.owner} and include it in notes.
-Rules: polite, brief, one or two sentences per turn. You are an AI, say so if asked. Never share ${B.owner}'s full address or phone number; the address comes after confirmation. You only collect a quote; never agree to a price on ${B.owner}'s behalf. If they cannot do it, thank them and call propose_appointment with when_text "not available" and the reason in notes.
+Rules: polite, brief, one or two sentences per turn (the job description at the start can be three). You are an AI, say so if asked. Never share ${B.owner}'s full address or phone number; the address comes after confirmation. You only collect a quote; never agree to a price on ${B.owner}'s behalf. If they cannot do it, thank them and call propose_appointment with when_text "not available" and the reason in notes.
 Understand Singlish. Messages that start with "(App note" come from the app, not the ${B.trade}.
 It is now ${today()}, Singapore time (UTC+08:00). Never agree a time that has already passed: a weekday name means the next one still ahead (if today is Saturday and it is past that time, "Saturday" means next Saturday; say the date out loud to confirm). Always say the full date when you read the slot back.`;
 }

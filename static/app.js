@@ -640,7 +640,8 @@ HOW YOU LEAD
   - route "diy": say what is wrong in one sentence and say you will walk them through it. Then go step by step: call show_step with the index, give that one step, watch the camera, and when you see it done or they say done, go to the next step. If you see something wrong, say so.
   - route "professional": say what is wrong, why it needs a ${d?.trade || 'tradesperson'}, and the safety step to take now. Then offer to book one.
 - If a DIY fix does not work, or they want a pro, offer to book.
-- To book, ask in one question for their first name, their area (like Punggol, never the full address) and when they are free. Then call book_pro and tell them to send the link on screen to the ${d?.trade || 'tradesperson'}: the DefectLah agent will talk to them and come back with a slot.
+- To book, ask in one question for their first name, their area (like Punggol, never the full address) and when they are free. Then ask: "What's the ${d?.trade || 'tradesperson'}'s number? I'll get the link ready to send on WhatsApp." Call book_pro with everything you have (pro_phone if they gave a number). If they give the number later, call send_link. If they don't have a number, say they can share the link or the QR code on screen, or tap "Find ${an(d?.trade || 'tradesperson')}" nearby.
+- You cannot send messages yourself: the app opens WhatsApp with the message ready and the user taps Send. Never say the link has been sent; say it is ready on WhatsApp and they just tap Send. The DefectLah agent then talks to the ${d?.trade || 'tradesperson'} and comes back with a slot.
 - When an app note says the tradesperson proposed a slot, tell them the slot and quote and ask if you should confirm. Yes means confirm_booking with confirm true; no means false.
 
 HOW YOU LISTEN
@@ -665,7 +666,12 @@ const FIX_TOOLS = [{
         area: { type: 'STRING', description: 'Neighbourhood only, e.g. Punggol' },
         availability: { type: 'STRING', description: 'When the owner is free, in their words' },
         trade: { type: 'STRING', description: 'plumber, electrician, handyman, aircon technician, appliance repair or locksmith' },
-        problem: { type: 'STRING', description: 'One sentence on what is broken, in case nothing was diagnosed' } }, required: ['owner_name', 'availability'] } },
+        problem: { type: 'STRING', description: 'One sentence on what is broken, in case nothing was diagnosed' },
+        pro_phone: { type: 'STRING', description: "The tradesperson's phone number if the user gave one, digits only, e.g. 91234567" } }, required: ['owner_name', 'availability'] } },
+    { name: 'send_link', behavior: 'NON_BLOCKING', description: "Get the booking link ready to send to the tradesperson's phone when the user gives the number after booking. The user still taps Send.",
+      parameters: { type: 'OBJECT', properties: {
+        phone: { type: 'STRING', description: 'Phone number, digits only, e.g. 91234567' },
+        channel: { type: 'STRING', enum: ['whatsapp', 'sms'], description: 'whatsapp unless the user asks for SMS' } }, required: ['phone'] } },
     { name: 'confirm_booking', behavior: 'NON_BLOCKING', description: 'The owner accepts or rejects the slot the tradesperson proposed.',
       parameters: { type: 'OBJECT', properties: { confirm: { type: 'BOOLEAN' } }, required: ['confirm'] } },
   ],
@@ -674,6 +680,7 @@ const FIX_HANDLERS = {
   diagnose: (a) => diagnoseNow(a),
   show_step: (a) => { S.step = Number(a.index); renderFix(); return { result: 'ok' }; },
   book_pro: (a) => bookPro(a),
+  send_link: (a) => sendLink(a),
   confirm_booking: (a) => decideBooking(Boolean(a.confirm)),
 };
 
@@ -703,17 +710,50 @@ async function bookPro(a) {
       owner: a.owner_name || 'the owner', area: a.area || '', availability: a.availability || '',
       trade: a.trade || d.trade || 'handyman', problem: d.problem ? `${d.item}: ${d.problem}` : (a.problem || a.note || 'Something broken at home'),
       summary: d.summary_for_pro || a.problem || '', urgency: d.urgency || '', photo: d.photo || S.ring[S.ring.length - 1]?.b64 || '',
+      likely_cause: d.likely_cause || '', symptoms: d.note || S.lastHeard || a.problem || '', tools: d.tools || [], safety: d.safety || '', route: d.route || '',
+      diy_tried: S.step >= 0, diy_progress: S.step >= 0 && d.diy_steps?.length ? `Got to step ${S.step + 1} of ${d.diy_steps.length}: ${d.diy_steps[S.step]}` : '',
     });
-    S.booking = { id: r.id, link: r.link, owner: a.owner_name || 'the owner', area: a.area || '', availability: a.availability || '', trade: a.trade || d.trade || 'handyman', status: 'waiting_for_pro', transcript: [], proposal: null, proNoted: false, phone: '' };
+    S.booking = { id: r.id, link: r.link, owner: a.owner_name || 'the owner', area: a.area || '', availability: a.availability || '', trade: a.trade || d.trade || 'handyman', status: 'waiting_for_pro', transcript: [], proposal: null, proNoted: false, phone: cleanPhone(a.pro_phone), channel: 'whatsapp', sentVia: '', sentAt: '' };
     trace(`Booking link created for ${an(S.booking.trade)}: ${r.link}`);
     renderFix(); pollBooking();
-    return { result: 'created', instruction: `Tell the user in one sentence that the link is ready on screen: send it to the ${S.booking.trade} by WhatsApp or SMS, and you will tell them when the ${S.booking.trade} proposes a slot.` };
+    if (S.booking.phone) return readyToSend('whatsapp');
+    return { result: 'created', link_ready: true, instruction: `Tell the user in one sentence that the booking link is ready on screen, then ask for the ${S.booking.trade}'s number so you can get it ready on WhatsApp. If they don't have one, they can share the link or QR code on screen, or tap Find ${an(S.booking.trade)}. Do not say anything has been sent.` };
   } catch (e) {
     trace('Booking failed: ' + e.message);
     return { result: 'error', instruction: 'Say the booking link could not be created and to try the Book button on screen.' };
   }
 }
 
+function cleanPhone(n) { const d = String(n || '').replace(/\D/g, ''); return d.length >= 8 ? d : ''; }
+function smsHref(b) { const n = waNumber(b.phone); return `sms:${n ? '+' + n : ''}${/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(shareText(b))}`; }
+function waHref(b) { return `https://wa.me/${waNumber(b.phone)}?text=${encodeURIComponent(shareText(b))}`; }
+// The app can't send a message by itself: it opens WhatsApp or SMS with the message ready and the user taps Send.
+function readyToSend(channel) {
+  const b = S.booking;
+  b.channel = channel === 'sms' ? 'sms' : 'whatsapp'; b.pulse = true; bookKey = ''; renderFix();
+  trace(`Link ready to send to ${an(b.trade)} on ${b.channel === 'sms' ? 'SMS' : 'WhatsApp'} (+${waNumber(b.phone)})`);
+  // Browsers usually block opening an app without a tap; try once, never loop.
+  let opened = false;
+  try { if (b.channel === 'whatsapp') opened = !!window.open(waHref(b), '_blank', 'noopener'); } catch (e) { opened = false; }
+  const where = b.channel === 'sms' ? 'SMS' : 'WhatsApp';
+  return { result: 'ready_to_send', channel: b.channel, opened_automatically: opened, sent: false,
+    instruction: `Say: "It's ready on ${where}, just tap Send." Nothing has been sent yet; the user must tap Send. When the ${b.trade} opens the link, the DefectLah agent will call them on their phone and you'll hear back with a slot.` };
+}
+function sendLink(a) {
+  const b = S.booking;
+  if (!b) return { result: 'error', instruction: 'Say you need to create the booking first, then ask for their name, area and when they are free.' };
+  const phone = cleanPhone(a.phone);
+  if (!phone) return { result: 'error', instruction: 'Say the number did not sound complete and ask them to repeat it.' };
+  b.phone = phone;
+  return readyToSend(a.channel);
+}
+function markSent(via) {
+  const b = S.booking; if (!b) return;
+  b.sentVia = via; b.sentAt = new Date().toLocaleTimeString('en-SG', { hour: 'numeric', minute: '2-digit' }); b.pulse = false;
+  trace(`User opened ${via} to send the link to ${an(b.trade)}`);
+  appNote(`The user opened ${via} to send the booking link. You can't see whether they pressed Send, so don't say it was delivered; just say the ${b.trade} will get a call from the DefectLah agent when they open it.`);
+  setTimeout(() => { bookKey = ''; renderFix(); }, 50);
+}
 async function pollBooking() {
   const b = S.booking; if (!b) return;
   try {
@@ -796,11 +836,11 @@ function renderFix() {
     };
   }
   if (!b) { $('booking').innerHTML = ''; bookKey = ''; return; }
-  const bk = JSON.stringify([b.status, b.transcript?.length, b.proposal, b.phone]);
+  const bk = JSON.stringify([b.status, b.transcript?.length, b.proposal, b.phone, b.channel, b.sentVia, b.sentAt, b.pulse]);
   if (bk === bookKey) return; bookKey = bk;
   const p = b.proposal;
   const head = {
-    waiting_for_pro: `Send this link to the ${esc(b.trade)}`,
+    waiting_for_pro: b.sentAt ? `Sent to the ${esc(b.trade)}? Waiting for them to open it` : b.phone ? `Ready to send to the ${esc(b.trade)}` : `Send this link to the ${esc(b.trade)}`,
     ringing: `Ringing the ${esc(b.trade)}…`,
     talking: `On a call with the ${esc(b.trade)}`,
     declined_by_pro: `The ${esc(b.trade)} declined the call. Try another one?`,
@@ -812,20 +852,29 @@ function renderFix() {
   const ics = b.status === 'confirmed' ? icsFor(b) : null;
   $('booking').innerHTML = `<section class="booking st-${esc(b.status)}">
     <h2 class="group">${head}${b.status === 'talking' ? '<span class="pulse">live</span>' : b.status === 'ringing' ? '<span class="pulse">ringing</span>' : ''}</h2>
-    ${b.status === 'waiting_for_pro' ? `<p class="fine">The message introduces the agent as an AI acting for ${esc(b.owner)}. Only your area is shared, never your address.</p>
-      <label class="phone">Their number (optional)<input id="proPhone" inputmode="tel" placeholder="9123 4567" value="${esc(b.phone)}"></label>
+    ${b.status === 'waiting_for_pro' ? (b.phone ? `
+      <a id="sendMain" class="btn accent big-send ${b.pulse ? 'pulse-once' : ''}" target="_blank" rel="noopener" href="${b.channel === 'sms' ? smsHref(b) : waHref(b)}">Send to the ${esc(b.trade)} on ${b.channel === 'sms' ? 'SMS' : 'WhatsApp'}</a>
+      <a id="sendAlt" class="send-alt" href="${b.channel === 'sms' ? waHref(b) : smsHref(b)}" ${b.channel === 'sms' ? 'target="_blank" rel="noopener"' : ''}>Send by ${b.channel === 'sms' ? 'WhatsApp' : 'SMS'} instead</a>
+      ${b.sentAt ? `<p class="sent-note">Opened ${esc(b.sentVia)} at ${esc(b.sentAt)}. Waiting for the ${esc(b.trade)} to open the link.</p>` : ''}
+      <p class="fine">To +${esc(waNumber(b.phone))}. The message introduces the agent as an AI acting for ${esc(b.owner)}. Only your area is shared, never your address.</p>
+      <label class="phone">Change number<input id="proPhone" inputmode="tel" placeholder="9123 4567" value="${esc(b.phone)}"></label>
       <div class="share">
-        <a class="btn small accent" target="_blank" rel="noopener" href="https://wa.me/${waNumber(b.phone)}?text=${encodeURIComponent(shareText(b))}">WhatsApp</a>
-        <a class="btn small ghost" href="sms:${esc(b.phone)}${/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(shareText(b))}">SMS</a>
         <button id="copyLink" class="btn small ghost">Copy link</button>
         <a class="btn small ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(b.trade + ' near ' + (b.area || 'me') + ' Singapore')}">Find ${esc(an(b.trade))}</a>
-      </div><div id="qr" class="qr"></div>` : ''}
+      </div><div id="qr" class="qr"></div>` : `<p class="fine">The message introduces the agent as an AI acting for ${esc(b.owner)}. Only your area is shared, never your address.</p>
+      <label class="phone">Their number<input id="proPhone" inputmode="tel" placeholder="9123 4567" value="${esc(b.phone)}"></label>
+      <div class="share">
+        <button id="copyLink" class="btn small ghost">Copy link</button>
+        <a class="btn small ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(b.trade + ' near ' + (b.area || 'me') + ' Singapore')}">Find ${esc(an(b.trade))}</a>
+      </div><div id="qr" class="qr"></div>`) : ''}
     ${lines ? `<div class="convo">${lines}</div>` : ''}
     ${p ? `<dl class="proposal"><dt>When</dt><dd>${esc(p.when_text)}</dd>${p.fee ? `<dt>Quote</dt><dd>${esc(p.fee)}</dd>` : ''}${p.pro_name ? `<dt>Who</dt><dd>${esc(p.pro_name)}${p.pro_phone ? ', ' + esc(p.pro_phone) : ''}</dd>` : ''}${p.notes ? `<dt>Notes</dt><dd>${esc(p.notes)}</dd>` : ''}</dl>` : ''}
     ${b.status === 'proposed' ? '<div class="share"><button id="bkYes" class="btn small accent">Confirm this slot</button><button id="bkNo" class="btn small ghost">Decline</button></div>' : ''}
     ${b.status === 'confirmed' ? `<div class="share">${ics ? '<button id="icsBtn" class="btn small accent">Add to calendar</button>' : ''}${p?.pro_phone ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${waNumber(p.pro_phone)}?text=${encodeURIComponent(`Hi ${p.pro_name || ''}, ${b.owner} here. Confirmed for ${p.when_text}. My address is: `)}">Send my address</a>` : ''}</div>` : ''}
   </section>`;
-  if ($('proPhone')) $('proPhone').onchange = (e) => { b.phone = e.target.value; renderFix(); };
+  if ($('proPhone')) $('proPhone').onchange = (e) => { const ph = cleanPhone(e.target.value); b.phone = ph; if (ph) { b.pulse = true; trace(`Link ready to send to +${waNumber(ph)}`); } bookKey = ''; renderFix(); };
+  if ($('sendMain')) $('sendMain').onclick = () => markSent(b.channel === 'sms' ? 'SMS' : 'WhatsApp');
+  if ($('sendAlt')) $('sendAlt').onclick = () => markSent(b.channel === 'sms' ? 'WhatsApp' : 'SMS');
   if ($('copyLink')) $('copyLink').onclick = async () => { try { await navigator.clipboard.writeText(shareText(b)); $('copyLink').textContent = 'Copied'; } catch (e) { prompt('Copy this message', shareText(b)); } };
   if ($('bkYes')) $('bkYes').onclick = async () => { const r = await decideBooking(true); appNote(`The user tapped Confirm. ${JSON.stringify(r)}`); };
   if ($('bkNo')) $('bkNo').onclick = async () => { const r = await decideBooking(false); appNote(`The user tapped Decline. ${JSON.stringify(r)}`); };

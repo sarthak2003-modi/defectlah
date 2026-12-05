@@ -507,7 +507,7 @@ Return ONLY JSON:
  "diy_steps": [str, ...] (3-6 short imperative steps, only if route is diy, else []),
  "tools": [str, ...], "safety": str (one sentence, always include the most important safety point),
  "urgency": "today" | "this week" | "whenever", "say": str (one or two short sentences to say aloud),
- "summary_for_pro": str (2 sentences a tradesperson needs: what, where, symptoms)}}
+ "summary_for_pro": str (3-4 sentences a tradesperson needs: what it is and where in the home, the symptoms the owner described, the likely cause, parts or tools likely needed, and anything the owner already tried)}}
 Rules: anything involving mains electricity inside walls or the DB box, gas, structural cracks, or water near electricity is never diy.
 Gas smell, sparks, smoke or flooding near power is "emergency": tell them to stop, switch off at the mains if safe, and call 995 if anyone is in danger.
 Owner said: "{note}"
@@ -578,6 +578,13 @@ async def create_booking(req: Request):
         "trade": (body.get("trade") or "tradesperson")[:40],
         "availability": (body.get("availability") or "")[:200],
         "urgency": (body.get("urgency") or "")[:20],
+        "likely_cause": (body.get("likely_cause") or "")[:200],
+        "symptoms": (body.get("symptoms") or "")[:300],
+        "tools": [str(t)[:40] for t in (body.get("tools") or [])][:8],
+        "safety": (body.get("safety") or "")[:200],
+        "route": (body.get("route") or "")[:20],
+        "diy_tried": bool(body.get("diy_tried")),
+        "diy_progress": (body.get("diy_progress") or "")[:200],
         "photo": body.get("photo") or "",
         "proposal": None, "transcript": [],
     }

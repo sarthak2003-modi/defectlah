@@ -751,7 +751,7 @@ def build_cut(cut_name, entries):
                 vf = ["-vf", f"tpad=stop_mode=clone:stop_duration={vd - sd + 0.3:.2f}"] if vd > sd else []
                 dst = nxt()
                 subprocess.run([ff, "-y", "-loglevel", "error", "-i", seg, "-i", vo, "-map", "0:v:0", "-map", "1:a:0"] + vf +
-                               ENC[:-2] + ["-af", "apad", "-t", f"{max(sd, vd + 0.3):.2f}", "-c:a", "aac", "-b:a", "160k", dst], check=True)
+                               ENC + ["-af", "apad", "-t", f"{max(sd, vd + 0.3):.2f}", "-c:a", "aac", "-b:a", "160k", dst], check=True)
                 KIND[dst] = "screen"; made[-1] = dst
                 print(f"  ({cut_name}) voice-over {os.path.basename(vo)} on {e.get('screen')}")
         if e.get("labels") and made:  # labels over the last segment of this entry

@@ -106,6 +106,9 @@ INIT = r"""
 """
 
 
+SUFFIX = os.environ.get("SUFFIX", "")  # e.g. SUFFIX=_v2 to re-record next to an existing clip
+
+
 def find_line(*keys):
     files = [f for f in glob.glob(str(SCREEN / "lines" / "*.wav")) if not f.endswith("_16k.wav")]
     files += glob.glob(str(SCREEN / "lines" / "*_16k.wav"))
@@ -388,11 +391,11 @@ def clip_fix(pw):
     own.mark("e")
     pro.mark("e")
     t_pro_start = (pro.t_video - own.t_video) / 1000  # pro video starts this many s after owner video
-    own_full = own.finish("080_owner")
-    pro_full = pro.finish("080_plumber")
+    own_full = own.finish(f"080_owner{SUFFIX}")
+    pro_full = pro.finish(f"080_plumber{SUFFIX}")
     # side by side: owner left, plumber right (plumber delayed to its real start time), both audios mixed
     s, e = own.marks["s"] - 0.5, own.marks["e"]
-    out = SCREEN / "080_fix.mp4"
+    out = SCREEN / f"080_fix{SUFFIX}.mp4"
     fc = (
         f"[0:v]scale=-2:1000,pad=960:1080:(ow-iw)/2:60:color=#101828[l];"
         f"[1:v]tpad=start_duration={t_pro_start:.2f}:start_mode=clone,scale=-2:1000,pad=960:1080:(ow-iw)/2:60:color=#101828[r];"
@@ -418,14 +421,14 @@ def run_one(name):
         try:
             with sync_playwright() as pw:
                 result["tools"] = CLIPS[name](pw)
-            out = SCREEN / f"{name}.mp4"
+            out = SCREEN / f"{name}{SUFFIX}.mp4"
             result["duration"] = duration(out)
             result["ok"] = result["duration"] > 2
             if result["ok"]:
                 break
         except Exception as e:
             log.exception("[%s] attempt %d failed: %s", name, attempt, e)
-    (OUT / f"{name}.json").write_text(json.dumps(result, indent=2))
+    (OUT / f"{name}{SUFFIX}.json").write_text(json.dumps(result, indent=2))
     log.info("[%s] %s", name, "OK" if result["ok"] else "FAILED")
 
 

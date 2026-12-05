@@ -704,11 +704,15 @@ def build_cut(cut_name, entries):
             srcs = pieces if all(os.path.exists(x) for x in pieces) else [os.path.join(CLIPS, sid + ".mp4")]
             if srcs == pieces:
                 srcs = [pieces[0], freeze_piece(ff, work, sid, e.get("zoom")), pieces[2]]
-            for src in srcs:
+            for i, src in enumerate(srcs):
                 if not os.path.exists(src):
                     print(f"  ({cut_name}) missing clip {sid}, skipped")
                     continue
                 dst = nxt(); normalise(ff, src, dst)
+                if len(srcs) == 3 and i == 0 and e.get("pre") and probe(ff, dst)[0] > float(e["pre"]) + 0.2:
+                    cut = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-sseof", f"-{e['pre']}", "-i", dst] + ENC + [cut], check=True); dst = cut
+                if len(srcs) == 3 and i == 2 and e.get("post") and probe(ff, dst)[0] > float(e["post"]) + 0.2:
+                    cut = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-i", dst, "-t", str(e["post"])] + ENC + [cut], check=True); dst = cut
                 if e.get("start") and len(srcs) == 1:  # trim the head (e.g. a pop-in in the first second)
                     cut = nxt(); subprocess.run([ff, "-y", "-loglevel", "error", "-ss", str(e["start"]), "-i", dst] + ENC + [cut], check=True); dst = cut
                 if e.get("max") and probe(ff, dst)[0] > float(e["max"]) + 0.2 and len(srcs) == 1:
@@ -739,6 +743,17 @@ def build_cut(cut_name, entries):
                         made.append(full)
                 else:
                     made.append(full)
+        if e.get("vo") and made:  # replace this slot's audio with a recorded voice-over, if there is one
+            vo = next((v for v in sorted(glob.glob(os.path.join(SCREEN, e["vo"] + ".*")))
+                       if v.lower().endswith((".m4a", ".mp3", ".wav", ".aac", ".mp4", ".mov", ".webm"))), None)
+            if vo:
+                seg = made[-1]; sd, vd = probe(ff, seg)[0], probe(ff, vo)[0]
+                vf = ["-vf", f"tpad=stop_mode=clone:stop_duration={vd - sd + 0.3:.2f}"] if vd > sd else []
+                dst = nxt()
+                subprocess.run([ff, "-y", "-loglevel", "error", "-i", seg, "-i", vo, "-map", "0:v:0", "-map", "1:a:0"] + vf +
+                               ENC[:-2] + ["-af", "apad", "-t", f"{max(sd, vd + 0.3):.2f}", "-c:a", "aac", "-b:a", "160k", dst], check=True)
+                KIND[dst] = "screen"; made[-1] = dst
+                print(f"  ({cut_name}) voice-over {os.path.basename(vo)} on {e.get('screen')}")
         if e.get("labels") and made:  # labels over the last segment of this entry
             last = made[-1]; lab = nxt(); add_labels(ff, work, last, lab, e["labels"]); KIND[lab] = KIND.get(last, ""); made[-1] = lab
         segs += made

@@ -6,7 +6,8 @@
   },
   {
    "clip": "010_door",
-   "start": 1.0
+   "start": 1.0,
+   "max": 4
   },
   {
    "clip": "020_living",
@@ -14,60 +15,74 @@
   },
   {
    "screen": "025_start",
-   "seconds": 15,
-   "placeholder": "New flat tab: Live greets you and leads the walk"
+   "seconds": 8,
+   "placeholder": "New flat tab: Live greets you and leads the walk",
+   "max": 8
   },
   {
    "clip": "030_crack",
-   "zoom": true
+   "zoom": true,
+   "pre": 2,
+   "post": 1.5
   },
   {
    "screen": "035_log",
-   "seconds": 25,
-   "placeholder": "Say \"this\": Decision 1 in ~0.4 s, the card fills in 4-5 s"
+   "seconds": 12,
+   "placeholder": "Say \"this\": Decision 1 in ~0.4 s, the card fills in 4-5 s",
+   "max": 12
   },
   {
-   "clip": "050_bathroom"
+   "clip": "050_bathroom",
+   "pre": 2,
+   "post": 1.5
   },
   {
    "screen": "055_scan",
-   "seconds": 12,
-   "placeholder": "The scan catches a defect you walked past"
+   "seconds": 14,
+   "placeholder": "The scan catches a defect you walked past",
+   "max": 14
   },
   {
-   "clip": "060_window"
+   "clip": "060_window",
+   "pre": 2,
+   "post": 1.5
   },
   {
    "screen": "065_report",
-   "seconds": 15,
+   "seconds": 10,
    "placeholder": "\"Send it\": the Managed Agent builds the report",
    "jumpcut": {
-    "head": 5,
-    "tail": 8,
+    "head": 4,
+    "tail": 6,
     "label": "48 s later",
     "size": 70
    }
   },
   {
    "screen": "070_tabs",
-   "seconds": 8,
-   "placeholder": "Washroom, Product QC and Rental tabs"
+   "seconds": 4,
+   "placeholder": "Washroom, Product QC and Rental tabs",
+   "max": 4
   },
   {
-   "clip": "075_tap"
+   "clip": "075_tap",
+   "max": 4
   },
   {
    "screen": "080_fix",
-   "seconds": 50,
+   "seconds": 38,
    "placeholder": "Fix it: the DefectLah agent calls the plumber, you confirm",
-   "max": 55
+   "max": 38
   },
   {
-   "clip": "090_relax",
+   "screen": "100_arch",
+   "seconds": 60,
+   "placeholder": "Architecture: how it works (60 s)",
+   "vo": "100_arch_vo",
    "labels": [
     {
      "text": "Gemini 4: names and boxes every defect",
-     "start": 3.4,
+     "start": 1.0,
      "end": 99,
      "row": 0,
      "pos": "bottom",
@@ -75,7 +90,7 @@
     },
     {
      "text": "Managed Agent: builds and checks the report",
-     "start": 1.8,
+     "start": 1.0,
      "end": 99,
      "row": 1,
      "pos": "bottom",
@@ -83,7 +98,7 @@
     },
     {
      "text": "Gemini 4 Live: talks Singlish, calls the plumber",
-     "start": 0.3,
+     "start": 1.0,
      "end": 99,
      "row": 2,
      "pos": "bottom",
@@ -95,33 +110,7 @@
    "end": true,
    "line1": "DefectLah",
    "line2": "Built on Cloud Run with Gemini",
-   "seconds": 5,
-   "labels": [
-    {
-     "text": "Gemini 4: names and boxes every defect",
-     "start": 0,
-     "end": 99,
-     "row": 0,
-     "pos": "bottom",
-     "size": 50
-    },
-    {
-     "text": "Managed Agent: builds and checks the report",
-     "start": 0,
-     "end": 99,
-     "row": 1,
-     "pos": "bottom",
-     "size": 50
-    },
-    {
-     "text": "Gemini 4 Live: talks Singlish, calls the plumber",
-     "start": 0,
-     "end": 99,
-     "row": 2,
-     "pos": "bottom",
-     "size": 50
-    }
-   ]
+   "seconds": 2
   }
  ],
  "B": [
@@ -131,7 +120,8 @@
   },
   {
    "clip": "010_door",
-   "start": 1.0
+   "start": 1.0,
+   "max": 4
   },
   {
    "clip": "020_living",
@@ -139,50 +129,62 @@
   },
   {
    "screen": "025_start",
-   "seconds": 15,
-   "placeholder": "New flat tab: Live greets you and leads the walk"
+   "seconds": 8,
+   "placeholder": "New flat tab: Live greets you and leads the walk",
+   "max": 8
   },
   {
    "screen": "035_log",
-   "seconds": 25,
-   "placeholder": "Say \"this\": Decision 1 in ~0.4 s, the card fills in 4-5 s"
+   "seconds": 12,
+   "placeholder": "Say \"this\": Decision 1 in ~0.4 s, the card fills in 4-5 s",
+   "max": 12
   },
   {
    "screen": "055_scan",
-   "seconds": 12,
-   "placeholder": "The scan catches a defect you walked past"
+   "seconds": 14,
+   "placeholder": "The scan catches a defect you walked past",
+   "max": 14
   },
   {
    "screen": "065_report",
-   "seconds": 15,
+   "seconds": 10,
    "placeholder": "\"Send it\": the Managed Agent builds the report",
    "jumpcut": {
-    "head": 5,
-    "tail": 8,
+    "head": 4,
+    "tail": 6,
     "label": "48 s later",
     "size": 70
    }
   },
   {
    "screen": "070_tabs",
-   "seconds": 8,
-   "placeholder": "Washroom, Product QC and Rental tabs"
+   "seconds": 4,
+   "placeholder": "Washroom, Product QC and Rental tabs",
+   "max": 4
   },
   {
-   "clip": "075_tap"
+   "clip": "075_tap",
+   "max": 4
   },
   {
    "screen": "080_fix",
-   "seconds": 50,
+   "seconds": 38,
    "placeholder": "Fix it: the DefectLah agent calls the plumber, you confirm",
-   "max": 55
+   "max": 38
   },
   {
    "clip": "090_relax",
+   "max": 4
+  },
+  {
+   "screen": "100_arch",
+   "seconds": 60,
+   "placeholder": "Architecture: how it works (60 s)",
+   "vo": "100_arch_vo",
    "labels": [
     {
      "text": "Gemini 4: names and boxes every defect",
-     "start": 3.4,
+     "start": 1.0,
      "end": 99,
      "row": 0,
      "pos": "bottom",
@@ -190,7 +192,7 @@
     },
     {
      "text": "Managed Agent: builds and checks the report",
-     "start": 1.8,
+     "start": 1.0,
      "end": 99,
      "row": 1,
      "pos": "bottom",
@@ -198,7 +200,7 @@
     },
     {
      "text": "Gemini 4 Live: talks Singlish, calls the plumber",
-     "start": 0.3,
+     "start": 1.0,
      "end": 99,
      "row": 2,
      "pos": "bottom",
@@ -210,33 +212,7 @@
    "end": true,
    "line1": "DefectLah",
    "line2": "Built on Cloud Run with Gemini",
-   "seconds": 5,
-   "labels": [
-    {
-     "text": "Gemini 4: names and boxes every defect",
-     "start": 0,
-     "end": 99,
-     "row": 0,
-     "pos": "bottom",
-     "size": 50
-    },
-    {
-     "text": "Managed Agent: builds and checks the report",
-     "start": 0,
-     "end": 99,
-     "row": 1,
-     "pos": "bottom",
-     "size": 50
-    },
-    {
-     "text": "Gemini 4 Live: talks Singlish, calls the plumber",
-     "start": 0,
-     "end": 99,
-     "row": 2,
-     "pos": "bottom",
-     "size": 50
-    }
-   ]
+   "seconds": 2
   }
  ]
 }

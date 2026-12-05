@@ -30,7 +30,7 @@ Built at JustBuildLah with Gemini 4 for Everyone (Google x 65labs, Singapore, 5 
 
 | Step | Google service | What it does |
 | --- | --- | --- |
-| Voice and camera | **Gemini 3.8 Live** (`gemini-3.8-live`) | Talks with you, watches the camera at 1 fps, calls `log_defect` (non-blocking, so it keeps talking) |
+| Voice and camera | **Gemini 4 Live** (`gemini-4-live`) | Talks with you, watches the camera at 1 fps, calls `log_defect` (non-blocking, so it keeps talking) |
 | Gate, every frame | **Gemini Decision 1** (`gemini-decision-1`, Decisions API) | Is this a defect? Is it one we already logged? Is the photo usable? Probabilities in ~150-250 ms |
 | Describe | **Gemini 4 Hydrogen** (`gemini-4-hydrogen`) | Only for frames that pass the gate: picks the best frame, boxes the defect (`box_2d`), names it, assigns the trade |
 | Report | **Managed Agents** (`antigravity-preview-09-2026`) | In its own sandbox: scores photo sharpness, builds PDF + CSV, runs `validate.py`, blocks blurry photos |
@@ -39,7 +39,7 @@ Built at JustBuildLah with Gemini 4 for Everyone (Google x 65labs, Singapore, 5 
 The browser connects to Gemini Live directly with a short-lived token, so audio never goes through the server. The Decisions API is cheap and fast enough to check every frame, so the expensive model only sees frames that matter. That is also what makes "catch what I missed" possible.
 
 ```
-iPad browser ──audio + frames──▶ Gemini 3.8 Live ──log_defect──▶ browser
+iPad browser ──audio + frames──▶ Gemini 4 Live   ──log_defect──▶ browser
      │                                                    │
      └──▶ Cloud Run /api/check ──▶ Decision 1 (gate) ──pass──▶ /api/triage ──▶ Gemini 4 Hydrogen
      └──▶ Cloud Run /api/report ──▶ Managed Agent (quality.py → build_report.py → validate.py) ──▶ PDF + CSV

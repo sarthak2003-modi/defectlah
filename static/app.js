@@ -143,7 +143,7 @@ function inspectTools() {
 
 async function connect() {
   setStatus(S.reconnects ? 'Reconnecting…' : 'Connecting…', 'warn');
-  const tok = await api('/api/token', {});
+  const tok = await api('/api/token', { model: new URLSearchParams(location.search).get('live') || undefined });
   S.model = tok.model;
   const ai = new GoogleGenAI({ apiKey: tok.token, httpOptions: { apiVersion: 'v1beta' } });
   const t0 = now();

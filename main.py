@@ -23,7 +23,8 @@ log = logging.getLogger("defectlah")
 
 API_KEY = os.environ.get("GEMINI_API_KEY", "")
 PASSCODE = (os.environ.get("APP_PASSCODE") or os.environ.get("DEMO_PASSCODE") or "").strip()
-LIVE_MODEL = os.environ.get("LIVE_MODEL", "gemini-3.8-live")
+LIVE_MODEL = os.environ.get("LIVE_MODEL", "gemini-4-live")
+LIVE_MODELS = {"gemini-4-live", "gemini-3.8-live", "gemini-3.8-live-extended-thinking"}  # ?live= override for testing
 TRIAGE_MODEL = os.environ.get("TRIAGE_MODEL", "gemini-4-hydrogen")
 DECISION_MODEL = os.environ.get("DECISION_MODEL", "gemini-decision-1")
 AGENT_ID = os.environ.get("AGENT_ID", "antigravity-preview-09-2026")
@@ -161,6 +162,11 @@ async def config():
 @app.post("/api/token")
 async def token(req: Request):
     check_passcode(req)
+    try:
+        want = (await req.json()).get("model")
+    except Exception:
+        want = None
+    model = want if want in LIVE_MODELS else LIVE_MODEL
     now = datetime.datetime.now(tz=datetime.timezone.utc)
 
     def create():
@@ -169,7 +175,7 @@ async def token(req: Request):
                 "uses": 1,
                 "expire_time": now + datetime.timedelta(minutes=30),
                 "new_session_expire_time": now + datetime.timedelta(minutes=1),
-                "live_connect_constraints": {"model": LIVE_MODEL},
+                "live_connect_constraints": {"model": model},
                 # Lock only the model. Without this, the token locks EVERY setting to defaults and the
                 # browser's system prompt and tools are silently ignored (no tool calls at all).
                 "lock_additional_fields": [],
@@ -183,7 +189,7 @@ async def token(req: Request):
     except Exception as e:  # surface the real error to the UI
         log.exception("token create failed")
         raise HTTPException(status_code=502, detail=f"Token error: {e}")
-    return {"token": tok.name, "model": LIVE_MODEL, "ms": ms_since(t0)}
+    return {"token": tok.name, "model": model, "ms": ms_since(t0)}
 
 
 # ---------- 2. The gate: Gemini Decision 1 on every frame (~200 ms) ----------

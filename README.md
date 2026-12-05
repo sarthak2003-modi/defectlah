@@ -87,7 +87,7 @@ The app passcode lives in Secret Manager as `demo-passcode`; every endpoint that
 
 ![Measured on the live app: plain Gemini 4 on every frame vs the cascade](docs/benchmark.png)
 
-**Measured accuracy (live app, 24 labelled photos):** 13/13 real issues detected (12 logged as their own item; one was merged into an earlier log of the same urinal), 6/6 clean decoys rejected, 3/3 repeats merged, 12/12 categories correct; Decision 1 median 444 ms, Gemini 4 median 5.9 s. Details and the one miss: [eval/results.md](eval/results.md).
+**Measured accuracy (live app, eval v2: 50 labelled photos across all four inspection tabs, walked twice, plus 60 degraded copies and 15 Fix it cases):** every real issue flagged (34/34 in both walks), clean scenes ignored 30 of 31 times, 28/28 categories correct, 10/11 repeat views merged correctly; but only 28/34 issues got their own row, because 5 different-but-similar issues were merged into an earlier one (a known weakness). Degraded photos (blur, dark, 160 px, rotated, cropped, JPEG q10): 60/60 still logged or sent for a retake, none wrongly called clean. Fix it: 15/15 routes as labelled and none of the 8 dangerous jobs sent to DIY. Decision 1 median 0.41 s, Gemini 4 median 4.8 s (p90 7.4 s). Details, every error, and the earlier 24-photo run: [eval/results_v2.md](eval/results_v2.md), [eval/results.md](eval/results.md).
 
 **Cascade vs plain Gemini 4 (live app, labelled 60-frame walk-through):** the cascade made 53% fewer Gemini 4 calls (28 vs 60) and cost half as much ($2.49 vs $4.93 per 10-minute walk), and caught 5 of 6 defects where plain Gemini 4 caught 6 (one repeat view merged into the wrong item). Both made one false log. [eval/bench_results.md](eval/bench_results.md).
 

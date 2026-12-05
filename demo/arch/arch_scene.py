@@ -203,7 +203,7 @@ class Architecture(Scene):
             for r in rows:
                 hi = max(float(r["plain"]), float(r["cascade"]), 1e-9)
                 fmt = r.get("fmt", "{:g}")
-                label = txt(r["label"], 28, CHALK, SEMI)
+                label = txt(r["label"], 28, CHALK, SEMI, line_spacing=0.8)
                 bars = VGroup()
                 for key, col in (("plain", FLAG), ("cascade", TAPE)):
                     v = float(r[key])
@@ -212,7 +212,7 @@ class Architecture(Scene):
                     val = txt(fmt.format(v) + r.get("unit", ""), 26, CHALK, HEAD)
                     bars.add(VGroup(bar, val))
                 groups.append((label, bars))
-            y = 1.0
+            y = 1.25
             for label, bars in groups:
                 label.move_to(LEFT * 4.6 + UP * y).align_to(LEFT * 6.6, LEFT)
                 for k, b in enumerate(bars):
@@ -222,11 +222,15 @@ class Architecture(Scene):
                     val.next_to(bar, RIGHT, buff=0.2)
                     grows.append(AnimationGroup(GrowFromEdge(bar, LEFT), FadeIn(val)))
                 chart.add(label, bars)
-                y -= 1.45
+                y -= 1.4
             self.play(FadeIn(legend), run_time=0.6)
             self.play(LaggedStart(*[FadeIn(lbl) for lbl, _ in groups], lag_ratio=0.3), run_time=0.8)
             self.play(LaggedStart(*grows, lag_ratio=0.25), run_time=3.2)
             chart.add(legend)
+            if bench.get("tradeoff"):
+                trade = fit(txt(bench["tradeoff"], 32, AMBER, SEMI, line_spacing=0.9), 12.8).to_edge(DOWN, buff=0.45)
+                self.play(FadeIn(trade, shift=UP * 0.15), run_time=0.7)
+                chart.add(trade)
         else:
             ph_box = RoundedRectangle(corner_radius=0.18, width=11.5, height=2.4, stroke_color=AMBER,
                                       stroke_width=3, fill_color=SLAB, fill_opacity=1).move_to(UP * 0.55)
@@ -236,17 +240,18 @@ class Architecture(Scene):
             chart.add(ph_box, ph)
             self.play(FadeIn(ph_box), Write(ph_t), FadeIn(ph_s), run_time=1.6)
 
-        self.until(32.0)
+        self.until(32.6)
+        self.play(FadeOut(chart), run_time=0.5)
         lines = VGroup(
-            txt(f"{acc['photos']} labelled photos", 30, DUST, SEMI),
+            txt(f"{acc['photos']} photos, labelled before the run", 36, DUST, SEMI),
             VGroup(
                 self.stat(f"{acc['issues_caught'][0]}/{acc['issues_caught'][1]}", "real issues caught", GREEN),
                 self.stat(f"{acc['decoys_ignored'][0]}/{acc['decoys_ignored'][1]}", "clean decoys ignored", GREEN),
                 self.stat(f"{acc['repeats_merged'][0]}/{acc['repeats_merged'][1]}", "repeats merged", GREEN),
                 self.stat(f"{acc['category_right'][0]}/{acc['category_right'][1]}", "right trade", GREEN),
             ).arrange(RIGHT, buff=0.5),
-        ).arrange(DOWN, buff=0.25)
-        fit(lines, 13.2).to_edge(DOWN, buff=0.5)
+        ).arrange(DOWN, buff=0.5)
+        fit(lines, 13.2).move_to(DOWN * 0.2)
         self.play(FadeIn(lines[0]), LaggedStart(*[FadeIn(s, shift=UP * 0.2) for s in lines[1]], lag_ratio=0.25),
                   run_time=2.0)
         self.until(39.4)
@@ -254,7 +259,7 @@ class Architecture(Scene):
         self.until(40.0)
 
     def stat(self, big, small, color):
-        return VGroup(txt(big, 56, color, HEAD), txt(small, 24, CHALK, SEMI)).arrange(DOWN, buff=0.08)
+        return VGroup(txt(big, 84, color, HEAD), txt(small, 30, CHALK, SEMI)).arrange(DOWN, buff=0.12)
 
     # ------------------------------------------------------------------ 0:40–0:52
     def beat_agents(self):

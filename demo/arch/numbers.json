@@ -2,13 +2,47 @@
   "source_accuracy": "eval/results.md (24 Wikimedia photos labelled before the run, live app, 5 Dec 2026)",
   "accuracy": {
     "photos": 24,
-    "issues_caught": [12, 13],
-    "decoys_ignored": [6, 6],
-    "repeats_merged": [3, 3],
-    "category_right": [12, 12],
+    "issues_caught": [
+      12,
+      13
+    ],
+    "decoys_ignored": [
+      6,
+      6
+    ],
+    "repeats_merged": [
+      3,
+      3
+    ],
+    "category_right": [
+      12,
+      12
+    ],
     "decision_median_s": 0.44,
     "gemini4_median_s": 5.9
   },
-  "source_bench": null,
-  "bench": null
+  "source_bench": "eval/bench_results.md (labelled 60-frame walk-through, live app, 5 Dec 2026 13:43 SGT, one run)",
+  "bench": {
+    "rows": [
+      {
+        "label": "Gemini 4 calls\n(60 frames)",
+        "plain": 60,
+        "cascade": 28,
+        "fmt": "{:.0f}"
+      },
+      {
+        "label": "Cost per\n10-min walk",
+        "plain": 4.93,
+        "cascade": 2.49,
+        "fmt": "${:.2f}"
+      },
+      {
+        "label": "Time per frame\n(median)",
+        "plain": 5.5,
+        "cascade": 1.5,
+        "fmt": "{:.1f} s"
+      }
+    ],
+    "tradeoff": "Trade-off: plain caught 6 of 6 defects, the cascade 5 of 6.\nA new card takes 6.8 s vs 5.6 s."
+  }
 }

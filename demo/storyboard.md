@@ -27,6 +27,7 @@ so they interleave with the generated ones. Portrait phone recordings are fine (
 Total: generated 42 s + cards 6 s + screen 121 s ≈ 2:49.
 
 ## Recording tips
+- Record only after the final Live model is deployed (a voice-model upgrade is pending); the voices in the app footage must be the deployed app's.
 - Record the iPad or phone screen with its own screen recorder (Control Centre → Screen Recording, mic ON) so Live's voice is captured.
 - Do two takes of 4 and 13; keep the best. Trim dead air before dropping files in `demo/screen/`.
 - If a screen recording runs long, the merge prints the total; anything over 3:00 must be trimmed.

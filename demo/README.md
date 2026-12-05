@@ -14,6 +14,9 @@ bash demo/see.sh                                                   # then Web pr
 python3 demo/make_video.py --project YOUR_PROJECT_ID --only 015_crack --redo   # regenerate one clip after fixing its prompt
 ```
 
+**Record the app footage only after the final Live model is deployed** (the voice-model upgrade is pending): every voice heard
+in the app footage must come from the deployed app as it will be judged.
+
 Then drop your screen recordings into `demo/screen/` (Cloud Shell editor: right-click the folder → Upload) using the file
 names in `storyboard.md`, and merge:
 

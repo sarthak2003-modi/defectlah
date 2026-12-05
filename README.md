@@ -30,13 +30,15 @@ Built at JustBuildLah with Gemini 4 for Everyone (Google x 65labs, Singapore, 5 
 
 | Step | Google service | What it does |
 | --- | --- | --- |
-| Voice and camera | **Gemini 4 Live** (`gemini-4-live`) | Talks with you, watches the camera at 1 fps, calls `log_defect` (non-blocking, so it keeps talking) |
-| Gate, every frame | **Gemini Decision 1** (`gemini-decision-1`, Decisions API) | Is this a defect? Is it one we already logged? Is the photo usable? Probabilities in ~150-250 ms |
-| Describe | **Gemini 4 Hydrogen** (`gemini-4-hydrogen`) | Only for frames that pass the gate: picks the best frame, boxes the defect (`box_2d`), names it, assigns the trade |
-| Report | **Managed Agents** (`antigravity-preview-09-2026`) | In its own sandbox: scores photo sharpness, builds PDF + CSV, runs `validate.py`, blocks blurry photos |
+| Voice and camera | **Gemini 4 Live** (`gemini-4-live`) | Talks with you, watches the camera at 1 fps, calls `log_defect` (non-blocking, so it keeps talking). Connects in 85–180 ms; the tool call fires about 1–1.5 s after "this" |
+| Gate, every frame | **Gemini Decision 1** (`gemini-decision-1`, Decisions API) | Is this a defect? Is it one we already logged? Is the photo usable? Probabilities in 365–660 ms, typically about 400 ms |
+| Describe | **Gemini 4 Hydrogen** (`gemini-4-hydrogen`) | Only for frames that pass the gate: picks the best frame, boxes the defect (`box_2d`), names it, assigns the trade. 3.6–4.8 s per issue; 5.5–12 s for a Fix it diagnosis |
+| Report | **Managed Agents** (`antigravity-preview-09-2026`) | In its own sandbox: scores photo sharpness, builds PDF + CSV, runs `validate.py`, blocks blurry photos, flags near-duplicates. 41–54 s and about 40–54k tokens per report |
 | Hosting | **Cloud Run** (`asia-southeast1`) + **Secret Manager** | Serves the app, mints single-use Live tokens, runs the cascade endpoints |
 
 The browser connects to Gemini Live directly with a short-lived token, so audio never goes through the server. The Decisions API is cheap and fast enough to check every frame, so the expensive model only sees frames that matter. That is also what makes "catch what I missed" possible.
+
+Measured on the deployed app on 5 Dec 2026 (real Gemini, photos as the camera): saying "this" fills a card in 4.2–5.4 s (Decision 1 about 0.4 s, then Gemini 4 Hydrogen 3.6–4.8 s), and "send it" returns a validated PDF in 41–54 s.
 
 ```
 iPad browser ──audio + frames──▶ Gemini 4 Live   ──log_defect──▶ browser
